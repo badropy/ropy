@@ -60,6 +60,11 @@
         "id": "legacy-folder-arch",
         "name": "ARCH"
       }
+    ],
+    "postCategories": [
+      "로그",
+      "설정",
+      "기타"
     ]
   },
   "pairs": [
