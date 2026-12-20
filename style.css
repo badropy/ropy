@@ -288,3 +288,14 @@ html.gallery-viewer-open{overflow:hidden}
 @media(any-hover:hover) and (any-pointer:fine){
   .ropy-pointer .pair-scroll-track,.ropy-pointer .pair-scroll-track *{cursor:var(--ropy-cursor),auto!important}
 }
+
+
+/* Archive and gallery: separate vertical scroll regions for each open folder. */
+.folder-scroll-list{min-width:0;overflow-y:auto;overflow-x:hidden;align-content:start}
+.folder-scroll-list.gallery-grid{grid-auto-rows:max-content}
+.folder-scroll-list .post-row{min-width:0}
+.folder-scroll-list .post-row>div{min-width:0;overflow-wrap:anywhere}
+.folder-scroll-list .photo:hover{transform:none;box-shadow:none}
+.folder-scroll-list:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.pair-scroll-shell .folder-scroll-list{scrollbar-width:none;scrollbar-gutter:auto}
+.pair-scroll-shell .folder-scroll-list::-webkit-scrollbar{display:none;width:0;height:0}

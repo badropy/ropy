@@ -28,7 +28,7 @@ function home(){const twitter=RopyLinks.twitter(data.settings.twitterUrl);let n=
 function recordFolders(type,entries,filtered=false){
   let groups=RopyOrganize.groups(data.settings,entries,type);
   if(filtered)groups=groups.filter(f=>f.entries.length);
-  const names={pairs:'페어',posts:'글',images:'이미지'},icons={pairs:'heart',posts:'book',images:'image'},cards={pairs:pairCard,posts:postRow,images:photo},classes={pairs:'pair-grid',posts:'post-folder-list',images:'gallery-grid'};
+  const names={pairs:'페어',posts:'글',images:'이미지'},icons={pairs:'heart',posts:'book',images:'image'},cards={pairs:pairCard,posts:postRow,images:photo},classes={pairs:'pair-grid',posts:'post-folder-list folder-scroll-list',images:'gallery-grid folder-scroll-list'};
   if(!groups.length)return empty(filtered?'선택한 카테고리의 글이 없어요.':'아직 등록된 '+names[type]+'이 없어요.',icons[type]);
   return '<div class="pair-folders">'+groups.map(f=>'<details class="pair-folder" data-folder-id="'+e(f.id)+'" data-default-open="'+(f.defaultOpen!==false?'true':'false')+'" '+(f.defaultOpen!==false?'open':'')+'><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="pair-folder-name">'+e(f.name)+'</span><span class="pair-folder-count">'+f.entries.length+'</span><span class="pair-folder-arrow" aria-hidden="true"></span></summary><div class="pair-folder-body">'+(f.entries.length?'<div class="'+classes[type]+'">'+f.entries.map(cards[type]).join('')+'</div>':'<p class="pair-folder-empty">아직 등록된 기록이 없어요.</p>')+'</div></details>').join('')+'</div>';
 }
@@ -38,16 +38,50 @@ function list(route){
     const categories=RopyOrganize.categories(data.settings,data.posts),values=[['','전체 카테고리'],...categories.map(c=>['category:'+c,c])];if(data.posts.some(p=>!p.category))values.push(['__uncategorized__','미분류']);
     if(!values.some(([v])=>v===archiveFilter))archiveFilter='';
     if(archiveFilter)entries=entries.filter(p=>archiveFilter==='__uncategorized__'?!p.category:String(p.category||'').trim().normalize('NFKC').toLowerCase()===archiveFilter.slice('category:'.length).normalize('NFKC').toLowerCase());
-    entries=[...entries].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    entries=[...entries].reverse().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
     if(data.posts.length)filter='<div class="archive-filter"><label for="archiveCategory">카테고리</label><select id="archiveCategory">'+values.map(([v,label])=>'<option value="'+e(v)+'" '+(v===archiveFilter?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></div>';
   }
+  if(type==='images')entries=[...entries].reverse();
+  clearRecordScrollObservers();
   const body=recordFolders(type,entries,Boolean(type==='posts'&&archiveFilter));
   app.innerHTML='<section class="page">'+header(route,routes[route],String(entries.length)+'개의 기록',true)+filter+body+'</section>';mountSearch(app.querySelector('.search-slot'));
+  if(type!=='pairs')setupFolderScrollbars(type);
   const category=app.querySelector('#archiveCategory');if(category)category.onchange=()=>{archiveFilter=category.value;list(route)};
 }
-// Related records stay compact; gallery and archive routes keep their own layouts.
+// Record panels stay compact while preserving independent folder layouts.
 let relatedObserver=null;
 let relatedScrollObservers=[];
+function clearRecordScrollObservers(){
+  if(relatedObserver){relatedObserver.disconnect();relatedObserver=null}
+  relatedScrollObservers.forEach(o=>o.disconnect());relatedScrollObservers=[];
+}
+function fitFolderScroll(scroller){
+  if(!scroller.isConnected||!scroller.closest('details')?.open||!scroller.clientWidth)return;
+  const children=Array.from(scroller.children);
+  const columns=scroller.classList.contains('gallery-grid')?getComputedStyle(scroller).gridTemplateColumns.trim().split(/\s+/).length:0;
+  const limit=columns?columns*2:5;
+  const height=children.length>limit?Math.ceil(children[limit-1].getBoundingClientRect().bottom-children[0].getBoundingClientRect().top):0;
+  const maxHeight=height>0?height+'px':'';
+  if(scroller.style.maxHeight!==maxHeight)scroller.style.maxHeight=maxHeight;
+}
+function setupFolderScrollbars(type){
+  app.querySelectorAll('.folder-scroll-list').forEach((scroller,index)=>{
+    const folder=scroller.closest('details');
+    const name=folder.querySelector('.pair-folder-name').textContent;
+    const label=name+(type==='posts'?' 글 목록':' 이미지 목록');
+    scroller.setAttribute('role','region');scroller.setAttribute('aria-label',label);scroller.tabIndex=0;
+    const fit=()=>fitFolderScroll(scroller);
+    fit();
+    mountRelatedScrollbar(scroller,true,'folder-'+type+'-scroll-'+index,label+' 스크롤');
+    if(typeof ResizeObserver==='function'){
+      const observer=new ResizeObserver(fit);observer.observe(scroller);
+      Array.from(scroller.children).forEach(child=>observer.observe(child));
+      relatedScrollObservers.push(observer);
+    }
+    folder.addEventListener('toggle',fit);
+    document.fonts?.ready.then(fit);
+  });
+}
 function recentRelated(entries,id,dated=false){
   const linked=entries.filter(x=>x.pairId===id).reverse();
   return dated?linked.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))):linked;
@@ -77,14 +111,14 @@ function enableRelatedImageWheel(){
     rail.scrollLeft+=event.deltaY*factor;
   },{passive:false});
 }
-function mountRelatedScrollbar(scroller,vertical){
+function mountRelatedScrollbar(scroller,vertical,id,label){
   if(!scroller)return;
   const shell=document.createElement('div'),track=document.createElement('div'),thumb=document.createElement('div');
   shell.className='pair-scroll-shell '+(vertical?'is-vertical':'is-horizontal');
   track.className='pair-scroll-track';thumb.className='pair-scroll-thumb';
-  scroller.id=vertical?'pair-related-post-scroll':'pair-related-image-scroll';
+  scroller.id=id||(vertical?'pair-related-post-scroll':'pair-related-image-scroll');
   track.setAttribute('role','scrollbar');track.setAttribute('aria-orientation',vertical?'vertical':'horizontal');
-  track.setAttribute('aria-controls',scroller.id);track.setAttribute('aria-label',vertical?'연관 글 스크롤':'연관 이미지 스크롤');
+  track.setAttribute('aria-controls',scroller.id);track.setAttribute('aria-label',label||(vertical?'연관 글 스크롤':'연관 이미지 스크롤'));
   track.setAttribute('aria-valuemin','0');track.tabIndex=0;track.hidden=true;track.append(thumb);
   scroller.before(shell);shell.append(scroller,track);
   const getPosition=()=>vertical?scroller.scrollTop:scroller.scrollLeft;
@@ -183,7 +217,7 @@ function article(id){
 function search(q,tab='all'){const needle=q.normalize('NFKC').toLowerCase().trim();const find=(x,fields)=>!needle||needle.split(/\s+/).every(word=>fields.map(k=>x[k]||'').flat().join(' ').normalize('NFKC').toLowerCase().includes(word));const fold=(x,type)=>RopyOrganize.folderLabel(x,data.settings,data[type],type);const pairs=data.pairs.filter(x=>find({...x,profileText:RopyPair.searchText(x),folderName:fold(x,'pairs')},['name','charA','charB','tags','profileText','folderName']));const posts=data.posts.filter(x=>find({...x,pairName:pairName(x.pairId),folderName:fold(x,'posts'),bodyText:protectedPost(x)?'':RopyPost.text(x)},(protectedPost(x)?['title','tags','category','pairName','folderName']:['title','bodyText','tags','category','pairName','folderName'])));const imgs=data.images.filter(x=>find({...x,pairName:pairName(x.pairId),folderName:fold(x,'images')},['title','tags','pairName','folderName']));let result='';if(tab==='all'||tab==='pairs')result+=pairs.map(p=>'<a class="search-result" href="'+link('pair',p.id)+'"><div class="result-type">페어 위키</div><h3>'+title(p)+'</h3><p>'+e([p.charA,p.charB].filter(Boolean).join(' × '))+'</p>'+tags(p.tags)+'</a>').join('');if(tab==='all'||tab==='texts')result+=posts.map(p=>'<a class="search-result" href="'+link('text',p.id)+'"><div class="result-type">글 보관함 · '+e(p.category)+'</div><h3>'+title(p)+' '+lockBadge(p)+'</h3><p>'+e(protectedPost(p)?'비밀번호가 필요한 글입니다.':RopyPost.text(p).slice(0,150))+'</p>'+tags(p.tags)+'</a>').join('');if(tab==='all'||tab==='gallery')result+=imgs.length?'<div class="gallery-grid">'+imgs.map(photo).join('')+'</div>':'';app.innerHTML='<section class="page">'+header('Search','검색 결과','',true)+'<div class="tabs">'+[['all','전체'],['pairs','페어'],['texts','글'],['gallery','이미지']].map(([id,label])=>'<a class="'+(tab===id?'active':'')+'" href="#search/'+encodeURIComponent(q)+'/'+id+'">'+label+'</a>').join('')+'</div><div class="result-count">'+({all:pairs.length+posts.length+imgs.length,pairs:pairs.length,texts:posts.length,gallery:imgs.length})[tab]+'개의 검색 결과</div>'+(result||empty('검색 결과가 없어요.'))+'</section>';mountSearch(app.querySelector('.search-slot'),q)}
 function about(){app.innerHTML='<section class="page article">'+header('INFO',data.settings.name||'ROPY','개인 아카이브')+'<div class="info-content" id="infoContent"></div></section>';RopyInfo.render(app.querySelector('#infoContent'),RopyInfo.initial(data.settings))}
 function notFound(){app.innerHTML='<section class="page"><a class="back" href="#home">‹ 홈으로</a>'+empty('존재하지 않는 문서예요.')+'</section>'}
-function render(){if(relatedObserver){relatedObserver.disconnect();relatedObserver=null}relatedScrollObservers.forEach(o=>o.disconnect());relatedScrollObservers=[];RopyGallery.close();renderedSignature=dataSignature;RopyEffects.setColor(data.settings.cursorColor,data.settings.theme);document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.settings.theme||'')?data.settings.theme:'#787fb6');const [route='home',raw='',tab='all']=(location.hash.slice(1)||'home').split('/');let id='';try{id=decodeURIComponent(raw)}catch{}document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||'Archive')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else notFound();window.scrollTo(0,0)}
+function render(){clearRecordScrollObservers();RopyGallery.close();renderedSignature=dataSignature;RopyEffects.setColor(data.settings.cursorColor,data.settings.theme);document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.settings.theme||'')?data.settings.theme:'#787fb6');const [route='home',raw='',tab='all']=(location.hash.slice(1)||'home').split('/');let id='';try{id=decodeURIComponent(raw)}catch{}document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||'Archive')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else notFound();window.scrollTo(0,0)}
 const currentRoute=()=>location.hash.slice(1).split('/')[0]||'home';
 function applyPublishedData(){
   if(renderedSignature===dataSignature&&loadedOnce)return;
@@ -191,11 +225,11 @@ function applyPublishedData(){
   const y=window.scrollY,query=app.querySelector('input[name="q"]')?.value;
   const relatedScroll={posts:app.querySelector('.pair-related-posts')?.scrollTop,images:app.querySelector('.pair-related-images')?.scrollLeft};
   const opened=Array.from(app.querySelectorAll('details')).map(d=>d.open);
-  const folderOpen=new Map(Array.from(app.querySelectorAll('details[data-folder-id]'),d=>[d.dataset.folderId,{open:d.open,defaultOpen:d.dataset.defaultOpen}]));
+  const folderOpen=new Map(Array.from(app.querySelectorAll('details[data-folder-id]'),d=>[d.dataset.folderId,{open:d.open,defaultOpen:d.dataset.defaultOpen,scrollTop:d.querySelector('.folder-scroll-list')?.scrollTop}]));
   render();
   if(loadedOnce){if(query!==undefined){const input=app.querySelector('input[name="q"]');if(input)input.value=query}
     if(['about','pair'].includes(currentRoute()))app.querySelectorAll('details').forEach((d,i)=>{if(i<opened.length)d.open=opened[i]});
-    if(['pairs','texts','gallery'].includes(currentRoute()))app.querySelectorAll('details[data-folder-id]').forEach(d=>{const old=folderOpen.get(d.dataset.folderId);if(old&&old.defaultOpen===d.dataset.defaultOpen)d.open=old.open});
+    if(['pairs','texts','gallery'].includes(currentRoute()))app.querySelectorAll('details[data-folder-id]').forEach(d=>{const old=folderOpen.get(d.dataset.folderId);if(old){if(old.defaultOpen===d.dataset.defaultOpen)d.open=old.open;const scroller=d.querySelector('.folder-scroll-list');if(scroller&&d.open){fitFolderScroll(scroller);if(old.scrollTop!==undefined)scroller.scrollTop=old.scrollTop}}});
     const postScroll=app.querySelector('.pair-related-posts'),imageScroll=app.querySelector('.pair-related-images');
     if(postScroll&&relatedScroll.posts!==undefined)postScroll.scrollTop=relatedScroll.posts;
     if(imageScroll&&relatedScroll.images!==undefined)imageScroll.scrollLeft=relatedScroll.images;
@@ -222,3 +256,4 @@ RopyEffects.init();
 RopyGallery.mount(app);
 refreshPublished(true);
 RopyFresh.startVersionWatch('index.html',()=>!RopyGallery.isOpen()&&currentRoute()!=='text'&&!RopyFresh.editing());
+
