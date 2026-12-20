@@ -45,7 +45,62 @@
       }
     ]
   },
-  "pairs": [],
+  "pairs": [
+    {
+      "id": "cb4f2ed1-f583-4dbc-8221-998da549e426",
+      "name": "산타썸머",
+      "charA": "SANTA",
+      "charB": "SUMMER",
+      "cover": "",
+      "imageA": "uploads/473a1d7d-141f-4fda-bd57-225a7fae6246.png",
+      "imageB": "uploads/205b9739-26ed-4f42-bcf1-37b2bbd2f2f5.png",
+      "commonRows": [],
+      "rowsA": [
+        {
+          "label": "이름",
+          "value": "이태양"
+        },
+        {
+          "label": "나이",
+          "value": "34세 (신체나이 24.5세)"
+        },
+        {
+          "label": "신장",
+          "value": "189cm"
+        },
+        {
+          "label": "속성",
+          "value": "얼음 속성 센티넬"
+        }
+      ],
+      "rowsB": [
+        {
+          "label": "이름",
+          "value": "서여름"
+        },
+        {
+          "label": "나이",
+          "value": "23세"
+        },
+        {
+          "label": "신장",
+          "value": "159cm"
+        },
+        {
+          "label": "속성",
+          "value": "불 속성 가이드"
+        }
+      ],
+      "coverToggles": [],
+      "togglesA": [],
+      "togglesB": [],
+      "anniversary": "2026-05-24",
+      "relation": "",
+      "tags": [
+        "ARCH"
+      ]
+    }
+  ],
   "posts": [],
   "images": []
 }
