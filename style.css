@@ -15,3 +15,22 @@
 
 /* Ordinary INFO lines use the same spacing, whether entered with Enter or Shift+Enter. */
 .info-editable p,.info-editable div{margin:0;padding:0;line-height:inherit}
+
+/* ROPY's rounded, native cursor: no custom element follows the pointer. */
+@media (any-hover:hover) and (any-pointer:fine){
+  html.ropy-pointer,html.ropy-pointer body{cursor:var(--ropy-cursor),auto}
+  .ropy-pointer a[href],.ropy-pointer button:not(:disabled),.ropy-pointer summary,.ropy-pointer [role="button"]{cursor:var(--ropy-cursor-active),pointer}
+  .ropy-pointer input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),.ropy-pointer textarea,.ropy-pointer [contenteditable="true"]{cursor:text}
+}
+.ropy-click-glint{position:fixed;z-index:9999;pointer-events:none;width:0;height:0;animation:ropy-glint .42s ease-out both}
+.ropy-click-glint:before,.ropy-click-glint:after{content:"";position:absolute;background:var(--ropy-pointer-color,#787fb6);clip-path:polygon(50% 0%,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0% 50%,39% 39%);width:11px;height:11px;left:3px;top:-11px}
+.ropy-click-glint:after{width:5px;height:5px;left:15px;top:-3px;opacity:.65}
+@keyframes ropy-glint{0%{opacity:.9;transform:translate(0,0) scale(.55)}38%{opacity:.85;transform:translate(2px,-3px) scale(1)}100%{opacity:0;transform:translate(5px,-11px) scale(.65)}}
+@media (prefers-reduced-motion:reduce){.ropy-click-glint{display:none;animation:none}}
+.footer-right{display:flex;align-items:center;gap:9px}
+footer #clickSoundToggle{display:inline-grid;place-items:center;padding:2px;border:0;background:transparent;color:#9c9cab;border-radius:4px}
+footer #clickSoundToggle svg{width:15px;height:15px;stroke-width:1.55}
+footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(--accent);background:#f5f5f9}
+.cursor-color-preview{display:flex;align-items:center;gap:8px;padding:5px 2px}
+.cursor-color-preview img{display:block;flex-shrink:0;object-fit:contain}
+.cursor-color-preview small{font-weight:400;color:var(--muted)}
