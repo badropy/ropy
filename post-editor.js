@@ -6,7 +6,7 @@ function postRichEditor(root,body,format,mode){
   toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','본문 편집 도구');
   edit.contentEditable='true';edit.spellcheck=false;edit.setAttribute('role','textbox');edit.setAttribute('aria-label','본문');edit.setAttribute('aria-multiline','true');edit.dataset.placeholder='내용을 입력하세요…';
   edit.append(RopyPost.clean(format==='html'?body:RopyPost.plainHTML(body),{allowData:true,editing:true}));
-  let saved=null,reading=false;
+  let saved=null,reading=false,activeFontSize='';
   const remember=()=>{const s=window.getSelection();if(s?.rangeCount&&edit.contains(s.getRangeAt(0).commonAncestorContainer))saved=s.getRangeAt(0).cloneRange()};
   const restore=()=>{edit.focus();const s=window.getSelection();if(saved&&edit.contains(saved.commonAncestorContainer)){s.removeAllRanges();s.addRange(saved)}else if(s){const range=document.createRange();range.selectNodeContents(edit);range.collapse(false);s.removeAllRanges();s.addRange(range)}};
   const changed=()=>{remember();edit.dispatchEvent(new Event('input',{bubbles:true}))};
@@ -14,7 +14,40 @@ function postRichEditor(root,body,format,mode){
   function button(label,action,aria=label){const b=el('button','',label);b.type='button';b.title=aria;b.setAttribute('aria-label',aria);b.addEventListener('mousedown',ev=>{remember();ev.preventDefault()});b.addEventListener('click',action);return b}
   function select(label,values,action){const s=el('select');s.setAttribute('aria-label',label);s.title=label;const placeholder=el('option','',label);placeholder.value='';s.append(placeholder);for(const [value,text] of values){const o=el('option','',text);o.value=value;s.append(o)}s.addEventListener('pointerdown',remember);s.addEventListener('change',()=>{if(s.value)cmd(action,s.value);s.value=''});return s}
   function colorPicker(label,action,value){const wrap=el('label','info-color-label',label),picker=el('input');picker.type='color';picker.value=value;picker.setAttribute('aria-label',label);picker.addEventListener('pointerdown',remember);picker.addEventListener('change',()=>cmd(action,picker.value));wrap.append(picker);return wrap}
-  toolbar.append(select('문단',[['p','본문'],['h2','제목 1'],['h3','제목 2'],['h4','제목 3'],['blockquote','인용'],['pre','코드']],'formatBlock'),select('글자 크기',[['1','12'],['2','14'],['3','16'],['4','18'],['5','22'],['6','28'],['7','36']],'fontSize'));
+  // The native editing command maintains the selected range, including multiple paragraphs.
+  // Convert its temporary largest-size marker into the exact requested pixel size.
+  function convertFontMarkers(){
+    if(!activeFontSize)return;
+    for(const node of edit.querySelectorAll('font[size="7"]')){
+      node.style.fontSize=activeFontSize;node.removeAttribute('size');
+    }
+    for(const node of edit.querySelectorAll('[style]')){
+      if(['xxx-large','-webkit-xxx-large'].includes(node.style.fontSize))node.style.fontSize=activeFontSize;
+    }
+  }
+  function applyFontSize(raw){
+    if(busy)return;
+    const size=RopyPost.fontSize(String(raw).trim()+'px');
+    if(!size){msg('글자 크기는 6~200 사이의 숫자로 입력해 주세요.','error');return}
+    activeFontSize=size;restore();
+    document.execCommand('styleWithCSS',false,false);
+    document.execCommand('fontSize',false,'7');
+    convertFontMarkers();changed();
+    return size;
+  }
+  function fontSizeControl(){
+    const group=el('div','post-font-control'),preset=el('select'),input=el('input');
+    preset.title='글자 크기 선택';preset.setAttribute('aria-label','글자 크기 선택');
+    const placeholder=el('option','','글자 크기');placeholder.value='';preset.append(placeholder);
+    for(const n of RopyPost.fontPresets){const o=el('option','',String(n));o.value=String(n);preset.append(o)}
+    input.type='number';input.min='6';input.max='200';input.step='any';input.inputMode='decimal';input.placeholder='px';input.title='글자 크기 직접 입력 (px)';input.setAttribute('aria-label','글자 크기 직접 입력 (px)');
+    for(const control of [preset,input])control.addEventListener('pointerdown',remember);
+    const apply=()=>{const size=applyFontSize(input.value);if(size){input.value=Number.parseFloat(size);preset.value=RopyPost.fontPresets.includes(Number(input.value))?input.value:''}};
+    preset.addEventListener('change',()=>{if(preset.value){input.value=preset.value;apply()}});
+    input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();apply()}});
+    group.append(preset,input,button('적용',apply,'글자 크기 적용'));return group;
+  }
+  toolbar.append(select('문단',[['p','본문'],['h2','제목 1'],['h3','제목 2'],['h4','제목 3'],['blockquote','인용'],['pre','코드']],'formatBlock'),fontSizeControl());
   for(const [text,action,aria] of [['B','bold','굵게'],['I','italic','기울임'],['U','underline','밑줄'],['S','strikeThrough','취소선']]){const b=button(text,()=>cmd(action),aria);b.className='format-'+action;toolbar.append(b)}
   toolbar.append(colorPicker('글자색','foreColor','#787fb6'),colorPicker('배경색','hiliteColor','#fff0a8'));
   toolbar.append((()=>{const s=el('select');s.title='정렬';s.setAttribute('aria-label','정렬');for(const [value,label] of [['','정렬'],['justifyLeft','왼쪽'],['justifyCenter','가운데'],['justifyRight','오른쪽'],['justifyFull','양쪽']]){const o=el('option','',label);o.value=value;s.append(o)}s.addEventListener('pointerdown',remember);s.addEventListener('change',()=>{if(s.value)cmd(s.value);s.value=''});return s})());
@@ -35,6 +68,7 @@ function postRichEditor(root,body,format,mode){
     reading=true;msg('이미지 메타데이터 제거 중…');
     try{const cleaned=await RopyImage.prepare(chosen);if(mode()!=='public'&&cleaned.bytes>250*1024)throw Error('보호글에 직접 삽입할 이미지는 250KB 이하로 줄여 주세요.');if(edit.isConnected){insertImage(cleaned.dataURL,'본문 이미지');msg('이미지 메타데이터 제거 완료.','good')}}catch(err){if(edit.isConnected)msg(err.message||'이미지 파일을 처리하지 못했어요.','error')}finally{reading=false}
   });
+  edit.addEventListener('input',convertFontMarkers);
   for(const evt of ['mouseup','keyup','focusout','input'])edit.addEventListener(evt,remember);
   edit.addEventListener('paste',ev=>{ev.preventDefault();if(!busy){document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'));changed()}});
   edit.addEventListener('drop',ev=>ev.preventDefault());

@@ -203,3 +203,9 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
 .pair-card-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
 .pair-card-heading h3{min-width:0;overflow-wrap:anywhere}
 .pair-card-dday{flex:none;margin-left:auto;color:#FF696B;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;background:none;padding:0;font-variant-numeric:tabular-nums}
+
+/* Editable numeric font size and presets keep a compact, sticky toolbar. */
+.post-font-control{display:inline-flex;align-items:center;gap:3px;flex:0 1 auto;max-width:100%}
+.post-font-control select{max-width:95px;min-width:0}
+.post-font-control input[type=number]{width:64px;min-width:0;padding:5px 6px;font-size:12px;line-height:1.4;border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--ink);font-family:inherit}
+.post-font-control button{white-space:nowrap}

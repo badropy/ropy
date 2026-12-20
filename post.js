@@ -4,6 +4,15 @@ const RopyPost=(()=>{
   const tags={B:'strong',STRONG:'strong',I:'em',EM:'em',U:'u',S:'s',STRIKE:'s',DEL:'s',BR:'br',P:'p',DIV:'div',SPAN:'span',FONT:'span',H1:'h2',H2:'h2',H3:'h3',H4:'h4',H5:'h4',H6:'h4',UL:'ul',OL:'ol',LI:'li',BLOCKQUOTE:'blockquote',PRE:'pre',CODE:'code',HR:'hr',A:'a',IMG:'img'};
   const discard=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TEMPLATE','NOSCRIPT','LINK','META','FORM','INPUT','BUTTON','VIDEO','AUDIO','TEXTAREA','SELECT']);
   const sizes=['12px','14px','16px','18px','22px','28px','36px'];
+  const fontPresets=Object.freeze([8,9,10,11,12,13,14,15,16,17,18,20,22,24,26,28,30,32,36,40,48,56,64,72,96]);
+  const namedSizes={'xx-small':'12px','x-small':'12px','small':'14px','medium':'16px','large':'18px','x-large':'22px','xx-large':'28px','xxx-large':'36px','-webkit-xxx-large':'36px'};
+  function fontSize(value){
+    const v=String(value||'').trim().toLowerCase();
+    if(Object.hasOwn(namedSizes,v))return namedSizes[v];
+    if(!/^\d{1,3}(?:\.\d{1,2})?px$/.test(v))return '';
+    const n=Number.parseFloat(v);
+    return n>=6&&n<=200?n+'px':'';
+  }
   function color(value){
     const v=String(value||'').trim();
     if(/^#[\da-f]{3}([\da-f]{3})?$/i.test(v))return v;
@@ -48,8 +57,7 @@ const RopyPost=(()=>{
       const dec=source.style?.textDecorationLine||source.style?.textDecoration||'';const d=['underline','line-through'].filter(x=>dec.split(/\s+/).includes(x));if(d.length)out.style.textDecoration=d.join(' ');
       const alignment=source.style?.textAlign||source.getAttribute('align');if(['left','center','right','justify'].includes(alignment))out.style.textAlign=alignment;
       const rawSize=source.getAttribute('size'),size=rawSize&&/^[1-7]$/.test(rawSize)?sizes[Number(rawSize)-1]:source.style?.fontSize;
-      const namedSizes={'xx-small':'12px','x-small':'12px','small':'14px','medium':'16px','large':'18px','x-large':'22px','xx-large':'28px','xxx-large':'36px'};
-      if(sizes.includes(size)||namedSizes[size])out.style.fontSize=namedSizes[size]||size;
+      const safeSize=fontSize(size);if(safeSize)out.style.fontSize=safeSize;
       for(const child of source.childNodes)visit(child,out,depth+1);
       target.append(out);
     }
@@ -62,5 +70,5 @@ const RopyPost=(()=>{
   function text(post){return post.bodyFormat==='html'?plainText(post.body):String(post.body||'')}
   function render(root,body,format,protectedBody=false){root.className=format==='html'?'post-rich':'prose';root.replaceChildren();if(format==='html')root.append(clean(body,{allowData:protectedBody}));else root.textContent=String(body??'')}
   function nonempty(html){const template=document.createElement('template');template.innerHTML=html;return Boolean(template.content.textContent.trim()||template.content.querySelector('img'))}
-  return Object.freeze({clean,safeHTML,plainHTML,plainText,text,render,nonempty,webURL,imageURL,dataImage});
+  return Object.freeze({clean,safeHTML,plainHTML,plainText,text,render,nonempty,webURL,imageURL,dataImage,fontSize,fontPresets});
 })();
