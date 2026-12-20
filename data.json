@@ -76,7 +76,14 @@
     ],
     "unassignedFolderOpen": {
       "posts": false
-    }
+    },
+    "imageFolders": [
+      {
+        "id": "9d1495a1-c4ad-45b9-9a63-81011be65af7",
+        "name": "[ARCH] 산썸",
+        "defaultOpen": false
+      }
+    ]
   },
   "pairs": [
     {
