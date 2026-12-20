@@ -53,10 +53,20 @@ const RopyPair=(()=>{
   function normalize(p={}){
     return {name:str(p.name),cover:str(p.cover),charA:str(p.charA),charB:str(p.charB),imageA:str(p.imageA),imageB:str(p.imageB),
       commonRows:rows(p.commonRows),rowsA:rows(p.rowsA,p.profileA),rowsB:rows(p.rowsB,p.profileB),coverToggles:toggles(p.coverToggles),togglesA:toggles(p.togglesA),togglesB:toggles(p.togglesB),
+      promptAppearanceA:str(p.promptAppearanceA),promptCostumeA:str(p.promptCostumeA),promptAppearanceB:str(p.promptAppearanceB),promptCostumeB:str(p.promptCostumeB),
       folderId:str(p.folderId),colorA:color(p.colorA),colorB:color(p.colorB),anniversary:str(p.anniversary),relation:str(p.relation),tags:arr(p.tags).filter(t=>typeof t==='string')};
   }
+  // A fresh URL avoids serving the old cached version of an in-place cleaned upload.
+  function freshUploadURL(raw){
+    if(!raw||raw.startsWith('data:'))return raw;
+    try{
+      const u=new URL(raw,location.href),base=new URL('uploads/',location.href);
+      if(u.origin===base.origin&&u.pathname.startsWith(base.pathname)){u.searchParams.set('clean','20261221');return u.href}
+    }catch{}
+    return raw;
+  }
   function picture(value,label,preview){
-    const url=imageURL(value,preview);
+    const url=freshUploadURL(imageURL(value,preview));
     return url?'<img class="pair-wiki-image" src="'+esc(url)+'" alt="'+esc(label)+'" loading="lazy">':'';
   }
   function foldMarkup(list,preview){
@@ -65,14 +75,44 @@ const RopyPair=(()=>{
   function table(list){
     return list.length?'<table class="pair-wiki-table"><tbody>'+list.map(r=>'<tr><th scope="row">'+esc(r.label||'항목')+'</th><td>'+esc(r.value)+'</td></tr>').join('')+'</tbody></table>':'';
   }
-  function character(name,image,fields,folds,fallback,preview,headerColor){
-    if(!name.trim()&&!image.trim()&&!fields.length&&!folds.length)return '';
+  function promptPanel(appearance,costume){
+    function part(key,label,value){
+      return '<div class="pair-prompt-part"><div class="pair-prompt-head"><span>'+label+'</span><button type="button" data-prompt-copy="'+key+'" aria-label="'+label+' prompt copy"'+(value.trim()?'':' disabled')+'>COPY</button></div><div class="pair-prompt-text" data-prompt-part="'+key+'">'+esc(value.trim()?value:'')+'</div></div>';
+    }
+    return '<details class="pair-prompt-panel"><summary>Prompt copy<span class="pair-fold-arrow" aria-hidden="true"></span></summary><div class="pair-prompt-body">'+part('appearance','Character',appearance)+part('costume','Costume',costume)+'<button type="button" class="pair-prompt-all" data-prompt-copy="all"'+(appearance.trim()||costume.trim()?'':' disabled')+'>All copy</button><span class="pair-prompt-status" role="status" aria-live="polite"></span></div></details>';
+  }
+  function combinePrompts(appearance,costume){
+    const a=appearance.trim(),b=costume.trim();
+    return a&&b?a.replace(/,\s*$/,'')+', '+b.replace(/^,\s*/,''):a||b;
+  }
+  async function copyText(text){
+    if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);return true}catch{}}
+    const input=document.createElement('textarea');input.value=text;input.style.cssText='position:fixed;left:-9999px;top:0';input.setAttribute('readonly','');const active=document.activeElement;document.body.append(input);input.select();try{return document.execCommand('copy')}catch{return false}finally{input.remove();active?.focus?.()}
+  }
+  function bindCopies(root){
+    root.querySelectorAll('.pair-prompt-panel').forEach(panel=>{
+      const value=key=>panel.querySelector('[data-prompt-part="'+key+'"]')?.textContent||'';
+      const status=panel.querySelector('.pair-prompt-status');let timer;
+      panel.querySelectorAll('[data-prompt-copy]').forEach(btn=>{
+        btn.onclick=async()=>{
+          const key=btn.dataset.promptCopy;
+          const prompt=key==='all'?combinePrompts(value('appearance'),value('costume')):value(key);
+          if(!prompt.trim())return;
+          const ok=await copyText(prompt);
+          status.textContent=ok?'Copied!':'복사하지 못했어요. 텍스트를 직접 선택해 복사해 주세요.';
+          clearTimeout(timer);timer=setTimeout(()=>{status.textContent=''},2400);
+        };
+      });
+    });
+  }
+  function character(name,image,fields,folds,fallback,preview,headerColor,appearance,costume){
+    if(!name.trim()&&!image.trim()&&!fields.length&&!folds.length&&!appearance.trim()&&!costume.trim())return '';
     const label=name.trim()||fallback;
-    return '<article class="pair-wiki-card"><h3 class="pair-wiki-card-title" data-pair-header-color="'+esc(headerColor)+'">'+esc(label)+'</h3>'+picture(image,label+' 이미지',preview)+foldMarkup(folds,preview)+table(fields)+'</article>';
+    return '<div class="pair-character-column"><article class="pair-wiki-card"><h3 class="pair-wiki-card-title" data-pair-header-color="'+esc(headerColor)+'">'+esc(label)+'</h3>'+picture(image,label+' 이미지',preview)+foldMarkup(folds,preview)+table(fields)+'</article>'+promptPanel(appearance,costume)+'</div>';
   }
   function render(raw,options={}){
     const p=normalize(raw),preview=Boolean(options.preview);
-    const a=character(p.charA,p.imageA,p.rowsA,p.togglesA,'캐릭터 A',preview,p.colorA),b=character(p.charB,p.imageB,p.rowsB,p.togglesB,'캐릭터 B',preview,p.colorB);
+    const a=character(p.charA,p.imageA,p.rowsA,p.togglesA,'캐릭터 A',preview,p.colorA,p.promptAppearanceA,p.promptCostumeA),b=character(p.charB,p.imageB,p.rowsB,p.togglesB,'캐릭터 B',preview,p.colorB,p.promptAppearanceB,p.promptCostumeB);
     const mainImage=picture(p.cover,p.name+' 대표 이미지',preview),mainFolds=foldMarkup(p.coverToggles,preview);
     const commonTable=table(p.commonRows);
     const mainCard=mainImage||mainFolds||commonTable?'<aside class="pair-wiki-card pair-wiki-main-image">'+mainImage+mainFolds+commonTable+'</aside>':'';
@@ -83,12 +123,13 @@ const RopyPair=(()=>{
       if(Number.isFinite(diff))anniversary='<div class="pair-anniversary"><span class="pair-meta-label">기념일</span><span class="tag">'+(diff>=0?'D+':'D')+diff+'</span></div>';
     }
     const tagMarkup=p.tags.length?'<div class="pair-meta-tags"><span class="pair-meta-label">태그</span><div class="tag-list">'+p.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div></div>':'';
-    const summary=anniversary+tagMarkup+(p.relation.trim()?'<h2>관계성</h2><div class="pair-wiki-copy">'+esc(p.relation)+'</div>':'');
-    return '<div class="pair-wiki-document">'+((mainCard||summary)?'<div class="pair-wiki-overview'+(mainCard&&summary?' has-both':'')+'">'+mainCard+(summary?'<div class="pair-wiki-summary">'+summary+'</div>':'')+'</div>':'')+((a||b)?'<div class="pair-character-grid'+(a&&b?'':' single')+'">'+a+b+'</div>':'')+'</div>';
+    const summary=anniversary+tagMarkup;
+    const memo=p.relation.trim()?'<section class="pair-memo"><h2>메모</h2><div class="pair-wiki-copy">'+esc(p.relation)+'</div></section>':'';
+    return '<div class="pair-wiki-document">'+((mainCard||summary)?'<div class="pair-wiki-overview'+(mainCard&&summary?' has-both':'')+'">'+mainCard+(summary?'<div class="pair-wiki-summary">'+summary+'</div>':'')+'</div>':'')+((a||b)?'<div class="pair-character-grid'+(a&&b?'':' single')+'">'+a+b+'</div>':'')+memo+'</div>';
   }
   function searchText(raw){
     const p=normalize(raw);
     return [p.charA,p.charB,p.relation,...p.commonRows.flatMap(r=>[r.label,r.value]),...p.rowsA.flatMap(r=>[r.label,r.value]),...p.rowsB.flatMap(r=>[r.label,r.value]),...p.coverToggles.flatMap(t=>[t.title,t.body]),...p.togglesA.flatMap(t=>[t.title,t.body]),...p.togglesB.flatMap(t=>[t.title,t.body])].join(' ');
   }
-  return Object.freeze({normalize,render,imageURL,searchText,folders,folderId,groups,color,applyColors});
+  return Object.freeze({normalize,render,imageURL,searchText,folders,folderId,groups,color,applyColors,bindCopies,freshUploadURL});
 })();

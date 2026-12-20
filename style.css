@@ -171,3 +171,36 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
 .post-toolbar-status[hidden]{display:none}
 .post-rich-edit{scroll-margin-top:135px}
 @media(max-width:600px){#richPostEditor .post-toolbar{top:0;gap:4px}.post-rich-edit{scroll-margin-top:200px}}
+
+/* Pair pages: wide PC layout, natural image dimensions, independent prompt panels. */
+.page.pair-document{width:100%;max-width:1360px}
+.pair-character-column{min-width:0;display:flex;flex-direction:column;gap:8px}
+.pair-character-grid.single{grid-template-columns:minmax(0,720px)}
+.pair-character-column>.pair-wiki-card>.pair-wiki-image,.pair-wiki-main-image>.pair-wiki-image{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
+@media(min-width:761px){
+  .pair-wiki-overview.has-both{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}
+  .pair-wiki-main-image{max-width:680px}
+  .pair-wiki-overview.has-both .pair-wiki-main-image{max-width:none}
+}
+.pair-prompt-panel{min-width:0;border:1px solid var(--line);border-radius:7px;background:white;overflow:hidden}
+.pair-prompt-panel>summary{position:relative;display:flex;align-items:center;justify-content:center;min-height:30px;padding:4px 26px;list-style:none;font-size:13px;font-weight:650;color:var(--ink);background:#f0f0f8;background:color-mix(in srgb,var(--accent) 17%,white);cursor:pointer}
+.pair-prompt-panel>summary::-webkit-details-marker{display:none}
+.pair-prompt-panel>summary:hover{background:color-mix(in srgb,var(--accent) 24%,white)}
+.pair-prompt-panel>summary .pair-fold-arrow{position:absolute;right:12px;color:var(--accent)}
+.pair-prompt-panel[open]>summary .pair-fold-arrow{transform:rotate(225deg) translateY(-1px)}
+.pair-prompt-body{display:flex;flex-direction:column;gap:12px;padding:12px}
+.pair-prompt-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-size:14px;font-weight:650}
+.pair-prompt-body button{font-size:11px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,white);color:var(--ink);line-height:1.5}
+.pair-prompt-body button:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 25%,white)}
+.pair-prompt-body button:disabled{opacity:.48;cursor:default}
+.pair-prompt-text{min-height:75px;max-height:240px;overflow:auto;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.pair-prompt-text:empty::before{content:"등록된 프롬프트 없음";color:var(--muted);font-size:12px}
+.pair-prompt-body .pair-prompt-all{width:100%;min-height:30px;font-size:13px;font-weight:650;background:color-mix(in srgb,var(--accent) 21%,white)}
+.pair-prompt-status{font-size:12px;color:var(--muted);text-align:center}
+.pair-prompt-status:empty{display:none}
+.pair-memo h2{font-size:20px;margin:0 0 12px}
+.pair-memo .pair-wiki-copy{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pair-prompt-editor{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pair-prompt-editor>summary{font-weight:650;color:var(--ink);cursor:pointer}
+.pair-prompt-editor .pair-prompt-notice{color:var(--muted);font-size:12px;margin:8px 0}
+.pair-prompt-editor textarea{min-height:100px}

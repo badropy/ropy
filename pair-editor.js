@@ -6,13 +6,16 @@ function pairEditor(item){
   function colorControl(key,value){
     return '<div class="pair-color-control">'+field('위키 제목 색상',key,'color',value||theme)+'<label class="info-check"><input type="checkbox" name="'+key+'Default" '+(value?'':'checked')+'> 홈페이지 기본색 사용</label></div>';
   }
+  function promptFields(suffix){
+    return '<details class="pair-prompt-editor"><summary>Prompt copy 설정</summary><p class="pair-prompt-notice">입력한 프롬프트는 홈페이지에 공개돼요. 이미지에서 숨겨진 프롬프트를 가져오지 않습니다.</p>'+field('외관 (Character)','promptAppearance'+suffix,'textarea',p['promptAppearance'+suffix])+field('의상 (Costume)','promptCostume'+suffix,'textarea',p['promptCostume'+suffix])+'</details>';
+  }
   content.innerHTML='<div class="admin-toolbar"><h2>페어 '+(editing?'수정':'등록')+'</h2><button id="pairBack" type="button">목록으로</button></div><form id="pairForm">'+
     field('페어 이름','name','text',p.name,true)+
     folderEditorFields(folders,RopyOrganize.selected(x,publicData.settings,folders,'pairs'))+
     '<section class="pair-builder-section"><h3>대표 이미지</h3><div id="pairCoverControl"></div><div id="pairCoverFolds"></div><div id="pairCommonRows"></div></section>'+
-    '<div class="pair-builder-characters"><section class="pair-builder-section"><h3>캐릭터 A</h3>'+field('이름','charA','text',p.charA)+colorControl('colorA',p.colorA)+'<div id="pairImageA"></div><div id="pairFoldsA"></div><div id="pairRowsA"></div></section>'+
-    '<section class="pair-builder-section"><h3>캐릭터 B</h3>'+field('이름','charB','text',p.charB)+colorControl('colorB',p.colorB)+'<div id="pairImageB"></div><div id="pairFoldsB"></div><div id="pairRowsB"></div></section></div>'+
-    field('기념일','anniversary','date',p.anniversary)+field('관계성','relation','textarea',p.relation)+field('태그 (쉼표 구분)','tags','text',p.tags.join(', '))+
+    '<div class="pair-builder-characters"><section class="pair-builder-section"><h3>캐릭터 A</h3>'+field('이름','charA','text',p.charA)+colorControl('colorA',p.colorA)+'<div id="pairImageA"></div><div id="pairFoldsA"></div><div id="pairRowsA"></div>'+promptFields('A')+'</section>'+
+    '<section class="pair-builder-section"><h3>캐릭터 B</h3>'+field('이름','charB','text',p.charB)+colorControl('colorB',p.colorB)+'<div id="pairImageB"></div><div id="pairFoldsB"></div><div id="pairRowsB"></div>'+promptFields('B')+'</section></div>'+
+    field('기념일','anniversary','date',p.anniversary)+field('메모','relation','textarea',p.relation)+field('태그 (쉼표 구분)','tags','text',p.tags.join(', '))+
     '<div class="editor-actions"><button id="pairCancel" type="button">취소</button><button id="pairPreview" type="button">미리보기</button><button class="primary" type="submit">저장</button></div></form>'+
     '<section id="pairPreviewPanel" class="pair-preview-panel" hidden><div class="admin-toolbar"><h3>페어 미리보기</h3><button id="pairPreviewClose" type="button">닫기</button></div><div id="pairPreviewContent"></div></section>';
   const form=$('#pairForm'),panel=$('#pairPreviewPanel'),previewContent=$('#pairPreviewContent');
@@ -105,6 +108,7 @@ function pairEditor(item){
     return {id:pairId,name:v('name').trim(),charA:v('charA').trim(),charB:v('charB').trim(),cover:cover.value(preview),imageA:imageA.value(preview),imageB:imageB.value(preview),
       commonRows:commonRows.read(preview).filter(r=>r.label||r.value.trim()),rowsA:rowsA.read(preview).filter(r=>r.label||r.value.trim()),rowsB:rowsB.read(preview).filter(r=>r.label||r.value.trim()),
       coverToggles:coverFolds.read(preview).filter(t=>t.body.trim()||t.image),togglesA:foldsA.read(preview).filter(t=>t.body.trim()||t.image),togglesB:foldsB.read(preview).filter(t=>t.body.trim()||t.image),
+      promptAppearanceA:v('promptAppearanceA'),promptCostumeA:v('promptCostumeA'),promptAppearanceB:v('promptAppearanceB'),promptCostumeB:v('promptCostumeB'),
       folderId:v('folderId'),colorA:form.elements.colorADefault.checked?'':RopyPair.color(v('colorA')),colorB:form.elements.colorBDefault.checked?'':RopyPair.color(v('colorB')),anniversary:v('anniversary'),relation:v('relation'),tags:v('tags').split(',').map(s=>s.trim()).filter(Boolean)};
   }
   function renderPreview(){
@@ -112,7 +116,7 @@ function pairEditor(item){
     const previous=Array.from(previewContent.querySelectorAll('details')).map(d=>d.open);
     const row=draft(true);
     previewContent.innerHTML='<section class="pair-preview-page"><div class="page-head"><div><div class="eyebrow">Pair Wiki</div><h1>'+e(row.name||'페어 이름')+'</h1><p class="sub">'+e([row.charA,row.charB].filter(Boolean).join(' × '))+'</p></div></div>'+RopyPair.render(row,{preview:true})+'</section>';
-    RopyPair.applyColors(previewContent,theme);
+    RopyPair.applyColors(previewContent,theme);RopyPair.bindCopies(previewContent);
     previewContent.querySelectorAll('details').forEach((d,i)=>{if(i<previous.length)d.open=previous[i]});
   }
   form.addEventListener('input',changePreview);form.addEventListener('change',changePreview);
