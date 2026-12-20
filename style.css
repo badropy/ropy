@@ -132,3 +132,33 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
 
 /* Keep the original logo typography while using Gowun Dodum for the rest of ROPY. */
 .brand,.hero-logo{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+
+/* Shared folders, selectable categories, and rich post content. */
+.folder-manager-row select,.folder-editor-add select,.archive-filter select{font:inherit;color:var(--ink);border:1px solid #dddfea;border-radius:8px;background:#fff;padding:8px 10px;max-width:100%;min-width:0}
+.folder-manager-row select,.folder-editor-add select{font-size:12px}
+.folder-unassigned{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}
+.folder-unassigned button{font-size:12px;padding:6px 9px!important}
+.archive-filter{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:-4px 0 18px;color:var(--muted);font-size:13px}
+.archive-filter select{min-width:140px;font-size:13px}
+.post-rich,.post-rich-edit{overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.95;font-size:15px;color:#434451}
+.post-rich{padding:22px 0;border-top:1px solid var(--line);margin-top:25px}
+.post-rich h2,.post-rich h3,.post-rich h4,.post-rich-edit h2,.post-rich-edit h3,.post-rich-edit h4{line-height:1.45;margin:1em 0 .5em;color:var(--ink)}
+.post-rich h2,.post-rich-edit h2{font-size:24px}
+.post-rich h3,.post-rich-edit h3{font-size:20px}
+.post-rich h4,.post-rich-edit h4{font-size:17px}
+.post-rich p,.post-rich-edit p{margin:0 0 .8em}
+.post-rich ul,.post-rich ol,.post-rich-edit ul,.post-rich-edit ol{padding-left:1.7em;margin:.55em 0}
+.post-rich blockquote,.post-rich-edit blockquote{margin:1em 0;padding:8px 14px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,white)}
+.post-rich img,.post-rich-edit img{max-width:100%;height:auto;vertical-align:middle;border-radius:5px}
+.post-rich a,.post-rich-edit a{color:var(--accent);text-decoration:underline}
+.post-rich pre,.post-rich-edit pre{font-family:monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:8px;padding:12px}
+.post-rich hr,.post-rich-edit hr{margin:20px 0;border:0;border-top:1px solid var(--line)}
+.post-rich-edit{min-height:300px}
+.post-toolbar{align-items:center;gap:5px}
+.post-toolbar button{font-size:12px}
+.post-editor-help{display:block;padding:10px 12px;background:var(--soft);border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.post-preview-heading{font-size:25px;font-weight:700;overflow-wrap:anywhere}
+#previewBox .post-rich{margin-top:15px}
+@media(max-width:600px){.folder-manager-row input{flex:1 1 100%}.archive-filter{justify-content:flex-start}.post-toolbar{gap:4px}.post-rich-edit{min-height:220px}}
+
+.post-body-field{margin:14px 0}.post-body-label{font-size:12px;color:#656676;font-weight:600;margin-bottom:6px}

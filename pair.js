@@ -21,11 +21,11 @@ const RopyPair=(()=>{
       const result=[];
       for(const p of arr(pairs)){
         const name=firstTag(p),key=tagKey(name);
-        if(name&&!seen.has(key)){seen.add(key);result.push({id:'legacy-folder-'+key,name});}
+        if(name&&!seen.has(key)){seen.add(key);result.push({id:'legacy-folder-'+key,name,defaultOpen:true});}
       }
       return result;
     }
-    return arr(settings.pairFolders).filter(f=>f&&str(f.id)&&str(f.name).trim()&&!seen.has(f.id)&&seen.add(f.id)).map(f=>({id:f.id,name:f.name.trim()}));
+    return arr(settings.pairFolders).filter(f=>f&&str(f.id)&&str(f.name).trim()&&!seen.has(f.id)&&seen.add(f.id)).map(f=>({id:f.id,name:f.name.trim(),defaultOpen:f.defaultOpen!==false}));
   }
   function folderId(p,settings={},list=[]){
     if(Array.isArray(settings.pairFolders)||typeof p.folderId==='string')return list.some(f=>f.id===p.folderId)?p.folderId:'';
@@ -35,7 +35,7 @@ const RopyPair=(()=>{
   function groups(settings,pairs){
     const result=folders(settings,pairs).map(f=>({...f,pairs:[]}));
     const byId=new Map(result.map(f=>[f.id,f]));
-    const other={id:'',name:'미분류',pairs:[]};
+    const other={id:'',name:'미분류',defaultOpen:settings?.unassignedFolderOpen?.pairs!==false,pairs:[]};
     arr(pairs).forEach(p=>(byId.get(folderId(p,settings,result))||other).pairs.push(p));
     if(other.pairs.length)result.push(other);
     return result;

@@ -2,14 +2,13 @@
 // Pair editing has independent pending files and ordered, optional profile blocks.
 function pairEditor(item){
   const x=item||{},p=RopyPair.normalize(x),pairId=x.id||id(),editing=Boolean(item);
-  const folders=RopyPair.folders(publicData.settings,publicData.pairs),theme=RopyPair.color(publicData.settings.theme)||'#787fb6';
+  const folders=RopyOrganize.folders(publicData.settings,publicData.pairs,'pairs'),theme=RopyPair.color(publicData.settings.theme)||'#787fb6';
   function colorControl(key,value){
     return '<div class="pair-color-control">'+field('위키 제목 색상',key,'color',value||theme)+'<label class="info-check"><input type="checkbox" name="'+key+'Default" '+(value?'':'checked')+'> 홈페이지 기본색 사용</label></div>';
   }
   content.innerHTML='<div class="admin-toolbar"><h2>페어 '+(editing?'수정':'등록')+'</h2><button id="pairBack" type="button">목록으로</button></div><form id="pairForm">'+
     field('페어 이름','name','text',p.name,true)+
-    options('폴더','folderId',[['','미분류'],...folders.map(f=>[f.id,f.name])],RopyPair.folderId(x,publicData.settings,folders))+
-    '<div class="folder-editor-add"><input id="newPairFolder" type="text" maxlength="60" placeholder="새 폴더 이름" aria-label="새 폴더 이름"><button id="addPairFolder" type="button">＋ 폴더 추가</button></div><small class="folder-help">새 폴더는 페어를 저장할 때 함께 추가됩니다.</small>'+
+    folderEditorFields(folders,RopyOrganize.selected(x,publicData.settings,folders,'pairs'))+
     '<section class="pair-builder-section"><h3>대표 이미지</h3><div id="pairCoverControl"></div><div id="pairCoverFolds"></div><div id="pairCommonRows"></div></section>'+
     '<div class="pair-builder-characters"><section class="pair-builder-section"><h3>캐릭터 A</h3>'+field('이름','charA','text',p.charA)+colorControl('colorA',p.colorA)+'<div id="pairImageA"></div><div id="pairFoldsA"></div><div id="pairRowsA"></div></section>'+
     '<section class="pair-builder-section"><h3>캐릭터 B</h3>'+field('이름','charB','text',p.charB)+colorControl('colorB',p.colorB)+'<div id="pairImageB"></div><div id="pairFoldsB"></div><div id="pairRowsB"></div></section></div>'+
@@ -18,14 +17,7 @@ function pairEditor(item){
     '<section id="pairPreviewPanel" class="pair-preview-panel" hidden><div class="admin-toolbar"><h3>페어 미리보기</h3><button id="pairPreviewClose" type="button">닫기</button></div><div id="pairPreviewContent"></div></section>';
   const form=$('#pairForm'),panel=$('#pairPreviewPanel'),previewContent=$('#pairPreviewContent');
   const mediaMap=new Map();let previewTimer=0;
-  $('#addPairFolder').onclick=()=>{
-    const input=$('#newPairFolder'),name=input.value.trim(),error=pairFolderNameError(name,folders);
-    if(error)return msg(error,'error');
-    const folder={id:id(),name};folders.push(folder);
-    const option=document.createElement('option');option.value=folder.id;option.textContent=folder.name;
-    form.elements.folderId.append(option);form.elements.folderId.value=folder.id;input.value='';msg();
-  };
-  $('#newPairFolder').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('#addPairFolder').click()}});
+  bindFolderEditor(form,folders);
   for(const key of ['colorA','colorB']){
     const picker=form.elements[key],fallback=form.elements[key+'Default'];
     picker.addEventListener('input',()=>{fallback.checked=false;changePreview()});
@@ -146,54 +138,9 @@ function pairEditor(item){
     catch(err){msg('이미지 저장 실패: '+err.message,'error');return}
     finally{inputs.forEach(n=>n.disabled=false);setBusy(false)}
     const row={...x,...draft(false)};
-    const existing=pairFolderAssignedPairs(RopyPair.folders(publicData.settings,publicData.pairs));
+    const existing=RopyOrganize.assign(publicData.settings,publicData.pairs,RopyOrganize.folders(publicData.settings,publicData.pairs,'pairs'),'pairs');
     const next=editing?existing.map(v=>v.id===x.id?row:v):[...existing,row];
     await commitPublic({...publicData,settings:{...publicData.settings,pairFolders:folders},pairs:next},'페어 저장',()=>{show('pairs');msg('페어를 저장했습니다. 배포 완료 후 홈페이지에 표시됩니다.','good')});
   };
 }
 
-function pairFolderNameError(name,folders,except=''){
-  if(!name||name.length>60)return '폴더 이름을 1~60자로 입력해 주세요.';
-  const key=name.normalize('NFKC').toLowerCase();
-  if(key==='미분류'||folders.some(f=>f.id!==except&&f.name.normalize('NFKC').toLowerCase()===key))return '이미 사용 중인 폴더 이름이에요.';
-  return '';
-}
-function pairFolderLabel(p){
-  const folders=RopyPair.folders(publicData.settings,publicData.pairs);
-  return folders.find(f=>f.id===RopyPair.folderId(p,publicData.settings,folders))?.name||'미분류';
-}
-function pairFolderAssignedPairs(folders){
-  if(Array.isArray(publicData.settings.pairFolders))return publicData.pairs;
-  return publicData.pairs.map(p=>({...p,folderId:RopyPair.folderId(p,publicData.settings,folders)}));
-}
-function pairFolderManager(){
-  const folders=RopyPair.folders(publicData.settings,publicData.pairs),assigned=pairFolderAssignedPairs(folders);
-  const panel=document.createElement('details');panel.className='folder-manager';panel.open=true;
-  panel.innerHTML='<summary>폴더 관리</summary><div class="folder-manager-body"><form id="folderAddForm" class="folder-editor-add"><input name="name" maxlength="60" required placeholder="새 폴더 이름 (예: FRONTLINE)" aria-label="새 폴더 이름"><button class="primary" type="submit">＋ 추가</button></form>'+
-    (folders.length?'<div class="folder-manager-list">'+folders.map(f=>'<div class="folder-manager-row" data-folder="'+e(f.id)+'"><input aria-label="폴더 이름" maxlength="60" value="'+e(f.name)+'"><button data-action="rename">이름 저장</button><button data-action="up" aria-label="폴더 위로 이동">↑</button><button data-action="down" aria-label="폴더 아래로 이동">↓</button><button data-action="delete" class="danger">삭제</button></div>').join('')+'</div>':'<p class="sub">원하는 폴더를 만들어 페어를 분류할 수 있어요.</p>')+'</div>';
-  content.querySelector('.admin-list').before(panel);
-  async function save(next,pairs=assigned,message='폴더 수정'){
-    await commitPublic({...publicData,settings:{...publicData.settings,pairFolders:next},pairs},message,()=>{show('pairs');msg('폴더를 저장했습니다.','good')});
-  }
-  panel.querySelector('#folderAddForm').onsubmit=ev=>{
-    ev.preventDefault();if(busy)return;
-    const name=ev.target.elements.name.value.trim(),error=pairFolderNameError(name,folders);
-    if(error)return msg(error,'error');
-    save([...folders,{id:id(),name}] ,assigned,'페어 폴더 추가');
-  };
-  panel.querySelectorAll('button[data-action]').forEach(b=>b.onclick=()=>{
-    if(busy)return;const row=b.closest('[data-folder]'),key=row.dataset.folder,i=folders.findIndex(f=>f.id===key),action=b.dataset.action;
-    if(i<0)return;
-    if(action==='rename'){
-      const name=row.querySelector('input').value.trim(),error=pairFolderNameError(name,folders,key);
-      if(error)return msg(error,'error');if(name===folders[i].name)return;
-      return save(folders.map(f=>f.id===key?{...f,name}:f) ,assigned,'페어 폴더 이름 수정');
-    }
-    if(action==='delete'){
-      if(!confirm('폴더를 삭제할까요? 페어는 삭제되지 않고 미분류로 이동합니다.'))return;
-      return save(folders.filter(f=>f.id!==key),assigned.map(p=>p.folderId===key?{...p,folderId:''}:p),'페어 폴더 삭제');
-    }
-    const j=i+(action==='up'?-1:1);if(j<0||j>=folders.length)return;
-    const next=[...folders];[next[i],next[j]]=[next[j],next[i]];save(next ,assigned,'페어 폴더 순서 수정');
-  });
-}
