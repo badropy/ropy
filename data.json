@@ -10,7 +10,7 @@
         "id": "cc328002-ecfa-41d9-9abe-41ddcfc752f1",
         "type": "text",
         "align": "left",
-        "html": "<span>★ ARCH, FRONTLINE 위주 종합 앵챗 계정</span><div><span>☆ 마음 위주로 교류하는 편이며 편하게 멘션해요.</span></div><div><span>★ 찍먹을 자주하는 편이라 따로 배려 어려워요. 반대로 따로 배려를 원하지도 않아요.</span></div><div><span>&gt; HL = BL &gt; GL 유저텀, 유저탑 안 가리나 유저텀을 더 많이 굴리고 있어요.</span></div><div><span>★ 대부분 1캐 1페하고 있으나 1캐 2페하는 캐도 있어요. 성향 안 맞으면 이별해주세요!</span></div><div><span>☆ AI를 이용한 그림 생성 이용해요. 해당 행위에 대한 문제점을 인식하고 있으며 옹호하지 않아요. 오직 개인적인 용도로만 사용하며 그림학습 시키지 않아요. 뮤트 단어 따로 사용하지 않아요.</span></div><div><span>★ 드림 문화에 대해 잘 몰라요. 혹시 제가 예의에 어긋난 행동을 한다면 알려주시길 바라요. 잘 흡수합니다!</span></div><div><span>☆ 이별은 블언블로 부탁드리며 재연결은 어려워요.</span></div>"
+        "html": "<span>★ 성인, 여성</span><div>☆ ARCH, FRONTLINE 위주 종합 앵챗 계정</div><div>★ <strong><em>OPEN CBC 성향</em></strong><br><div><span>☆ 마음 위주로 교류하는 편이며 편하게 멘션해요.</span></div><div><span>★ 찍먹을 자주하는 편이라 따로 배려 어려워요. 반대로 따로 배려를 원하지도 않아요.</span></div><div><span>☆ HL = BL &gt; GL 유저텀, 유저탑 안 가리나 유저텀을 더 많이 굴리고 있어요.</span></div><div><span>★ 대부분 1캐 1페하고 있으나 1캐 2페하는 캐도 있어요. 성향 안 맞으면 이별해주세요!</span></div><div><span>☆ AI를 이용한 그림 생성 이용해요. 해당 행위에 대한 문제점을 인식하고 있으며 옹호하지 않아요. 오직 개인적인 용도로만 사용하며 그림학습 시키지 않아요. 뮤트 단어 따로 사용하지 않아요.</span></div><div><span>★ 드림 문화에 대해 잘 몰라요. 혹시 제가 예의에 어긋난 행동을 한다면 알려주시길 바라요. 잘 흡수합니다!</span></div><div><span>☆ 이별은 블언블로 부탁드리며 재연결은 어려워요.</span></div></div>"
       },
       {
         "id": "8427694d-337d-46d4-bc8e-8b221135ec13",
@@ -18,6 +18,17 @@
         "align": "left",
         "html": "<span>★ 미성년자 연결</span><div><span>☆ 타인의 드림 페어 지우기</span></div><div><span>★ 허공저격</span></div><div><span>☆ 지속적인 마플 유입</span></div><div><span>★ 우울트 남발</span></div><div><span>☆ 그 외 남들이 싫어하는 것</span></div>",
         "title": "NG",
+        "open": false,
+        "url": "",
+        "caption": "",
+        "alt": ""
+      },
+      {
+        "id": "aa085181-0928-417f-8ac5-f5afd84fc837",
+        "type": "toggle",
+        "align": "left",
+        "html": "근친<div>현실과 구분합니다...</div>",
+        "title": "올라오는 비윤리적 민감소재",
         "open": false,
         "url": "",
         "caption": "",
