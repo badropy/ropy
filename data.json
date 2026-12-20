@@ -72,7 +72,10 @@
         "name": "[ARCH] 산레",
         "defaultOpen": false
       }
-    ]
+    ],
+    "unassignedFolderOpen": {
+      "posts": false
+    }
   },
   "pairs": [
     {
