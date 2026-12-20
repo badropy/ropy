@@ -213,7 +213,7 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
 /* ROPY gallery: a spacious, same-page viewer with an accessible native dialog. */
 button.photo{width:100%;padding:0;text-align:left;font:inherit;color:var(--ink);background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 button.photo:hover{background:#fff}
-button.photo{aspect-ratio:3/4}
+button.photo[data-gallery-photo]{aspect-ratio:3/4;display:block;padding:0!important;border-radius:var(--radius)!important;overflow:hidden}
 button.photo>img{width:100%;height:100%;aspect-ratio:3/4;object-fit:cover;object-position:center}
 @media(max-width:400px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 html.gallery-viewer-open{overflow:hidden}
