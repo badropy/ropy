@@ -110,18 +110,21 @@ const RopyPair=(()=>{
     const label=name.trim()||fallback;
     return '<div class="pair-character-column"><article class="pair-wiki-card"><h3 class="pair-wiki-card-title" data-pair-header-color="'+esc(headerColor)+'">'+esc(label)+'</h3>'+picture(image,label+' 이미지',preview)+foldMarkup(folds,preview)+table(fields)+'</article>'+promptPanel(appearance,costume)+'</div>';
   }
+  function dayCount(value,now=new Date()){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(str(value)))return '';
+    const start=new Date(value+'T00:00:00'),today=new Date(now);
+    today.setHours(0,0,0,0);
+    const diff=Math.round((today-start)/86400000);
+    return Number.isFinite(diff)?(diff>=0?'D+':'D')+diff:'';
+  }
   function render(raw,options={}){
     const p=normalize(raw),preview=Boolean(options.preview);
     const a=character(p.charA,p.imageA,p.rowsA,p.togglesA,'캐릭터 A',preview,p.colorA,p.promptAppearanceA,p.promptCostumeA),b=character(p.charB,p.imageB,p.rowsB,p.togglesB,'캐릭터 B',preview,p.colorB,p.promptAppearanceB,p.promptCostumeB);
     const mainImage=picture(p.cover,p.name+' 대표 이미지',preview),mainFolds=foldMarkup(p.coverToggles,preview);
     const commonTable=table(p.commonRows);
     const mainCard=mainImage||mainFolds||commonTable?'<aside class="pair-wiki-card pair-wiki-main-image">'+mainImage+mainFolds+commonTable+'</aside>':'';
-    let anniversary='';
-    if(p.anniversary){
-      const start=new Date(p.anniversary+'T00:00:00'),today=new Date();today.setHours(0,0,0,0);
-      const diff=Math.round((today-start)/86400000);
-      if(Number.isFinite(diff))anniversary='<div class="pair-anniversary"><span class="pair-meta-label">기념일</span><span class="tag">'+(diff>=0?'D+':'D')+diff+'</span></div>';
-    }
+    const dday=dayCount(p.anniversary);
+    const anniversary=dday?'<div class="pair-anniversary"><span class="pair-meta-label">기념일</span><span class="tag">'+dday+'</span></div>':'';
     const tagMarkup=p.tags.length?'<div class="pair-meta-tags"><span class="pair-meta-label">태그</span><div class="tag-list">'+p.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div></div>':'';
     const summary=anniversary+tagMarkup;
     const memo=p.relation.trim()?'<section class="pair-memo"><h2>메모</h2><div class="pair-wiki-copy">'+esc(p.relation)+'</div></section>':'';
@@ -131,5 +134,5 @@ const RopyPair=(()=>{
     const p=normalize(raw);
     return [p.charA,p.charB,p.relation,...p.commonRows.flatMap(r=>[r.label,r.value]),...p.rowsA.flatMap(r=>[r.label,r.value]),...p.rowsB.flatMap(r=>[r.label,r.value]),...p.coverToggles.flatMap(t=>[t.title,t.body]),...p.togglesA.flatMap(t=>[t.title,t.body]),...p.togglesB.flatMap(t=>[t.title,t.body])].join(' ');
   }
-  return Object.freeze({normalize,render,imageURL,searchText,folders,folderId,groups,color,applyColors,bindCopies,freshUploadURL});
+  return Object.freeze({normalize,render,imageURL,searchText,folders,folderId,groups,color,applyColors,bindCopies,freshUploadURL,dayCount});
 })();
