@@ -25,34 +25,41 @@ function postRichEditor(root,body,format,mode){
   const file=el('input');file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif,image/avif';file.hidden=true;
   toolbar.append(button('이미지 업로드',()=>{if(!busy)file.click()},'파일에서 이미지 삽입'),button('이미지 주소',()=>{if(busy)return;const raw=prompt('이미지 HTTPS 주소를 입력하세요. 보호글의 외부 이미지는 주소를 아는 사람도 확인할 수 있어요.');if(raw===null)return;const u=RopyPost.imageURL(raw);if(!u)return msg('올바른 HTTPS 이미지 주소를 입력해 주세요.','error');insertImage(u)},'이미지 URL 삽입'));
   toolbar.append(button('↶',()=>cmd('undo'),'실행 취소'),button('↷',()=>cmd('redo'),'다시 실행'),button('서식 지우기',()=>cmd('removeFormat')));
+  const save=button('저장',()=>{if(!busy)root.closest('form').requestSubmit()},'글 저장');save.className='primary post-toolbar-save';
+  const toolbarStatus=el('div','post-toolbar-status admin-status');toolbarStatus.id='postToolbarStatus';toolbarStatus.hidden=true;toolbarStatus.setAttribute('role','status');
+  toolbar.append(save,toolbarStatus);
   file.addEventListener('change',async()=>{
     const chosen=file.files[0];file.value='';if(!chosen||reading||busy)return;
     if(!['image/png','image/jpeg','image/webp','image/gif','image/avif'].includes(chosen.type))return msg('지원되는 이미지 파일을 선택해 주세요.','error');
     if(chosen.size>6*1024*1024)return msg('이미지는 6MB 이하로 선택해 주세요.','error');
-    if(mode()!=='public'&&chosen.size>250*1024)return msg('보호글에 직접 삽입할 이미지는 250KB 이하로 줄여 주세요. 외부 주소로 추가할 수도 있어요.','error');
-    reading=true;
-    try{const bytes=new Uint8Array(await chosen.arrayBuffer());let chars='';for(let i=0;i<bytes.length;i+=16384)chars+=String.fromCharCode(...bytes.subarray(i,i+16384));if(edit.isConnected)insertImage('data:'+chosen.type+';base64,'+btoa(chars),chosen.name)}catch{msg('이미지 파일을 읽지 못했어요.','error')}finally{reading=false}
+    reading=true;msg('이미지 메타데이터 제거 중…');
+    try{const cleaned=await RopyImage.prepare(chosen);if(mode()!=='public'&&cleaned.bytes>250*1024)throw Error('보호글에 직접 삽입할 이미지는 250KB 이하로 줄여 주세요.');if(edit.isConnected){insertImage(cleaned.dataURL,'본문 이미지');msg('이미지 메타데이터 제거 완료.','good')}}catch(err){if(edit.isConnected)msg(err.message||'이미지 파일을 처리하지 못했어요.','error')}finally{reading=false}
   });
   for(const evt of ['mouseup','keyup','focusout','input'])edit.addEventListener(evt,remember);
   edit.addEventListener('paste',ev=>{ev.preventDefault();if(!busy){document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'));changed()}});
   edit.addEventListener('drop',ev=>ev.preventDefault());
   const help=el('small','post-editor-help');root.append(toolbar,edit,file,help);
-  function updateMode(){help.textContent=mode()==='public'?'이미지는 글을 저장할 때 공개 저장소에 업로드됩니다.':'보호글에 삽입한 파일은 본문과 함께 암호화됩니다 (총 250KB 이하). 외부 이미지 주소는 원래 공개 범위를 따릅니다.'}
+  function updateMode(){help.textContent=mode()==='public'?'파일의 메타데이터를 제거한 뒤 글 저장 시 공개 저장소에 업로드됩니다.':'파일은 메타데이터 제거 후 본문과 함께 암호화됩니다 (총 250KB 이하). 외부 이미지 주소는 원래 공개 범위를 따릅니다.'}
   updateMode();
-  const uploaded=new Map();let publicUploadAttempted=false;
+  const uploaded=new Map(),cleanedImages=new Map();let publicUploadAttempted=false;
   function draft(){return RopyPost.safeHTML(edit.innerHTML,true)}
   async function prepare(protectedBody){
     if(reading)throw Error('이미지를 읽는 중입니다. 잠시 후 다시 저장해 주세요.');
     const html=draft();if(!RopyPost.nonempty(html))throw Error('본문을 입력해 주세요.');
-    const template=document.createElement('template');template.innerHTML=html;const images=Array.from(template.content.querySelectorAll('img[src]'));const embedded=images.map(n=>RopyPost.dataImage(n.getAttribute('src'))).filter(Boolean);
-    if(protectedBody){
-      if(publicUploadAttempted)throw Error('이 편집에서 공개 이미지 업로드를 시도했어요. 이미지가 공개 저장소에 남아 있을 수 있으므로 새 보호글에서 다시 작성해 주세요.');
-      if(embedded.reduce((total,img)=>total+img.bytes,0)>250*1024)throw Error('보호글에 삽입한 이미지 파일은 총 250KB 이하로 줄여 주세요.');
-      return html;
-    }
+    const template=document.createElement('template');template.innerHTML=html;const images=Array.from(template.content.querySelectorAll('img[src]')),embedded=[];
+    if(protectedBody&&publicUploadAttempted)throw Error('이 편집에서 공개 이미지 업로드를 시도했어요. 이미지가 공개 저장소에 남아 있을 수 있으므로 새 보호글에서 다시 작성해 주세요.');
     for(const img of images){
-      const raw=img.getAttribute('src'),data=RopyPost.dataImage(raw);if(!data)continue;
-      let path=uploaded.get(raw);if(!path){path='uploads/'+id()+'.'+data.ext;publicUploadAttempted=true;await putFile(pub,path,data.base64,'','글 본문 이미지 업로드',true);uploaded.set(raw,path)}
+      const raw=img.getAttribute('src');if(!RopyPost.dataImage(raw))continue;
+      let cleaned=cleanedImages.get(raw);if(!cleaned){cleaned=await RopyImage.prepareDataURL(raw);cleanedImages.set(raw,cleaned)}
+      embedded.push({img,raw,cleaned});
+    }
+    if(protectedBody){
+      if(embedded.reduce((total,x)=>total+x.cleaned.bytes,0)>250*1024)throw Error('보호글에 삽입한 이미지 파일은 총 250KB 이하로 줄여 주세요.');
+      for(const x of embedded)x.img.setAttribute('src',x.cleaned.dataURL);
+      return RopyPost.safeHTML(template.innerHTML,true);
+    }
+    for(const {img,raw,cleaned} of embedded){
+      let path=uploaded.get(raw);if(!path){path='uploads/'+id()+'.'+cleaned.ext;publicUploadAttempted=true;await putFile(pub,path,cleaned.base64,'','글 본문 이미지 업로드',true);uploaded.set(raw,path)}
       img.setAttribute('src',path);
     }
     return RopyPost.safeHTML(template.innerHTML,false);

@@ -162,3 +162,12 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
 @media(max-width:600px){.folder-manager-row input{flex:1 1 100%}.archive-filter{justify-content:flex-start}.post-toolbar{gap:4px}.post-rich-edit{min-height:220px}}
 
 .post-body-field{margin:14px 0}.post-body-label{font-size:12px;color:#656676;font-weight:600;margin-bottom:6px}
+
+/* Keep the post toolbar in view while writing long posts. */
+#richPostEditor{overflow:visible}
+#richPostEditor .post-toolbar{position:sticky;top:0;z-index:20;border-radius:9px 9px 0 0;box-shadow:0 3px 8px #28293612;background:#f8f8fb}
+#richPostEditor .post-toolbar-save{margin-left:auto;min-width:62px;font-weight:700}
+.post-toolbar-status{flex:1 0 100%;margin:1px 0 0;padding:4px 2px;word-break:break-word;font-size:12px}
+.post-toolbar-status[hidden]{display:none}
+.post-rich-edit{scroll-margin-top:135px}
+@media(max-width:600px){#richPostEditor .post-toolbar{top:0;gap:4px}.post-rich-edit{scroll-margin-top:200px}}

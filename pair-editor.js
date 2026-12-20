@@ -42,26 +42,22 @@ function pairEditor(item){
     chooser.addEventListener('change',()=>{
       const file=chooser.files[0];if(!file){reset();changePreview();return}
       if(!fileTypes[file.type]||file.size>6*1024*1024){reset();status.textContent='PNG, JPG, WEBP, GIF, AVIF 이미지(6MB 이하)를 선택해 주세요.';changePreview();return}
-      const record={file};pending=record;localPreview='';status.textContent=file.name+' · 저장 시 업로드';
-      const reader=new FileReader();
-      reader.onload=()=>{if(pending!==record)return;localPreview=String(reader.result||'');changePreview()};
-      reader.onerror=()=>{if(pending!==record)return;reset();status.textContent='이미지를 읽지 못했어요.';changePreview()};
-      reader.readAsDataURL(file);
+      const record={file};pending=record;localPreview='';status.textContent='메타데이터 제거 중…';
+      record.cleaned=RopyImage.prepare(file).then(cleaned=>{if(pending===record){localPreview=cleaned.dataURL;status.textContent='메타데이터 제거 완료 · 저장 시 업로드';changePreview()}return cleaned}).catch(err=>{record.error=err.message;if(pending===record){status.textContent=err.message;changePreview()}return null});
     });
     const control={root,value(preview=false){return preview&&localPreview?localPreview:address.input.value.trim()},
-      validate(){if(!pending&&address.input.value.trim()&&!RopyPair.imageURL(address.input.value))throw Error(label+' 주소를 확인해 주세요. https:// 주소 또는 업로드된 파일 경로를 입력할 수 있어요.')},
+      validate(){if(pending?.error)throw Error(pending.error);if(!pending&&address.input.value.trim()&&!RopyPair.imageURL(address.input.value))throw Error(label+' 주소를 확인해 주세요. https:// 주소 또는 업로드된 파일 경로를 입력할 수 있어요.')},
       async upload(){
         if(!pending)return;
-        const record=pending,file=record.file;
-        const bytes=new Uint8Array(await file.arrayBuffer());let chars='';for(let i=0;i<bytes.length;i+=16384)chars+=String.fromCharCode(...bytes.subarray(i,i+16384));
+        const record=pending,cleaned=await record.cleaned;if(!cleaned)throw Error(record.error||'이미지 메타데이터를 제거하지 못했어요.');
         // Preserve the pending selection after a failed upload so save can be retried.
-        const path=record.path||(record.path='uploads/'+id()+'.'+fileTypes[file.type]);
-        try{await putFile(pub,path,btoa(chars),'','페어 이미지 업로드',true)}
+        const path=record.path||(record.path='uploads/'+id()+'.'+cleaned.ext);
+        try{await putFile(pub,path,cleaned.base64,'','페어 이미지 업로드',true)}
         catch(err){
           // A failed request might still have uploaded the file; do not overwrite an existing path on retry.
           record.path='';throw err
         }
-        address.input.value=path;pending=null;chooser.value='';status.textContent='업로드 완료 · 페어 저장 대기';
+        address.input.value=path;pending=null;chooser.value='';status.textContent='메타데이터 제거 및 업로드 완료 · 페어 저장 대기';
       }};
     mediaMap.set(root,control);return control;
   }
