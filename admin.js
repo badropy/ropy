@@ -4,6 +4,17 @@ const defaults={settings:{name:'ROPY',subtitle:'우리의 이야기, 기록과 �
 const currentSharedId='ropy-shared-password', sharedMarker='ROPY shared password verified';
 let token='',pub=null,publicData=structuredClone(defaults),publicSHA='',current='pairs',busy=false,sharedSecret='';
 const content=$('#content');
+let deploymentGeneration=0;
+function deploymentMessage(message,kind=''){const node=$('#deployStatus');node.hidden=!message;node.textContent=message;node.className='admin-status '+kind}
+async function trackPublished(next){
+  const generation=++deploymentGeneration,expected=JSON.stringify(next),deadline=Date.now()+180000;
+  deploymentMessage('GitHub 저장 완료 · 공개 홈페이지 반영 확인 중…');
+  while(generation===deploymentGeneration&&Date.now()<deadline){
+    try{const published=await (await RopyFresh.get('data.json')).json();if(generation!==deploymentGeneration)return;if(JSON.stringify(published)===expected){deploymentMessage('공개 홈페이지 반영 완료!','good');return}}catch{/* Retry a temporary deployment or network delay. */}
+    await new Promise(resolve=>setTimeout(resolve,5000));
+  }
+  if(generation===deploymentGeneration)deploymentMessage('GitHub 저장 완료 · 공개 반영 확인이 지연되고 있어요. 잠시 후 홈페이지를 다시 확인해 주세요.');
+}
 const validRepo=s=>/^[\w.-]+\/[\w.-]+$/.test(s)&&!s.includes('..');
 const utf8ToB64=value=>{const bytes=new TextEncoder().encode(value);let chars='';for(let i=0;i<bytes.length;i+=16384)chars+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(chars)};
 const b64ToUtf8=value=>new TextDecoder().decode(Uint8Array.from(atob(value.replace(/\s/g,'')),x=>x.charCodeAt(0)));
@@ -19,7 +30,7 @@ async function readFile(r,path,initial){const f=await api(filePath(r,path)+'?ref
 async function putFile(r,path,value,sha,message,encoded=false){const body={message,content:encoded?value:utf8ToB64(JSON.stringify(value,null,2)+'\n'),branch:r.branch};if(sha)body.sha=sha;return api(filePath(r,path),{method:'PUT',body:JSON.stringify(body)})}
 async function refresh(){const a=await readFile(pub,'data.json',defaults);publicData={settings:{...defaults.settings,...a.data.settings},pairs:Array.isArray(a.data.pairs)?a.data.pairs:[],posts:Array.isArray(a.data.posts)?a.data.posts:[],images:Array.isArray(a.data.images)?a.data.images:[]};publicSHA=a.sha;sharedSecret=''}
 $('#loginForm').addEventListener('submit',async ev=>{ev.preventDefault();if(busy)return;const fd=new FormData(ev.target);token=String(fd.get('token')).trim();ev.target.elements.token.value='';setBusy(true);msg('GitHub 저장소 확인 중…','','#loginStatus');try{pub=await repo(String(fd.get('publicRepo')).trim());await refresh();$('#login').hidden=true;$('#dashboard').hidden=false;$('#logout').hidden=false;show('posts');msg('연결 완료. 변경 사항을 저장하면 GitHub에 반영됩니다.','good')}catch(error){token='';pub=null;msg('연결 실패: '+error.message+'\n토큰 권한과 저장소 주소를 확인해 주세요.','error','#loginStatus')}finally{setBusy(false)}});
-$('#logout').onclick=()=>{if(busy){alert('저장 중입니다. 잠시만 기다려 주세요.');return}token='';sharedSecret='';pub=null;publicData=structuredClone(defaults);publicSHA='';content.replaceChildren();$('#dashboard').hidden=true;$('#login').hidden=false;$('#logout').hidden=true;msg('로그아웃했습니다.','','#loginStatus')};
+$('#logout').onclick=()=>{if(busy){alert('저장 중입니다. 잠시만 기다려 주세요.');return}++deploymentGeneration;deploymentMessage('');token='';sharedSecret='';pub=null;publicData=structuredClone(defaults);publicSHA='';content.replaceChildren();$('#dashboard').hidden=true;$('#login').hidden=false;$('#logout').hidden=true;msg('로그아웃했습니다.','','#loginStatus')};
 $('#side').addEventListener('click',ev=>{const b=ev.target.closest('button[data-tab]');if(b&&!busy)show(b.dataset.tab)});
 function field(label,name,type='text',value='',required=false,extra=''){return '<label class="field"><span>'+e(label)+'</span>'+(type==='textarea'?'<textarea name="'+name+'" '+(required?'required':'')+'>'+e(value)+'</textarea>':'<input name="'+name+'" type="'+type+'" value="'+e(value)+'" '+(required?'required':'')+(type==='password'?' autocomplete="off"':'')+'>')+extra+'</label>'}
 function options(label,name,values,value=''){return '<label class="field"><span>'+e(label)+'</span><select name="'+name+'">'+values.map(([key,label])=>'<option value="'+e(key)+'" '+(String(key)===String(value)?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></label>'}
@@ -76,7 +87,9 @@ function validateStorage(next){
   for(const p of next.posts){if(isProtected(p)){if(!RopyCrypto.valid(p.encrypted)||'body' in p||'password' in p||'newPassword' in p||'sharedInput' in p)throw Error('보호글 본문이 암호화되지 않았습니다. 저장하지 않았습니다.');const allowed=new Set(['id','title','pairId','date','category','tags','visibility','passwordMode','encrypted']);if(Object.keys(p).some(k=>!allowed.has(k)))throw Error('보호글에 예상하지 못한 데이터가 있습니다. 저장하지 않았습니다.')}else if('password' in p||'newPassword' in p||'sharedInput' in p)throw Error('비밀번호를 저장할 수 없습니다.')}
   if(next.settings.sharedPassword&&!RopyCrypto.valid(next.settings.sharedPassword))throw Error('공통 비밀번호 설정 형식이 올바르지 않습니다.');
 }
-async function commitPublic(next,message,done){if(busy)return;setBusy(true);msg('GitHub에 저장 중…');try{validateStorage(next);const r=await putFile(pub,'data.json',next,publicSHA,message);publicSHA=r.content.sha;publicData=next;done()}catch(err){msg('저장 실패: '+err.message+'\n다른 곳에서 수정했다면 목록을 다시 불러온 후 재시도하세요.','error')}finally{setBusy(false)}}
+async function commitPublic(next,message,done){if(busy)return;setBusy(true);msg('GitHub에 저장 중…');try{validateStorage(next);const r=await putFile(pub,'data.json',next,publicSHA,message);publicSHA=r.content.sha;publicData=next;done();if(pub.name.toLowerCase()==='cyr2724/ropy')trackPublished(next);else{++deploymentGeneration;deploymentMessage('GitHub 저장 완료 · 다른 저장소의 공개 홈페이지 반영은 자동 확인할 수 없어요.')}}catch(err){msg('저장 실패: '+err.message+'\n다른 곳에서 수정했다면 목록을 다시 불러온 후 재시도하세요.','error')}finally{setBusy(false)}}
 async function remove(tab,entryId){if(!confirm('이 항목을 삭제할까요? 삭제 후에도 Git 기록에는 이전 내용이 남을 수 있습니다.'))return;const next=getArray(tab).filter(x=>x.id!==entryId);await commitPublic({...publicData,[tab]:next},typeName[tab]+' 삭제',()=>{show(tab);msg('삭제되었습니다.','good')})}
 async function upload(form,fieldName){if(busy)return;const file=$('#uploadFile').files[0],ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif'}[file?.type];if(!file||!ext)return msg('PNG, JPG, WEBP, GIF, AVIF 이미지를 선택하세요.','error');if(file.size>6*1024*1024)return msg('먼저 6MB 이하로 이미지를 줄여 주세요.','error');setBusy(true);msg('이미지를 공개 저장소에 업로드 중…');try{const bytes=new Uint8Array(await file.arrayBuffer());let chars='';for(let i=0;i<bytes.length;i+=16384)chars+=String.fromCharCode(...bytes.subarray(i,i+16384));const path='uploads/'+id()+'.'+ext;await putFile(pub,path,btoa(chars),'','공개 이미지 업로드',true);form.elements[fieldName].value=path;msg('업로드 완료. 항목을 저장하면 홈페이지에 연결됩니다.','good')}catch(err){msg(err.message,'error')}finally{setBusy(false)}}
 window.addEventListener('beforeunload',ev=>{if(busy){ev.preventDefault();ev.returnValue=''}});
+
+RopyFresh.startVersionWatch('admin.html',()=>!$('#login').hidden&&!$('#loginForm').elements.token.value&&!busy&&!RopyFresh.editing());

@@ -7,6 +7,7 @@ const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
 const routes={pairs:'PAIR',texts:'ARCHIVE',gallery:'GALLERY',about:'INFO'};
 const arr=x=>Array.isArray(x)?x:[];
 let data={settings:{},pairs:[],posts:[],images:[]};
+let dataSignature='',renderedSignature='',refreshing=false,loadedOnce=false,lastRefresh=0;
 const safeURL=value=>{try{const u=new URL(value,location.href);return ['https:','http:','file:'].includes(u.protocol)&&!String(value).startsWith('//')?String(value):''}catch{return ''}};
 const title=x=>e(x?.title||x?.name||'제목 없음');
 const link=(route,id)=>'#'+route+'/'+encodeURIComponent(id);
@@ -41,5 +42,34 @@ function article(id){
 function search(q,tab='all'){const needle=q.normalize('NFKC').toLowerCase().trim();const find=(x,fields)=>!needle||needle.split(/\s+/).every(word=>fields.map(k=>x[k]||'').flat().join(' ').normalize('NFKC').toLowerCase().includes(word));const pairs=data.pairs.filter(x=>find(x,['name','charA','charB','tags','world','relation','profileA','profileB']));const posts=data.posts.filter(x=>find({...x,pairName:pairName(x.pairId)},(protectedPost(x)?['title','tags','category','pairName']:['title','body','tags','category','pairName'])));const imgs=data.images.filter(x=>find({...x,pairName:pairName(x.pairId)},['title','tags','pairName']));let result='';if(tab==='all'||tab==='pairs')result+=pairs.map(p=>'<a class="search-result" href="'+link('pair',p.id)+'"><div class="result-type">페어 위키</div><h3>'+title(p)+'</h3><p>'+e([p.charA,p.charB].filter(Boolean).join(' × '))+'</p>'+tags(p.tags)+'</a>').join('');if(tab==='all'||tab==='texts')result+=posts.map(p=>'<a class="search-result" href="'+link('text',p.id)+'"><div class="result-type">글 보관함 · '+e(p.category)+'</div><h3>'+title(p)+' '+lockBadge(p)+'</h3><p>'+e(protectedPost(p)?'비밀번호가 필요한 글입니다.':String(p.body||'').slice(0,150))+'</p>'+tags(p.tags)+'</a>').join('');if(tab==='all'||tab==='gallery')result+=imgs.length?'<div class="gallery-grid">'+imgs.map(photo).join('')+'</div>':'';app.innerHTML='<section class="page">'+header('Search','검색 결과','',true)+'<div class="tabs">'+[['all','전체'],['pairs','페어'],['texts','글'],['gallery','이미지']].map(([id,label])=>'<a class="'+(tab===id?'active':'')+'" href="#search/'+encodeURIComponent(q)+'/'+id+'">'+label+'</a>').join('')+'</div><div class="result-count">'+({all:pairs.length+posts.length+imgs.length,pairs:pairs.length,texts:posts.length,gallery:imgs.length})[tab]+'개의 검색 결과</div>'+(result||empty('검색 결과가 없어요.'))+'</section>';mountSearch(app.querySelector('.search-slot'),q)}
 function about(){app.innerHTML='<section class="page article">'+header('INFO',data.settings.name||'ROPY','개인 창작 아카이브')+'<div class="info-content" id="infoContent"></div></section>';RopyInfo.render(app.querySelector('#infoContent'),RopyInfo.initial(data.settings))}
 function notFound(){app.innerHTML='<section class="page"><a class="back" href="#home">‹ 홈으로</a>'+empty('존재하지 않는 문서예요.')+'</section>'}
-function render(){const [route='home',raw='',tab='all']=(location.hash.slice(1)||'home').split('/');let id='';try{id=decodeURIComponent(raw)}catch{}document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||'Archive')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else notFound();window.scrollTo(0,0)}
-(async()=>{try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw Error('데이터를 불러오지 못했어요.');const v=await r.json();data={settings:v.settings||{},pairs:arr(v.pairs),posts:arr(v.posts),images:arr(v.images)};if(/^#[0-9a-f]{6}$/i.test(data.settings.theme||''))document.documentElement.style.setProperty('--accent',data.settings.theme);document.getElementById('year').textContent=new Date().getFullYear();render();window.addEventListener('hashchange',render)}catch(error){app.innerHTML='<div class="loading">'+e(error.message)+'</div>'}})()
+function render(){renderedSignature=dataSignature;document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.settings.theme||'')?data.settings.theme:'#787fb6');const [route='home',raw='',tab='all']=(location.hash.slice(1)||'home').split('/');let id='';try{id=decodeURIComponent(raw)}catch{}document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||'Archive')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else notFound();window.scrollTo(0,0)}
+const currentRoute=()=>location.hash.slice(1).split('/')[0]||'home';
+function applyPublishedData(){
+  if(renderedSignature===dataSignature&&loadedOnce)return;
+  if(loadedOnce&&(app.querySelector('.relock-btn')||RopyFresh.editing()))return;
+  const y=window.scrollY,query=app.querySelector('input[name="q"]')?.value;
+  const opened=Array.from(app.querySelectorAll('details')).map(d=>d.open);
+  render();
+  if(loadedOnce){if(query!==undefined){const input=app.querySelector('input[name="q"]');if(input)input.value=query}
+    if(currentRoute()==='about')app.querySelectorAll('details').forEach((d,i)=>{if(i<opened.length)d.open=opened[i]});
+    window.scrollTo(0,y)}
+  loadedOnce=true;
+}
+async function refreshPublished(force=false){
+  if(refreshing||(!force&&(document.hidden||Date.now()-lastRefresh<3000)))return;
+  refreshing=true;lastRefresh=Date.now();
+  try{
+    const value=await (await RopyFresh.get('data.json')).json();
+    const next={settings:value.settings||{},pairs:arr(value.pairs),posts:arr(value.posts),images:arr(value.images)};
+    dataSignature=JSON.stringify(next);data=next;applyPublishedData();
+  }catch(error){if(!loadedOnce)app.innerHTML='<div class="loading">'+e(error.message)+'</div>'}
+  finally{refreshing=false}
+}
+document.getElementById('year').textContent=new Date().getFullYear();
+window.addEventListener('hashchange',()=>{if(loadedOnce){render();refreshPublished(true)}else refreshPublished(true)});
+window.addEventListener('focus',()=>refreshPublished());
+window.addEventListener('pageshow',()=>refreshPublished());
+document.addEventListener('visibilitychange',()=>refreshPublished());
+setInterval(()=>refreshPublished(),20000);
+refreshPublished(true);
+RopyFresh.startVersionWatch('index.html',()=>currentRoute()!=='text'&&!RopyFresh.editing());
