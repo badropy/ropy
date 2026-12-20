@@ -45,7 +45,43 @@ function list(route){
   app.innerHTML='<section class="page">'+header(route,routes[route],String(entries.length)+'개의 기록',true)+filter+body+'</section>';mountSearch(app.querySelector('.search-slot'));
   const category=app.querySelector('#archiveCategory');if(category)category.onchange=()=>{archiveFilter=category.value;list(route)};
 }
-function pair(id){const p=data.pairs.find(x=>x.id===id);if(!p)return notFound();const posts=data.posts.filter(x=>x.pairId===id),imgs=data.images.filter(x=>x.pairId===id);app.innerHTML='<section class="page pair-document"><a class="back" href="#pairs">‹ 페어 목록</a>'+header('Pair Wiki',p.name,[p.charA,p.charB].filter(Boolean).join(' × '))+RopyPair.render(p)+'<section class="pair-associated"><h2>함께 기록된 글</h2>'+(posts.length?posts.map(postRow).join(''):empty('연결된 글이 없어요.','book'))+'<h2>이미지</h2>'+(imgs.length?'<div class="gallery-grid">'+imgs.map(photo).join('')+'</div>':empty('연결된 이미지가 없어요.','image'))+'</section></section>';RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app)}
+// Related records stay compact; gallery and archive routes keep their own layouts.
+let relatedObserver=null;
+function recentRelated(entries,id,dated=false){
+  const linked=entries.filter(x=>x.pairId===id).reverse();
+  return dated?linked.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))):linked;
+}
+function fitRelatedPosts(){
+  if(relatedObserver){relatedObserver.disconnect();relatedObserver=null}
+  const list=app.querySelector('.pair-related-posts');
+  if(!list||list.children.length<=3)return;
+  const rows=Array.from(list.children).slice(0,3);
+  const fit=()=>{
+    if(!list.isConnected)return;
+    const height=Math.ceil(rows[2].getBoundingClientRect().bottom-rows[0].getBoundingClientRect().top);
+    if(height>0&&list.style.maxHeight!==height+'px')list.style.maxHeight=height+'px';
+  };
+  fit();
+  if(typeof ResizeObserver==='function'){relatedObserver=new ResizeObserver(fit);rows.forEach(row=>relatedObserver.observe(row));relatedObserver.observe(list)}
+  document.fonts?.ready.then(fit);
+}
+function enableRelatedImageWheel(){
+  const rail=app.querySelector('.pair-related-images');if(!rail)return;
+  rail.addEventListener('wheel',event=>{
+    if(event.ctrlKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY)||!event.deltaY)return;
+    const max=rail.scrollWidth-rail.clientWidth;
+    if(max<=1||(event.deltaY<0&&rail.scrollLeft<=0)||(event.deltaY>0&&rail.scrollLeft>=max-1))return;
+    event.preventDefault();
+    const factor=event.deltaMode===1?16:event.deltaMode===2?rail.clientWidth:1;
+    rail.scrollLeft+=event.deltaY*factor;
+  },{passive:false});
+}
+function pair(id){
+  const p=data.pairs.find(x=>x.id===id);if(!p)return notFound();
+  const posts=recentRelated(data.posts,id,true),imgs=recentRelated(data.images,id);
+  app.innerHTML='<section class="page pair-document"><a class="back" href="#pairs">‹ 페어 목록</a>'+header('Pair Wiki',p.name,[p.charA,p.charB].filter(Boolean).join(' × '))+RopyPair.render(p)+'<section class="pair-associated"><h2>함께 기록된 글</h2>'+(posts.length?'<div class="pair-related-posts'+(posts.length>3?' has-more':'')+'" role="region" aria-label="함께 기록된 글"'+(posts.length>3?' tabindex="0"':'')+'>'+posts.map(postRow).join('')+'</div>':empty('연결된 글이 없어요.','book'))+'<h2>이미지</h2>'+(imgs.length?'<div class="pair-related-images" role="region" aria-label="연관 이미지" tabindex="0">'+imgs.map(photo).join('')+'</div>':empty('연결된 이미지가 없어요.','image'))+'</section></section>';
+  RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app);fitRelatedPosts();enableRelatedImageWheel();
+}
 function article(id){
   const p=data.posts.find(x=>x.id===id);if(!p)return notFound();
   const locked=protectedPost(p);
@@ -62,18 +98,22 @@ function article(id){
 function search(q,tab='all'){const needle=q.normalize('NFKC').toLowerCase().trim();const find=(x,fields)=>!needle||needle.split(/\s+/).every(word=>fields.map(k=>x[k]||'').flat().join(' ').normalize('NFKC').toLowerCase().includes(word));const fold=(x,type)=>RopyOrganize.folderLabel(x,data.settings,data[type],type);const pairs=data.pairs.filter(x=>find({...x,profileText:RopyPair.searchText(x),folderName:fold(x,'pairs')},['name','charA','charB','tags','profileText','folderName']));const posts=data.posts.filter(x=>find({...x,pairName:pairName(x.pairId),folderName:fold(x,'posts'),bodyText:protectedPost(x)?'':RopyPost.text(x)},(protectedPost(x)?['title','tags','category','pairName','folderName']:['title','bodyText','tags','category','pairName','folderName'])));const imgs=data.images.filter(x=>find({...x,pairName:pairName(x.pairId),folderName:fold(x,'images')},['title','tags','pairName','folderName']));let result='';if(tab==='all'||tab==='pairs')result+=pairs.map(p=>'<a class="search-result" href="'+link('pair',p.id)+'"><div class="result-type">페어 위키</div><h3>'+title(p)+'</h3><p>'+e([p.charA,p.charB].filter(Boolean).join(' × '))+'</p>'+tags(p.tags)+'</a>').join('');if(tab==='all'||tab==='texts')result+=posts.map(p=>'<a class="search-result" href="'+link('text',p.id)+'"><div class="result-type">글 보관함 · '+e(p.category)+'</div><h3>'+title(p)+' '+lockBadge(p)+'</h3><p>'+e(protectedPost(p)?'비밀번호가 필요한 글입니다.':RopyPost.text(p).slice(0,150))+'</p>'+tags(p.tags)+'</a>').join('');if(tab==='all'||tab==='gallery')result+=imgs.length?'<div class="gallery-grid">'+imgs.map(photo).join('')+'</div>':'';app.innerHTML='<section class="page">'+header('Search','검색 결과','',true)+'<div class="tabs">'+[['all','전체'],['pairs','페어'],['texts','글'],['gallery','이미지']].map(([id,label])=>'<a class="'+(tab===id?'active':'')+'" href="#search/'+encodeURIComponent(q)+'/'+id+'">'+label+'</a>').join('')+'</div><div class="result-count">'+({all:pairs.length+posts.length+imgs.length,pairs:pairs.length,texts:posts.length,gallery:imgs.length})[tab]+'개의 검색 결과</div>'+(result||empty('검색 결과가 없어요.'))+'</section>';mountSearch(app.querySelector('.search-slot'),q)}
 function about(){app.innerHTML='<section class="page article">'+header('INFO',data.settings.name||'ROPY','개인 아카이브')+'<div class="info-content" id="infoContent"></div></section>';RopyInfo.render(app.querySelector('#infoContent'),RopyInfo.initial(data.settings))}
 function notFound(){app.innerHTML='<section class="page"><a class="back" href="#home">‹ 홈으로</a>'+empty('존재하지 않는 문서예요.')+'</section>'}
-function render(){RopyGallery.close();renderedSignature=dataSignature;RopyEffects.setColor(data.settings.cursorColor,data.settings.theme);document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.settings.theme||'')?data.settings.theme:'#787fb6');const [route='home',raw='',tab='all']=(location.hash.slice(1)||'home').split('/');let id='';try{id=decodeURIComponent(raw)}catch{}document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||'Archive')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else notFound();window.scrollTo(0,0)}
+function render(){if(relatedObserver){relatedObserver.disconnect();relatedObserver=null}RopyGallery.close();renderedSignature=dataSignature;RopyEffects.setColor(data.settings.cursorColor,data.settings.theme);document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.settings.theme||'')?data.settings.theme:'#787fb6');const [route='home',raw='',tab='all']=(location.hash.slice(1)||'home').split('/');let id='';try{id=decodeURIComponent(raw)}catch{}document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||'Archive')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else notFound();window.scrollTo(0,0)}
 const currentRoute=()=>location.hash.slice(1).split('/')[0]||'home';
 function applyPublishedData(){
   if(renderedSignature===dataSignature&&loadedOnce)return;
   if(loadedOnce&&(RopyGallery.isOpen()||app.querySelector('.relock-btn')||RopyFresh.editing()))return;
   const y=window.scrollY,query=app.querySelector('input[name="q"]')?.value;
+  const relatedScroll={posts:app.querySelector('.pair-related-posts')?.scrollTop,images:app.querySelector('.pair-related-images')?.scrollLeft};
   const opened=Array.from(app.querySelectorAll('details')).map(d=>d.open);
   const folderOpen=new Map(Array.from(app.querySelectorAll('details[data-folder-id]'),d=>[d.dataset.folderId,{open:d.open,defaultOpen:d.dataset.defaultOpen}]));
   render();
   if(loadedOnce){if(query!==undefined){const input=app.querySelector('input[name="q"]');if(input)input.value=query}
     if(['about','pair'].includes(currentRoute()))app.querySelectorAll('details').forEach((d,i)=>{if(i<opened.length)d.open=opened[i]});
     if(['pairs','texts','gallery'].includes(currentRoute()))app.querySelectorAll('details[data-folder-id]').forEach(d=>{const old=folderOpen.get(d.dataset.folderId);if(old&&old.defaultOpen===d.dataset.defaultOpen)d.open=old.open});
+    const postScroll=app.querySelector('.pair-related-posts'),imageScroll=app.querySelector('.pair-related-images');
+    if(postScroll&&relatedScroll.posts!==undefined)postScroll.scrollTop=relatedScroll.posts;
+    if(imageScroll&&relatedScroll.images!==undefined)imageScroll.scrollLeft=relatedScroll.images;
     window.scrollTo(0,y)}
   loadedOnce=true;
 }

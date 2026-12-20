@@ -250,3 +250,17 @@ html.gallery-viewer-open{overflow:hidden}
   .gallery-viewer-zoom{gap:4px}
   .gallery-viewer-zoom button{min-width:34px;height:34px}
 }
+
+/* Related records on pair pages: three rows of posts and one horizontal photo rail. */
+.pair-related-posts{min-width:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 55%,white) transparent}
+.pair-related-posts.has-more{scrollbar-gutter:stable}
+.pair-related-posts .post-row{min-width:0}
+.pair-related-posts .post-row>div{min-width:0;overflow-wrap:anywhere}
+.pair-related-images{display:flex;flex-flow:row nowrap;align-items:flex-start;gap:16px;width:100%;min-width:0;padding:3px 0 9px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 55%,white) transparent}
+.pair-related-images button.photo[data-gallery-photo]{flex:0 0 calc((100% - 32px)/3);width:calc((100% - 32px)/3);min-width:0;scroll-snap-align:start}
+.pair-related-images .photo:hover{transform:none}
+.pair-related-posts:focus-visible,.pair-related-images:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+@media(max-width:760px){
+  .pair-related-images{gap:12px}
+  .pair-related-images button.photo[data-gallery-photo]{flex-basis:calc((100% - 12px)/2);width:calc((100% - 12px)/2)}
+}
