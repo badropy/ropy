@@ -100,14 +100,136 @@ const RopyImage=(()=>{
     if(brands.includes('avis'))throw Error('움직이는 AVIF는 데이터 손실을 막기 위해 업로드하지 않았어요. GIF 또는 WEBP로 선택해 주세요.');
     let bitmap;try{bitmap=await createImageBitmap(new Blob([b],{type:'image/avif'}));if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>40_000_000)throw Error();const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');if(!ctx)throw Error();ctx.drawImage(bitmap,0,0);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error();return png(new Uint8Array(await blob.arrayBuffer()))}catch{throw Error('AVIF의 메타데이터를 안전하게 제거하지 못했어요. PNG 또는 WEBP로 선택해 주세요.')}finally{bitmap?.close()}
   }
+
+  // NovelAI and other generators can store prompts inside the low bits of pixels.
+  // Decode and rewrite PNG scanlines directly so normal RGB samples remain identical.
+  const stealthSigs={alpha:['stealth_pnginfo','stealth_pngcomp'],rgb:['stealth_rgbinfo','stealth_rgbcomp']};
+  function pixelSignature(pixels,width,height,channels,indices,columnMajor){
+    if(!indices.length||width*height*indices.length<120)return '';
+    let s='',byte=0,bits=0;
+    for(let i=0;i<width*height&&s.length<15;i++){
+      const x=columnMajor?Math.floor(i/height):i%width,y=columnMajor?i%height:Math.floor(i/width),p=(y*width+x)*channels;
+      for(const ch of indices){byte=(byte<<1)|(pixels[p+ch]&1);if(++bits===8){s+=String.fromCharCode(byte);byte=0;bits=0;if(s.length===15)break}}
+    }
+    return s;
+  }
+  function signatures(pixels,width,height,channels,alpha,rgb){
+    return {alpha:alpha>=0&&[true,false].some(order=>stealthSigs.alpha.includes(pixelSignature(pixels,width,height,channels,[alpha],order))),
+      rgb:[true,false].some(order=>stealthSigs.rgb.includes(pixelSignature(pixels,width,height,channels,rgb,order)))};
+  }
+  function eraseBits(pixels,width,height,channels,alpha,rgb,forceAlpha=false){
+    const found=signatures(pixels,width,height,channels,alpha,rgb);let changed=false;
+    const removeAlpha=alpha>=0&&(found.alpha||forceAlpha),removeRGB=found.rgb;
+    for(let i=0;i<pixels.length;i+=channels){
+      if(removeAlpha){const k=i+alpha,a=pixels[k],next=a>=254?255:a&254;if(a!==next){pixels[k]=next;changed=true}}
+      if(removeRGB){for(const ch of rgb){const k=i+ch,next=pixels[k]&254;if(next!==pixels[k]){pixels[k]=next;changed=true}}}
+    }
+    // Confirm that no supported signature survived; a pathological alpha pattern can
+    // otherwise form a magic header accidentally. Clearing all alpha low bits is safe.
+    if(removeAlpha&&signatures(pixels,width,height,channels,alpha,rgb).alpha){for(let i=alpha;i<pixels.length;i+=channels){pixels[i]&=254}changed=true}
+    const after=signatures(pixels,width,height,channels,alpha,rgb);
+    if(after.alpha||after.rgb)throw Error('숨겨진 생성 정보를 안전하게 제거하지 못했어요. 원본은 업로드하지 않았습니다.');
+    return {changed,found};
+  }
+  async function zlib(data,decode,max){
+    const Ctor=decode?globalThis.DecompressionStream:globalThis.CompressionStream;
+    if(!Ctor)throw Error('현재 브라우저는 PNG 생성 정보 제거를 지원하지 않아요. 최신 Chrome에서 다시 시도해 주세요.');
+    const reader=new Blob([data]).stream().pipeThrough(new Ctor('deflate')).getReader(),parts=[];let size=0;
+    try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();throw Error('이미지 처리 용량이 너무 커요. 원본은 업로드하지 않았습니다.')}parts.push(value)}}
+    finally{reader.releaseLock()}
+    return concat(parts);
+  }
+  function pngParts(b){
+    const parts=[];let pos=8;
+    while(pos+12<=b.length){const size=u32(b,pos),end=pos+12+size;if(end>b.length)fail();const name=ascii(b,pos+4,4);parts.push({name,data:b.subarray(pos+8,pos+8+size),raw:b.subarray(pos,end)});pos=end;if(name==='IEND')break}
+    return parts;
+  }
+  const paeth=(a,b,c)=>{const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);return pa<=pb&&pa<=pc?a:pb<=pc?b:c};
+  const predictor=(type,a,b,c)=>type===0?0:type===1?a:type===2?b:type===3?(a+b)>>1:paeth(a,b,c);
+  function passes(width,height,channels,interlace){
+    if(interlace!==0&&interlace!==1)fail();
+    const coords=interlace?[[0,0,8,8],[4,0,8,8],[0,4,4,8],[2,0,4,4],[0,2,2,4],[1,0,2,2],[0,1,1,2]]:[[0,0,1,1]];
+    return coords.map(([x,y,dx,dy])=>({x,y,dx,dy,w:Math.max(0,Math.ceil((width-x)/dx)),h:Math.max(0,Math.ceil((height-y)/dy))})).filter(p=>p.w&&p.h).map(p=>({...p,stride:p.w*channels,filters:new Uint8Array(p.h)}));
+  }
+  function decodeScanlines(raw,width,height,channels,ps){
+    let pos=0;const pixels=new Uint8Array(width*height*channels);
+    for(const pass of ps){let prev=new Uint8Array(pass.stride),row=new Uint8Array(pass.stride);
+      for(let y=0;y<pass.h;y++){const filter=raw[pos++];if(filter>4||filter===undefined)fail();pass.filters[y]=filter;
+        for(let k=0;k<row.length;k++){const a=k>=channels?row[k-channels]:0,b=prev[k],c=k>=channels?prev[k-channels]:0;row[k]=(raw[pos++]+predictor(filter,a,b,c))&255}
+        const py=pass.y+y*pass.dy;
+        if(pass.dx===1&&pass.x===0)pixels.set(row,py*width*channels);
+        else for(let x=0;x<pass.w;x++){const p=(py*width+pass.x+x*pass.dx)*channels;pixels.set(row.subarray(x*channels,(x+1)*channels),p)}
+        [prev,row]=[row,prev];
+      }
+    }
+    if(pos!==raw.length)fail();return pixels;
+  }
+  function encodeScanlines(pixels,width,channels,ps,total){
+    const raw=new Uint8Array(total);let pos=0;
+    for(const pass of ps){let prev=new Uint8Array(pass.stride),row=new Uint8Array(pass.stride);
+      for(let y=0;y<pass.h;y++){
+        const py=pass.y+y*pass.dy;
+        if(pass.dx===1&&pass.x===0)row.set(pixels.subarray(py*width*channels,py*width*channels+row.length));
+        else for(let x=0;x<pass.w;x++){const p=(py*width+pass.x+x*pass.dx)*channels;row.set(pixels.subarray(p,p+channels),x*channels)}
+        // Retain the original row filter, avoiding unnecessary changes to compression.
+        const f=pass.filters[y];raw[pos++]=f;
+        for(let k=0;k<row.length;k++){const a=k>=channels?row[k-channels]:0,b=prev[k],c=k>=channels?prev[k-channels]:0;raw[pos++]=(row[k]-predictor(f,a,b,c))&255}
+        [prev,row]=[row,prev];
+      }
+    }
+    return raw;
+  }
+  async function pngStealth(b){
+    const parts=pngParts(b),h=parts[0]?.data;if(!h||h.length!==13)fail();
+    const width=u32(h,0),height=u32(h,4),depth=h[8],type=h[9],channels=({0:1,2:3,4:2,6:4})[type],animated=parts.some(p=>p.name==='acTL');
+    if(!width||!height||width*height>20_000_000)throw Error('너무 큰 PNG는 안전하게 생성 정보를 제거할 수 없어요. 원본은 업로드하지 않았습니다.');
+    if(depth!==8||!channels)return rasterStealth(b,'image/png',animated);
+    const ps=passes(width,height,channels,h[12]),expected=ps.reduce((n,p)=>n+(p.stride+1)*p.h,0);
+    if(expected>96*1024*1024)throw Error('이미지 처리 용량이 너무 커요.');
+    const raw=await zlib(concat(parts.filter(p=>p.name==='IDAT').map(p=>p.data)),true,expected);
+    if(raw.length!==expected)fail();
+    const pixels=decodeScanlines(raw,width,height,channels,ps),alpha=type===6?3:type===4?1:-1,rgb=type===2||type===6?[0,1,2]:[0,0,0];
+    if(animated){
+      const found=signatures(pixels,width,height,channels,alpha,rgb);
+      if(found.alpha||found.rgb)throw Error('움직이는 PNG에 숨겨진 생성 정보가 있어요. 애니메이션 손실을 막기 위해 업로드하지 않았습니다. 정지 PNG로 저장해 주세요.');
+      return {bytes:b,mime:'image/png',ext:'png'};
+    }
+    const {changed}=eraseBits(pixels,width,height,channels,alpha,rgb,true);
+    if(!changed)return {bytes:b,mime:'image/png',ext:'png'};
+    const compressed=await zlib(encodeScanlines(pixels,width,channels,ps,expected),false,LIMIT);
+    const out=[b.subarray(0,8)];let wrote=false;
+    for(const p of parts){if(p.name==='IDAT'){if(!wrote){for(let i=0;i<compressed.length;i+=65536)out.push(pngChunk('IDAT',compressed.subarray(i,i+65536)));wrote=true}}else out.push(p.raw)}
+    return {bytes:concat(out),mime:'image/png',ext:'png'};
+  }
+  async function rasterStealth(b,mime,animated=false){
+    // A less common WebP/PNG layout may also retain the alpha signature. Decode
+    // only to inspect; if no known signature exists, retain the cleaned original.
+    let bitmap;
+    try{
+      bitmap=await createImageBitmap(new Blob([b],{type:mime}),{imageOrientation:'none',premultiplyAlpha:'none',colorSpaceConversion:'none'});
+      if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>20_000_000)throw Error('이미지 크기가 너무 커요.');
+      const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('이미지를 검사할 수 없어요.');
+      ctx.drawImage(bitmap,0,0);const image=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const found=signatures(image.data,canvas.width,canvas.height,4,3,[0,1,2]);
+      if(!found.alpha&&!found.rgb)return {bytes:b,mime,ext:mime==='image/webp'?'webp':'png'};
+      if(animated)throw Error('움직이는 이미지에 숨겨진 생성 정보가 있어요. 원본은 업로드하지 않았습니다.');
+      eraseBits(image.data,canvas.width,canvas.height,4,3,[0,1,2],true);
+      ctx.putImageData(image,0,0);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('이미지를 저장할 수 없어요.');
+      const cleaned=png(new Uint8Array(await blob.arrayBuffer()));
+      return pngStealth(cleaned);
+    }catch(err){throw Error(err?.message||'숨겨진 이미지 생성 정보를 검사할 수 없어 업로드하지 않았습니다.')}
+    finally{bitmap?.close()}
+  }
+
   async function strip(bytes,type){
     if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>LIMIT)throw Error('이미지는 6MB 이하로 선택해 주세요.');
     let result,mime=type,ext;
-    if(type==='image/png'){result=png(bytes);ext='png'}
+    if(type==='image/png'){const cleaned=await pngStealth(png(bytes));result=cleaned.bytes;mime=cleaned.mime;ext=cleaned.ext}
     else if(type==='image/jpeg'){result=jpeg(bytes);ext='jpg'}
-    else if(type==='image/webp'){result=webp(bytes);ext='webp'}
+    else if(type==='image/webp'){const cleaned=webp(bytes),animated=riffParts(cleaned,12,le32(cleaned,4)+8).some(p=>p.name==='ANMF');const checked=await rasterStealth(cleaned,'image/webp',animated);result=checked.bytes;mime=checked.mime;ext=checked.ext}
     else if(type==='image/gif'){result=gif(bytes);ext='gif'}
-    else if(type==='image/avif'){result=await avifToPng(bytes);mime='image/png';ext='png'}
+    else if(type==='image/avif'){const checked=await pngStealth(await avifToPng(bytes));result=checked.bytes;mime=checked.mime;ext=checked.ext}
     else throw Error('PNG, JPG, WEBP, GIF, AVIF 이미지를 선택해 주세요.');
     if(result.length>LIMIT)throw Error('메타데이터 제거 후 파일이 6MB를 초과해요. 이미지 크기를 줄여 주세요.');
     return {bytes:result,mime,ext};
