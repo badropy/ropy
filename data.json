@@ -7,6 +7,14 @@
     "twitterUrl": "https://x.com/badropy",
     "infoBlocks": [
       {
+        "id": "a91f07a0-efb4-47f7-ae60-25e0f0e66391",
+        "type": "image",
+        "align": "left",
+        "url": "uploads/76ebe760-dfa0-4210-8e87-c9adfeaa43e1.jpg",
+        "caption": "",
+        "alt": ""
+      },
+      {
         "id": "cc328002-ecfa-41d9-9abe-41ddcfc752f1",
         "type": "text",
         "align": "left",
