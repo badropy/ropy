@@ -115,7 +115,7 @@ const RopyPair=(()=>{
     const start=new Date(value+'T00:00:00'),today=new Date(now);
     today.setHours(0,0,0,0);
     const diff=Math.round((today-start)/86400000);
-    return Number.isFinite(diff)?(diff>=0?'D+':'D')+diff:'';
+    return Number.isFinite(diff)?(diff>=0?'D+'+(diff+1):'D'+diff):'';
   }
   function render(raw,options={}){
     const p=normalize(raw),preview=Boolean(options.preview);
