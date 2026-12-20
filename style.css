@@ -34,3 +34,68 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
 .cursor-color-preview{display:flex;align-items:center;gap:8px;padding:5px 2px}
 .cursor-color-preview img{display:block;flex-shrink:0;object-fit:contain}
 .cursor-color-preview small{font-weight:400;color:var(--muted)}
+
+/* ROPY pair wiki: independently editable character info panels. */
+.pair-wiki-document{display:flex;flex-direction:column;gap:26px;min-width:0}
+.pair-wiki-overview{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.pair-wiki-overview.has-both{grid-template-columns:minmax(180px,280px) minmax(0,1fr)}
+.pair-wiki-main-image{max-width:400px;width:100%}
+.pair-wiki-summary{min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:14px}
+.pair-wiki-summary h2{font-size:18px;margin:16px 0 9px}
+.pair-wiki-summary h2:first-child{margin-top:0}
+.pair-anniversary{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.pair-anniversary>span:first-child{color:var(--muted);font-size:12px}
+.pair-character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.pair-character-grid.single{grid-template-columns:minmax(0,520px)}
+.pair-wiki-card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;min-width:0}
+.pair-wiki-card-title{padding:13px 15px;margin:0;text-align:center;font-size:16px;font-weight:700;background:var(--accent);color:#fff;overflow-wrap:anywhere}
+.pair-wiki-image{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;background:#f8f8fc}
+.pair-wiki-table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0;font-size:14px;line-height:1.65}
+.pair-wiki-table th,.pair-wiki-table td{border-top:1px solid var(--line);padding:9px 12px;vertical-align:middle;overflow-wrap:anywhere;white-space:pre-wrap}
+.pair-wiki-table th{width:32%;font-size:13px;color:#535875;background:#f5f5fa;text-align:center;font-weight:650}
+.pair-wiki-table td{background:#fff}
+.pair-wiki-fold{border-top:1px solid var(--line)}
+.pair-wiki-fold summary{display:flex;font-size:13px;font-weight:650;align-items:center;justify-content:center;gap:8px;padding:9px 14px;list-style:none;overflow-wrap:anywhere;color:#626888;background:#fafafd}
+.pair-wiki-fold summary::-webkit-details-marker{display:none}
+.pair-wiki-fold summary:hover{background:#f0f1fa}
+.pair-fold-arrow{display:block;flex-shrink:0;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.pair-wiki-fold[open] .pair-fold-arrow{transform:rotate(225deg) translateY(-1px)}
+.pair-wiki-fold-body{border-top:1px solid var(--line)}
+.pair-wiki-fold-body .pair-wiki-copy{padding:12px 15px}
+.pair-wiki-copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.pair-associated{margin-top:34px}
+.pair-associated h2{font-size:20px;margin:27px 0 14px}
+.pair-builder-section{border:1px solid var(--line);border-radius:13px;background:#fff;padding:15px;min-width:0;margin:14px 0}
+.pair-builder-section>h3{margin:0 0 12px;font-size:16px;font-weight:700;color:#535875}
+.pair-builder-characters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pair-builder-characters>.pair-builder-section{margin:0}
+.pair-builder-collection{margin:14px 0 0}
+.pair-builder-list-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:12px 0 8px;flex-wrap:wrap}
+.pair-builder-list-head h4{margin:0;font-size:13px;color:#656676}
+.pair-builder-list-head button,.pair-block-actions button{font-size:12px;padding:5px 8px!important}
+.pair-builder-list{display:flex;flex-direction:column;gap:9px}
+.pair-builder-row,.pair-builder-fold{border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0;background:#fafafd}
+.pair-row-inputs{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,1.5fr);gap:8px}
+.pair-row-inputs .field,.pair-builder-fold .field{margin:4px 0 8px}
+.pair-row-inputs textarea{min-height:68px;resize:vertical}
+.pair-builder-fold textarea{min-height:80px}
+.pair-row-inputs input,.pair-row-inputs textarea,.pair-builder-fold input[type=text]{font-size:13px;padding:7px 8px}
+.pair-block-actions{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.pair-media-control{min-width:0}
+.pair-media-control .upload-row input[type=file]{max-width:100%;min-width:0;flex:1}
+.pair-media-control .upload-row button{font-size:12px;padding:6px 9px}
+.pair-media-status{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.pair-preview-panel{margin-top:25px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#f8f8fc}
+.pair-preview-panel> .admin-toolbar h3{flex:1;font-size:14px;margin:0}
+.pair-preview-page{background:#fff;padding:18px;border-radius:12px;min-width:0}
+.pair-preview-page h1{overflow-wrap:anywhere}
+@media(max-width:760px){
+  .pair-builder-characters,.pair-wiki-overview.has-both{grid-template-columns:minmax(0,1fr)}
+  .pair-wiki-main-image{max-width:100%}
+}
+@media(max-width:530px){
+  .pair-character-grid{grid-template-columns:minmax(0,1fr)}
+  .pair-wiki-table th,.pair-wiki-table td{padding:8px 9px}
+  .pair-preview-panel,.pair-preview-page{padding:10px}
+  .pair-builder-section{padding:11px}
+}

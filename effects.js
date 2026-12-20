@@ -12,7 +12,7 @@ const RopyEffects=(()=>{
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+(active?hand:arrow)+star+'</svg>';
     return 'data:image/svg+xml,'+encodeURIComponent(svg);
   };
-  let currentColor='',initialized=false,audio=null,clickBuffer=null,soundOn=true;
+  let currentColor='',initialized=false,audioPool=[],audioIndex=0,soundOn=true;
   function setColor(value,theme){
     const c=color(value,theme);if(c===currentColor)return;currentColor=c;
     const root=document.documentElement;
@@ -24,34 +24,18 @@ const RopyEffects=(()=>{
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/>'+(soundOn?'<path d="M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/>':'<path d="m15 9 6 6m0-6-6 6"/>')+'</svg>';
   }
   function updateToggle(button){button.innerHTML=soundIcon();button.setAttribute('aria-pressed',String(soundOn));button.title=soundOn?'클릭 효과음 끄기':'클릭 효과음 켜기'}
-  // A dry mechanical click: two closely spaced noise transients, no musical pitch.
-  function makeClick(context){
-    const rate=context.sampleRate,buffer=context.createBuffer(1,Math.ceil(rate*.055),rate),samples=buffer.getChannelData(0);
-    const burst=(t,decay)=>t<0?0:Math.min(1,t/.00065)*Math.exp(-t/decay);
-    let last=0,body=0;
-    for(let i=0;i<samples.length;i++){
-      const t=i/rate,noise=Math.random()*2-1;
-      body=body*.72+noise*.28;
-      const snap=.56*(noise-last)+.44*body;last=noise;
-      samples[i]=snap*(burst(t,.0036)+.48*burst(t-.018,.0024))*.72;
-    }
-    return buffer;
+  // Trimmed from the supplied recording, rather than a synthesized approximation.
+  function prepareAudio(){
+    if(audioPool.length)return;
+    for(let i=0;i<3;i++){const clip=new Audio('assets/mouse-click.wav?v=1');clip.preload='auto';clip.volume=.9;audioPool.push(clip)}
   }
   function play(){
     if(!soundOn)return;
     try{
-      const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return;
-      audio=audio||new Context();
-      const click=()=>{
-        if(!soundOn||audio.state!=='running')return;
-        if(!clickBuffer)clickBuffer=makeClick(audio);
-        const source=audio.createBufferSource(),gain=audio.createGain();
-        source.buffer=clickBuffer;gain.gain.value=.34;
-        source.connect(gain);gain.connect(audio.destination);
-        source.onended=()=>{source.disconnect();gain.disconnect()};source.start();
-      };
-      if(audio.state==='suspended')audio.resume().then(click).catch(()=>{});else click();
-    }catch{/* Unsupported audio must never interrupt navigation. */}
+      prepareAudio();
+      const clip=audioPool.find(a=>a.paused||a.ended)||audioPool[audioIndex++%audioPool.length];
+      clip.currentTime=0;const result=clip.play();if(result?.catch)result.catch(()=>{});
+    }catch{/* An unsupported audio device must not interrupt navigation. */}
   }
   function sparkle(event){
     if(event.detail===0||event.pointerType==='touch'||!window.matchMedia('(any-hover: hover) and (any-pointer: fine)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -63,6 +47,7 @@ const RopyEffects=(()=>{
     if(initialized)return;initialized=true;
     document.documentElement.classList.add('ropy-pointer');setColor();
     try{soundOn=localStorage.getItem('ropy-click-sound')!=='off'}catch{}
+    if(soundOn)try{prepareAudio()}catch{}
     const button=document.querySelector('#clickSoundToggle');
     if(button){updateToggle(button);button.addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('ropy-click-sound',soundOn?'on':'off')}catch{}updateToggle(button)})}
     document.addEventListener('click',event=>{if(!event.isTrusted||event.target.closest?.('#clickSoundToggle'))return;play();sparkle(event)},{capture:true,passive:true});
