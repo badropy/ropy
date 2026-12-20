@@ -99,3 +99,33 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
   .pair-preview-panel,.pair-preview-page{padding:10px}
   .pair-builder-section{padding:11px}
 }
+
+/* Pair folder sections and individual wiki header colors. */
+.pair-wiki-card-title{background:var(--pair-header-color,var(--accent));color:var(--pair-header-text,#fff)}
+.pair-wiki-summary .pair-anniversary,.pair-meta-tags{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0}
+.pair-wiki-summary .pair-anniversary+.pair-meta-tags{margin-top:10px}
+.pair-meta-label{min-width:34px;color:var(--muted);font-size:12px}
+.pair-meta-tags .tag-list{margin:0}
+.pair-folders{display:flex;flex-direction:column;gap:28px}
+.pair-folder{min-width:0}
+.pair-folder>summary{display:flex;align-items:center;gap:10px;list-style:none;padding:12px 16px;border:1px solid #e4e5f0;border-color:color-mix(in srgb,var(--accent) 21%,#fff);border-radius:10px;background:#f5f5fa;background:color-mix(in srgb,var(--accent) 9%,#fff);color:var(--ink);font-size:15px;font-weight:650;cursor:pointer}
+.pair-folder>summary:hover{background:color-mix(in srgb,var(--accent) 15%,#fff)}
+.pair-folder>summary::-webkit-details-marker{display:none}
+.pair-folder>summary svg{width:18px;height:18px;color:var(--accent);flex:none}
+.pair-folder-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.pair-folder-count{font-size:12px;font-weight:500;color:var(--muted)}
+.pair-folder-arrow{width:7px;height:7px;border-right:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg);margin:0 2px 0 6px;flex:none}
+.pair-folder[open] .pair-folder-arrow{transform:rotate(45deg) translateY(-2px)}
+.pair-folder-body{margin-top:15px}
+.pair-folder-empty{margin:0;padding:14px 4px;font-size:13px;color:var(--muted)}
+.folder-manager{margin:15px 0 20px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.folder-manager>summary{padding:12px 14px;font-weight:650;background:color-mix(in srgb,var(--accent) 8%,#fff);cursor:pointer}
+.folder-manager-body{padding:12px 14px}
+.folder-editor-add,.folder-manager-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.folder-editor-add input,.folder-manager-row input{flex:1 1 140px;min-width:0;border:1px solid #dddfea;border-radius:8px;padding:8px 10px;color:var(--ink);background:#fff;font:inherit}
+.folder-manager-list{display:grid;gap:8px;margin-top:12px}
+.folder-manager-row button{font-size:12px;padding:6px 9px!important}
+.folder-help{display:block;margin:5px 0 18px;color:var(--muted);font-size:12px}
+.pair-color-control{display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px}
+.pair-color-control .field{flex:1;min-width:100px;margin:0 0 10px}
+.pair-color-control .info-check{margin:0 0 10px}
