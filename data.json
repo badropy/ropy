@@ -1,8 +1,9 @@
 {
   "settings": {
     "name": "ROPY",
-    "subtitle": "우리의 이야기, 기록과 기억.",
+    "subtitle": "I'm always here...",
     "theme": "#787fb6",
+    "cursorColor": "#787fb6",
     "about": "",
     "twitterUrl": "https://x.com/badropy",
     "infoBlocks": [
