@@ -142,7 +142,11 @@
       ],
       "folderId": "legacy-folder-arch",
       "colorA": "#dae8fb",
-      "colorB": "#ff9d4d"
+      "colorB": "#ff9d4d",
+      "promptAppearanceA": "boy, adult, aged up, pale skin, toned male, very handsome, 2::short black hair, wolf cut, curtained bangs with asymmetric white streaks, parted hair, middle part::, -2::asymmetrical bangs::, 2::tsurime, brown eyes::, tall,",
+      "promptCostumeA": "white dress shirt, black tie, open black military uniform with gold trim,black pants, black combat boots,",
+      "promptAppearanceB": "girl, bishoujo, white pale skin, 0.5::tsurime::, long hair, dark brown hair, 0.8::soft wavy hair::, 0.5::hair over eyes::, 2::soft bangs::, sidelocks, delicate strands, amber eyes, long eyelashes, thin eyebrows, droopy eyebrows, slender, medium breast,",
+      "promptCostumeB": "white military uniform, white jacket, white white dress shirt, black tie, belt, white pleats skirt, white socks, military boots,"
     }
   ],
   "posts": [
