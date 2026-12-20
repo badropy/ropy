@@ -213,13 +213,15 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
 /* ROPY gallery: a spacious, same-page viewer with an accessible native dialog. */
 button.photo{width:100%;padding:0;text-align:left;font:inherit;color:var(--ink);background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 button.photo:hover{background:#fff}
-.photo-caption{display:block;padding:10px 15px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+button.photo{aspect-ratio:3/4}
+button.photo>img{width:100%;height:100%;aspect-ratio:3/4;object-fit:cover;object-position:center}
+@media(max-width:400px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 html.gallery-viewer-open{overflow:hidden}
 .gallery-viewer{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#fff;overflow:hidden}
 .gallery-viewer::backdrop{background:rgba(24,25,36,.87);backdrop-filter:blur(3px)}
 .gallery-viewer-shell{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:16px 20px;box-sizing:border-box}
 .gallery-viewer-top,.gallery-viewer-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;background:transparent;border:0;color:#fff;min-height:42px}
-.gallery-viewer-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;color:#f2f1f9}
+.gallery-viewer-top{justify-content:flex-end}
 .gallery-viewer button{display:grid;place-items:center;padding:0;min-width:38px;height:38px;border:1px solid #ffffff30;border-radius:10px;background:color-mix(in srgb,var(--accent) 22%,#252534);color:#fff;font-family:inherit;font-size:21px;line-height:1;box-shadow:none;flex:none;transition:background .15s}
 .gallery-viewer button:hover:not(:disabled),.gallery-viewer button:focus-visible{background:color-mix(in srgb,var(--accent) 42%,#252534);outline:1px solid #ffffff50}
 .gallery-viewer button:disabled{opacity:.3;cursor:default}

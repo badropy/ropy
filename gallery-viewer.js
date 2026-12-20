@@ -2,15 +2,15 @@
 // Gallery photographs are viewed in a same-page native modal, using only the cards in view.
 const RopyGallery=(()=>{
   let dialog=null,root=null,items=[],index=0,zoom=1,opener=null,gesture=null,ignoreClickUntil=0;
-  let stage,canvas,img,status,caption,count,previous,next,closeButton,zoomOut,zoomIn,reset;
+  let stage,canvas,img,status,count,previous,next,closeButton,zoomOut,zoomIn,reset;
   const query=selector=>dialog.querySelector(selector);
   const isOpen=()=>Boolean(dialog?.open);
   const close=()=>{if(isOpen())dialog.close()};
   function build(){
     dialog=document.createElement('dialog');dialog.className='gallery-viewer';dialog.setAttribute('aria-label','이미지 뷰어');
-    dialog.innerHTML='<div class="gallery-viewer-shell"><header class="gallery-viewer-top"><div class="gallery-viewer-title" aria-live="polite"></div><button type="button" class="gallery-viewer-close" aria-label="이미지 닫기" title="닫기 (Esc)">×</button></header><div class="gallery-viewer-area"><button type="button" class="gallery-viewer-prev" aria-label="이전 이미지" title="이전 이미지 (←)">‹</button><div class="gallery-viewer-stage"><div class="gallery-viewer-canvas"><img class="gallery-viewer-image" alt="" draggable="false" hidden><span class="gallery-viewer-loading" role="status">불러오는 중…</span></div></div><button type="button" class="gallery-viewer-next" aria-label="다음 이미지" title="다음 이미지 (→)">›</button></div><footer class="gallery-viewer-bottom"><span class="gallery-viewer-count" aria-live="polite"></span><div class="gallery-viewer-zoom"><button type="button" data-zoom="out" aria-label="축소" title="축소 (−)">−</button><span class="gallery-viewer-scale" aria-live="polite">100%</span><button type="button" data-zoom="in" aria-label="확대" title="확대 (+)">＋</button><button type="button" data-zoom="reset" aria-label="화면에 맞추기" title="화면에 맞추기 (0)">맞춤</button></div></footer></div>';
+    dialog.innerHTML='<div class="gallery-viewer-shell"><header class="gallery-viewer-top"><button type="button" class="gallery-viewer-close" aria-label="이미지 닫기" title="닫기 (Esc)">×</button></header><div class="gallery-viewer-area"><button type="button" class="gallery-viewer-prev" aria-label="이전 이미지" title="이전 이미지 (←)">‹</button><div class="gallery-viewer-stage"><div class="gallery-viewer-canvas"><img class="gallery-viewer-image" alt="" draggable="false" hidden><span class="gallery-viewer-loading" role="status">불러오는 중…</span></div></div><button type="button" class="gallery-viewer-next" aria-label="다음 이미지" title="다음 이미지 (→)">›</button></div><footer class="gallery-viewer-bottom"><span class="gallery-viewer-count" aria-live="polite"></span><div class="gallery-viewer-zoom"><button type="button" data-zoom="out" aria-label="축소" title="축소 (−)">−</button><span class="gallery-viewer-scale" aria-live="polite">100%</span><button type="button" data-zoom="in" aria-label="확대" title="확대 (+)">＋</button><button type="button" data-zoom="reset" aria-label="화면에 맞추기" title="화면에 맞추기 (0)">맞춤</button></div></footer></div>';
     document.body.append(dialog);
-    stage=query('.gallery-viewer-stage');canvas=query('.gallery-viewer-canvas');img=query('.gallery-viewer-image');status=query('.gallery-viewer-loading');caption=query('.gallery-viewer-title');count=query('.gallery-viewer-count');previous=query('.gallery-viewer-prev');next=query('.gallery-viewer-next');closeButton=query('.gallery-viewer-close');zoomOut=query('[data-zoom=out]');zoomIn=query('[data-zoom=in]');reset=query('[data-zoom=reset]');
+    stage=query('.gallery-viewer-stage');canvas=query('.gallery-viewer-canvas');img=query('.gallery-viewer-image');status=query('.gallery-viewer-loading');count=query('.gallery-viewer-count');previous=query('.gallery-viewer-prev');next=query('.gallery-viewer-next');closeButton=query('.gallery-viewer-close');zoomOut=query('[data-zoom=out]');zoomIn=query('[data-zoom=in]');reset=query('[data-zoom=reset]');
     closeButton.onclick=close;previous.onclick=()=>move(-1);next.onclick=()=>move(1);
     zoomOut.onclick=()=>setZoom(zoom-.25);zoomIn.onclick=()=>setZoom(zoom+.25);reset.onclick=()=>setZoom(1);
     img.onload=()=>{if(!isOpen())return;img.hidden=false;status.hidden=true;fit(false)};
@@ -75,7 +75,7 @@ const RopyGallery=(()=>{
   }
   function show(){
     const item=items[index];if(!item)return;
-    caption.textContent=item.caption;count.textContent=(index+1)+' / '+items.length;
+    count.textContent=(index+1)+' / '+items.length;
     previous.disabled=index===0;next.disabled=index>=items.length-1;
     img.hidden=true;status.hidden=false;status.textContent='불러오는 중…';
     img.alt=item.alt;img.style.width='';img.style.height='';stage.scrollLeft=0;stage.scrollTop=0;setZoom(1);
@@ -90,7 +90,7 @@ const RopyGallery=(()=>{
     if(isOpen())return;
     const visible=Array.from(root.querySelectorAll('button[data-gallery-photo]')).filter(node=>!node.closest('details:not([open])'));
     index=visible.indexOf(card);if(index<0)return;
-    items=visible.map(node=>{const image=node.querySelector('img');return {src:image.getAttribute('src'),alt:image.alt,caption:node.querySelector('.photo-caption')?.textContent.trim()||image.alt}});
+    items=visible.map(node=>{const image=node.querySelector('img');return {src:image.getAttribute('src'),alt:node.getAttribute('aria-label')||'갤러리 이미지'}});
     if(!dialog)build();opener=card;dialog.showModal();document.documentElement.classList.add('gallery-viewer-open');show();closeButton.focus({preventScroll:true});
   }
   function mount(container){
