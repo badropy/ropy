@@ -58,7 +58,8 @@
     "pairFolders": [
       {
         "id": "legacy-folder-arch",
-        "name": "ARCH"
+        "name": "ARCH",
+        "defaultOpen": true
       }
     ],
     "postCategories": [
@@ -83,7 +84,7 @@
       "name": "산타썸머",
       "charA": "SANTA",
       "charB": "SUMMER",
-      "cover": "",
+      "cover": "uploads/55c02ea3-b394-43f2-8df6-a5e0ea66e80a.png",
       "imageA": "uploads/473a1d7d-141f-4fda-bd57-225a7fae6246.png",
       "imageB": "uploads/205b9739-26ed-4f42-bcf1-37b2bbd2f2f5.png",
       "commonRows": [],
