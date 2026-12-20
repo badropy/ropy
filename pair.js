@@ -99,7 +99,7 @@ const RopyPair=(()=>{
           const prompt=key==='all'?combinePrompts(value('appearance'),value('costume')):value(key);
           if(!prompt.trim())return;
           const ok=await copyText(prompt);
-          status.textContent=ok?'Copied!':'복사하지 못했어요. 텍스트를 직접 선택해 복사해 주세요.';
+          status.textContent=ok?'':'복사하지 못했어요. 텍스트를 직접 선택해 복사해 주세요.';
           clearTimeout(timer);timer=setTimeout(()=>{status.textContent=''},2400);
         };
       });
