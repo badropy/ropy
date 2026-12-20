@@ -43,6 +43,12 @@
         "caption": "",
         "alt": ""
       }
+    ],
+    "pairFolders": [
+      {
+        "id": "legacy-folder-arch",
+        "name": "ARCH"
+      }
     ]
   },
   "pairs": [
@@ -106,7 +112,10 @@
       "relation": "",
       "tags": [
         "ARCH"
-      ]
+      ],
+      "folderId": "legacy-folder-arch",
+      "colorA": "#dae8fb",
+      "colorB": "#ff9d4d"
     }
   ],
   "posts": [],
