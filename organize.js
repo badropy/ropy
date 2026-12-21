@@ -26,6 +26,21 @@ const RopyOrganize=(()=>{
     if(other.entries.length)groups.push(other);
     return groups;
   }
+  // Pin order is stored separately from records so edits and folder changes cannot reset it.
+  const pinIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-4 1-4 5v3l-2 2-6-6 2-2h3l5-4 1-4ZM9 18l-5 5"/></svg>';
+  function pinnedPairIds(settings={},pairs=[]){
+    const valid=new Set(arr(pairs).map(p=>p.id));
+    return [...new Set(arr(settings.pinnedPairIds).filter(id=>typeof id==='string'&&valid.has(id)))];
+  }
+  function orderPairs(settings={},pairs=[]){
+    const ids=pinnedPairIds(settings,pairs),byId=new Map(arr(pairs).map(p=>[p.id,p])),pinned=new Set(ids);
+    return [...ids.map(id=>byId.get(id)),...arr(pairs).slice().reverse().filter(p=>!pinned.has(p.id))];
+  }
+  function togglePairPin(settings={},pairs=[],id){
+    const ids=pinnedPairIds(settings,pairs);
+    if(!arr(pairs).some(p=>p.id===id))return ids;
+    return ids.includes(id)?ids.filter(value=>value!==id):[...ids,id];
+  }
   function nameError(name,list,except=''){
     if(!str(name).trim()||name.length>60)return '이름을 1~60자로 입력해 주세요.';
     const key=nameKey(name);
@@ -40,5 +55,5 @@ const RopyOrganize=(()=>{
   }
   function categoryError(name,list,except=''){return nameError(name,list.map(c=>({id:c,name:c})),except)}
   function folderLabel(item,settings,entries,type){const list=folders(settings,entries,type);return list.find(f=>f.id===selected(item,settings,list,type))?.name||'미분류'}
-  return Object.freeze({keys,folders,selected,assign,groups,nameError,categories,categoryError,folderLabel});
+  return Object.freeze({keys,folders,selected,assign,groups,nameError,categories,categoryError,folderLabel,pinIcon,pinnedPairIds,orderPairs,togglePairPin});
 })();

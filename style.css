@@ -299,3 +299,17 @@ html.gallery-viewer-open{overflow:hidden}
 .folder-scroll-list:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .pair-scroll-shell .folder-scroll-list{scrollbar-width:none;scrollbar-gutter:auto}
 .pair-scroll-shell .folder-scroll-list::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* All folder headers use the same original link/hand cursor, including their children. */
+@media(any-hover:hover) and (any-pointer:fine){
+  .ropy-pointer .pair-folder>summary,.ropy-pointer .pair-folder>summary *{cursor:var(--ropy-cursor-active),pointer!important}
+}
+/* Pair folders share the two-row vertical scroll layout. */
+.folder-scroll-list.pair-grid{grid-auto-rows:max-content}
+.folder-scroll-list .pair-card:hover{transform:none;box-shadow:none}
+.pair-card{position:relative;min-width:0}
+.pair-pin{position:absolute;z-index:1;top:9px;left:9px;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,#fff);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,#fff);box-shadow:0 2px 9px #22223a15;pointer-events:none}
+.pair-pin svg{width:16px;height:16px;stroke-width:1.8}
+button.admin-pin svg{width:15px;height:15px;flex:none}
+button.admin-pin{white-space:nowrap}
+button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,white);border-color:color-mix(in srgb,var(--accent) 35%,white)}

@@ -17,7 +17,7 @@ const formatDate=d=>e(d||'');
 const empty=(message,kind='search')=>'<div class="empty">'+icon(kind)+'<strong>'+e(message)+'</strong><span>등록된 기록이 여기에 표시됩니다.</span></div>';
 const header=(route,heading,sub='',search=false)=>'<div class="page-head"><div><div class="eyebrow">'+e(route)+'</div><h1>'+e(heading)+'</h1><p class="sub">'+e(sub)+'</p></div>'+(search?'<div class="search-slot"></div>':'')+'</div>';
 const cover=(p)=>{let u=RopyPair.freshUploadURL(safeURL(p.cover||''));return '<div class="pair-cover">'+(u?'<img src="'+e(u)+'" alt="'+title(p)+'">':'<span>✳</span>')+'</div>'};
-const pairCard=p=>{const dday=RopyPair.dayCount(p.anniversary);return '<a class="pair-card" href="'+link('pair',p.id)+'">'+cover({...p,cover:p.cover||p.imageA||p.imageB})+'<div class="pair-card-copy"><div class="pair-card-heading"><h3>'+title(p)+'</h3>'+(dday?'<span class="pair-card-dday">♡'+dday+'</span>':'')+'</div><p>'+e([p.charA,p.charB].filter(Boolean).join(' × ')||'')+'</p><div class="tag-list">'+tags(p.tags)+'</div></div></a>'};
+const pairCard=p=>{const dday=RopyPair.dayCount(p.anniversary),pinned=arr(data.settings.pinnedPairIds).includes(p.id);return '<a class="pair-card" href="'+link('pair',p.id)+'">'+(pinned?'<span class="pair-pin" title="고정된 페어" role="img" aria-label="고정된 페어">'+RopyOrganize.pinIcon+'</span>':'')+cover({...p,cover:p.cover||p.imageA||p.imageB})+'<div class="pair-card-copy"><div class="pair-card-heading"><h3>'+title(p)+'</h3>'+(dday?'<span class="pair-card-dday">♡'+dday+'</span>':'')+'</div><p>'+e([p.charA,p.charB].filter(Boolean).join(' × ')||'')+'</p><div class="tag-list">'+tags(p.tags)+'</div></div></a>'};
 const protectedPost=p=>RopyCrypto.isProtected(p);
 const lockBadge=p=>protectedPost(p)?'<span class="lock-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>보호글</span>':'';
 const postRow=p=>'<a class="post-row" href="'+link('text',p.id)+'"><div><h3>'+title(p)+' '+lockBadge(p)+'</h3><div class="row-meta">'+[pairName(p.pairId),p.category,p.date].filter(Boolean).map(e).join(' · ')+'</div><div class="tag-list">'+tags(p.tags)+'</div></div><span style="color:var(--muted)">'+icon('arrow')+'</span></a>';
@@ -27,8 +27,9 @@ function random(){const all=[...data.pairs.map(p=>link('pair',p.id)),...data.pos
 function home(){const twitter=RopyLinks.twitter(data.settings.twitterUrl);let n=data.settings.name||'ROPY';let logo=n.toUpperCase()==='ROPY'?'R<span class="logo-o">O</span>PY<span class="dot">.</span>':e(n)+'<span class="dot">.</span>';app.innerHTML='<section class="home"><h1 class="hero-logo">'+logo+'</h1><p class="hero-subtitle">'+e(data.settings.subtitle||'개인 창작 아카이브')+'</p><div class="home-search" style="width:100%;max-width:610px"></div><div class="home-actions">'+(twitter?'<a class="btn" id="twitter" href="'+e(twitter)+'" target="_blank" rel="noopener noreferrer">X (Twitter)</a>':'<button id="twitter" disabled title="트위터 링크가 아직 설정되지 않았어요.">X (Twitter)</button>')+'<button id="random">무작위 문서</button></div><div class="shortcut-list">'+[['about','user','INFO'],['pairs','heart','PAIR'],['texts','book','ARCHIVE'],['gallery','image','GALLERY']].map(([r,i,t])=>'<a class="shortcut" href="#'+r+'"><span class="icon">'+icon(i)+'</span>'+t+'</a>').join('')+'</div></section>';mountSearch(app.querySelector('.home-search'));app.querySelector('#random').onclick=random}
 function recordFolders(type,entries,filtered=false){
   let groups=RopyOrganize.groups(data.settings,entries,type);
+  if(type==='pairs')groups=groups.map(f=>({...f,entries:RopyOrganize.orderPairs(data.settings,f.entries)}));
   if(filtered)groups=groups.filter(f=>f.entries.length);
-  const names={pairs:'페어',posts:'글',images:'이미지'},icons={pairs:'heart',posts:'book',images:'image'},cards={pairs:pairCard,posts:postRow,images:photo},classes={pairs:'pair-grid',posts:'post-folder-list folder-scroll-list',images:'gallery-grid folder-scroll-list'};
+  const names={pairs:'페어',posts:'글',images:'이미지'},icons={pairs:'heart',posts:'book',images:'image'},cards={pairs:pairCard,posts:postRow,images:photo},classes={pairs:'pair-grid folder-scroll-list',posts:'post-folder-list folder-scroll-list',images:'gallery-grid folder-scroll-list'};
   if(!groups.length)return empty(filtered?'선택한 카테고리의 글이 없어요.':'아직 등록된 '+names[type]+'이 없어요.',icons[type]);
   return '<div class="pair-folders">'+groups.map(f=>'<details class="pair-folder" data-folder-id="'+e(f.id)+'" data-default-open="'+(f.defaultOpen!==false?'true':'false')+'" '+(f.defaultOpen!==false?'open':'')+'><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="pair-folder-name">'+e(f.name)+'</span><span class="pair-folder-count">'+f.entries.length+'</span><span class="pair-folder-arrow" aria-hidden="true"></span></summary><div class="pair-folder-body">'+(f.entries.length?'<div class="'+classes[type]+'">'+f.entries.map(cards[type]).join('')+'</div>':'<p class="pair-folder-empty">아직 등록된 기록이 없어요.</p>')+'</div></details>').join('')+'</div>';
 }
@@ -45,7 +46,7 @@ function list(route){
   clearRecordScrollObservers();
   const body=recordFolders(type,entries,Boolean(type==='posts'&&archiveFilter));
   app.innerHTML='<section class="page">'+header(route,routes[route],String(entries.length)+'개의 기록',true)+filter+body+'</section>';mountSearch(app.querySelector('.search-slot'));
-  if(type!=='pairs')setupFolderScrollbars(type);
+  setupFolderScrollbars(type);
   const category=app.querySelector('#archiveCategory');if(category)category.onchange=()=>{archiveFilter=category.value;list(route)};
 }
 // Record panels stay compact while preserving independent folder layouts.
@@ -58,9 +59,9 @@ function clearRecordScrollObservers(){
 function fitFolderScroll(scroller){
   if(!scroller.isConnected||!scroller.closest('details')?.open||!scroller.clientWidth)return;
   const children=Array.from(scroller.children);
-  const columns=scroller.classList.contains('gallery-grid')?getComputedStyle(scroller).gridTemplateColumns.trim().split(/\s+/).length:0;
+  const columns=(scroller.classList.contains('gallery-grid')||scroller.classList.contains('pair-grid'))?getComputedStyle(scroller).gridTemplateColumns.trim().split(/\s+/).length:0;
   const limit=columns?columns*2:5;
-  const height=children.length>limit?Math.ceil(children[limit-1].getBoundingClientRect().bottom-children[0].getBoundingClientRect().top):0;
+  const height=children.length>limit?Math.ceil(Math.max(...children.slice(0,limit).map(child=>child.getBoundingClientRect().bottom))-children[0].getBoundingClientRect().top):0;
   const maxHeight=height>0?height+'px':'';
   if(scroller.style.maxHeight!==maxHeight)scroller.style.maxHeight=maxHeight;
 }
@@ -68,7 +69,7 @@ function setupFolderScrollbars(type){
   app.querySelectorAll('.folder-scroll-list').forEach((scroller,index)=>{
     const folder=scroller.closest('details');
     const name=folder.querySelector('.pair-folder-name').textContent;
-    const label=name+(type==='posts'?' 글 목록':' 이미지 목록');
+    const label=name+({pairs:' 페어 목록',posts:' 글 목록',images:' 이미지 목록'}[type]);
     scroller.setAttribute('role','region');scroller.setAttribute('aria-label',label);scroller.tabIndex=0;
     const fit=()=>fitFolderScroll(scroller);
     fit();
