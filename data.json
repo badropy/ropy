@@ -78,6 +78,12 @@
         "name": "산레",
         "defaultOpen": true,
         "iconUrl": "uploads/0770e274-384b-452c-a356-12ce6fc3c1c4.png"
+      },
+      {
+        "id": "43a71e92-9789-4353-ab27-b1696cee80e7",
+        "name": "산썸",
+        "defaultOpen": true,
+        "iconUrl": ""
       }
     ],
     "unassignedFolderOpen": {
