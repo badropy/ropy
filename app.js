@@ -54,8 +54,7 @@ function worldLink(id){
   return id===null?'#pairs':link('pairs','world:'+id);
 }
 function worldDirectory(groups,active,scope='list'){
-  const current=groups.find(f=>f.id===active);
-  return '<section class="wiki-world-block"><h2 class="wiki-world-heading">세계관</h2><details class="wiki-world-nav" data-world-nav="'+scope+'"'+(worldNavState[scope]?' open':'')+'><summary aria-label="세계관 목록 펼치기 또는 접기"><span class="wiki-world-toggle" aria-hidden="true"></span>'+(current?'<span class="wiki-world-current">'+e(current.name)+'</span>':'')+'<span class="pair-folder-arrow" aria-hidden="true"></span></summary>'+(groups.length?'<nav class="wiki-world-links" aria-label="세계관 선택">'+groups.map(f=>'<a class="wiki-world-link'+(f.id===active?' is-active':'')+'" href="'+e(worldLink(f.id))+'"'+(f.id===active?' aria-current="true"':'')+'><span>'+e(f.name)+'</span><small>'+f.entries.length+'</small></a>').join('')+'</nav>':'<p class="wiki-pair-list-empty">등록된 세계관이 없어요.</p>')+'</details></section>';
+  return '<section class="wiki-world-block"><h2 class="wiki-world-heading">세계관</h2><details class="wiki-world-nav" data-world-nav="'+scope+'"'+(worldNavState[scope]?' open':'')+'><summary aria-label="세계관 목록 펼치기 또는 접기"><span class="wiki-world-toggle" aria-hidden="true"></span><span class="pair-folder-arrow" aria-hidden="true"></span></summary>'+(groups.length?'<nav class="wiki-world-links" aria-label="세계관 선택">'+groups.map(f=>'<a class="wiki-world-link'+(f.id===active?' is-active':'')+'" href="'+e(worldLink(f.id))+'"'+(f.id===active?' aria-current="true"':'')+'><span>'+e(f.name)+'</span><small>'+f.entries.length+'</small></a>').join('')+'</nav>':'<p class="wiki-pair-list-empty">등록된 세계관이 없어요.</p>')+'</details></section>';
 }
 function bindWorldDirectory(){
   const nav=app.querySelector('details[data-world-nav]');
