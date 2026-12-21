@@ -442,6 +442,77 @@
       "tags": [
         "ARCH"
       ]
+    },
+    {
+      "id": "2fffa466-4860-462b-8079-df426ff8b1c9",
+      "name": "헬나",
+      "charA": "HA SEONU | 하선",
+      "charKoA": "HELIOS",
+      "charB": "HA RIN | 하린",
+      "charKoB": "NINE",
+      "cover": "",
+      "imageA": "uploads/dd887084-7986-424f-a35c-88c14d84afce.png",
+      "imageB": "uploads/61d8d22c-453c-4984-94c7-446906d0fe94.png",
+      "commonRows": [],
+      "rowsA": [
+        {
+          "label": "이름",
+          "value": "하선우"
+        },
+        {
+          "label": "나이",
+          "value": "38"
+        },
+        {
+          "label": "신장",
+          "value": "191cm"
+        },
+        {
+          "label": "속성",
+          "value": "불 속성 SS급 센티넬"
+        },
+        {
+          "label": "소속",
+          "value": "아크프리마"
+        }
+      ],
+      "rowsB": [
+        {
+          "label": "이름",
+          "value": "하린"
+        },
+        {
+          "label": "나이",
+          "value": "21"
+        },
+        {
+          "label": "신장",
+          "value": "165cm"
+        },
+        {
+          "label": "속성",
+          "value": "물 속성 가이드, 센티넬 이중각성"
+        },
+        {
+          "label": "소속",
+          "value": "무소속 ▶ 헬리오스 직속"
+        }
+      ],
+      "coverToggles": [],
+      "togglesA": [],
+      "togglesB": [],
+      "promptAppearanceA": "boy, toned male, adult, aged up, mature, pale skin, red orange hair, short hair, hair behind ear, forehead, slicked back hair, narrow eyes, tsurime, piercing golden eyes, broad shoulders, muscular body, \n\n안대: 2::black eyepatch over one eye::,",
+      "promptCostumeA": "white dress shirt, black tie, 1.5::black military uniform jacket with gold trim, worn over shoulders::, black pants, black combat boots,",
+      "promptAppearanceB": "girl, solo, bishoujo, young woman, white pale skin, long straigt hair, dark blue hair, red eyes, see-through bangs, wispy bangs, -1::sidelocks::, delicate strands, long eyelashes, thin eyebrows, expressionless, slender, small breast,",
+      "promptCostumeB": "oversized black windbreaker, zip-up front, high collar, vintage military patches on sleeves, elastic cuffs and hem, black short pants, black sheer stockings, black military long boots,",
+      "folderId": "legacy-folder-arch",
+      "colorA": "#e60000",
+      "colorB": "#4b56aa",
+      "anniversary": "2026-07-15",
+      "relation": "",
+      "tags": [
+        "ARCH"
+      ]
     }
   ],
   "posts": [
