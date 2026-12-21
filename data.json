@@ -192,8 +192,8 @@
     {
       "id": "89f7857a-9853-453d-abb7-0536d943ff68",
       "name": "단테도하",
-      "charA": "DANTE",
-      "charB": "DOHA",
+      "charA": "DANTE ROMANO | 단테 로마노",
+      "charB": "CHEON DOHA | 천도하",
       "cover": "uploads/843a1c43-6c9c-4f88-878d-e184cfd03199.png",
       "imageA": "uploads/fc3cd367-748e-43e1-b2c5-a075997247dc.png",
       "imageB": "uploads/e4a9d29b-dffb-4a3b-b9a8-b80bec180a32.png",
@@ -226,6 +226,10 @@
         {
           "label": "소속",
           "value": "레드존"
+        },
+        {
+          "label": "라이센스 코드",
+          "value": "IGC-004-RZ-013"
         },
         {
           "label": "랭킹",
@@ -262,6 +266,10 @@
           "value": "레드존"
         },
         {
+          "label": "라이센스 코드",
+          "value": "IGC-082-RZ-855"
+        },
+        {
           "label": "랭킹",
           "value": "39위"
         }
@@ -280,7 +288,9 @@
       "relation": "",
       "tags": [
         "FRONTLINE"
-      ]
+      ],
+      "charKoA": "DANTE",
+      "charKoB": "DOHA"
     }
   ],
   "posts": [
