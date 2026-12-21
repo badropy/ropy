@@ -371,6 +371,77 @@
       "tags": [
         "ARCH"
       ]
+    },
+    {
+      "id": "862f3cba-7ab6-4d4c-9246-9bb27caf9f51",
+      "name": "진담",
+      "charA": "SEONG YUJIN | 성유진",
+      "charKoA": "SYNDROME",
+      "charB": "YEON IDAM | 연이담",
+      "charKoB": "ABYSS",
+      "cover": "",
+      "imageA": "uploads/acd6647b-124c-46a8-83c6-3f5a439dfc40.png",
+      "imageB": "uploads/eba7310b-1032-425c-95d6-fd18a47f681d.png",
+      "commonRows": [],
+      "rowsA": [
+        {
+          "label": "이름",
+          "value": "성유진"
+        },
+        {
+          "label": "나이",
+          "value": "27세"
+        },
+        {
+          "label": "신장",
+          "value": "187cm"
+        },
+        {
+          "label": "속성",
+          "value": "불 속성 S급 센티"
+        },
+        {
+          "label": "소속",
+          "value": "뱅가드 2팀"
+        }
+      ],
+      "rowsB": [
+        {
+          "label": "이름",
+          "value": "연이담"
+        },
+        {
+          "label": "나이",
+          "value": "27세"
+        },
+        {
+          "label": "신장",
+          "value": "167cm"
+        },
+        {
+          "label": "속성",
+          "value": "물 속성 S급 가이드"
+        },
+        {
+          "label": "소속",
+          "value": "하모니디비전 코어팀"
+        }
+      ],
+      "coverToggles": [],
+      "togglesA": [],
+      "togglesB": [],
+      "promptAppearanceA": "boy, adult, bishounen, pale skin, toned male, athletic build, v-taper,1::ash brown hair, :: 1.3:: light brown hair, :: 0.5::medium hair, soft mullet,:: 2::wolf cut, curtained bangs, parted hair, center part:: 0.7::messy hair::, semi hair strands, sharp eyes, 0.5::narrow eyes,:: black eyes,",
+      "promptCostumeA": "white military uniform, white jacket, white white dress shirt, black tie, belt, white short skirt, black sheer stockings, millitary boots,",
+      "promptAppearanceB": "girl, adult, bishoujo, white pale skin, tsurime, medium forehead, black hair, shiny hair, long straight hair, 1.5::curtained bangs, parted bangs, center part, sidelocks::, delicate strands, gray eyes, long eyelashes, thin eyebrows, slender, medium breast,",
+      "promptCostumeB": "white military uniform, white jacket, white white dress shirt, black tie, belt, white short skirt, black sheer stockings, millitary boots,",
+      "folderId": "legacy-folder-arch",
+      "colorA": "#cc0000",
+      "colorB": "#d9d9de",
+      "anniversary": "2026-05-19",
+      "relation": "",
+      "tags": [
+        "ARCH"
+      ]
     }
   ],
   "posts": [
