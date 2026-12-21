@@ -162,6 +162,43 @@
       "promptCostumeA": "white dress shirt, black tie, open black military uniform with gold trim,black pants, black combat boots,",
       "promptAppearanceB": "girl, bishoujo, white pale skin, 0.5::tsurime::, long hair, dark brown hair, 0.8::soft wavy hair::, 0.5::hair over eyes::, 2::soft bangs::, sidelocks, delicate strands, amber eyes, long eyelashes, thin eyebrows, droopy eyebrows, slender, medium breast,",
       "promptCostumeB": "white military uniform, white jacket, white white dress shirt, black tie, belt, white pleats skirt, white socks, military boots,"
+    },
+    {
+      "id": "89f7857a-9853-453d-abb7-0536d943ff68",
+      "name": "단테도하",
+      "charA": "DANTE",
+      "charB": "DOHA",
+      "cover": "uploads/843a1c43-6c9c-4f88-878d-e184cfd03199.png",
+      "imageA": "uploads/fc3cd367-748e-43e1-b2c5-a075997247dc.png",
+      "imageB": "uploads/e4a9d29b-dffb-4a3b-b9a8-b80bec180a32.png",
+      "commonRows": [],
+      "rowsA": [
+        {
+          "label": "이름",
+          "value": "단테 로마노"
+        }
+      ],
+      "rowsB": [
+        {
+          "label": "이름",
+          "value": "천도하"
+        }
+      ],
+      "coverToggles": [],
+      "togglesA": [],
+      "togglesB": [],
+      "promptAppearanceA": "",
+      "promptCostumeA": "",
+      "promptAppearanceB": "",
+      "promptCostumeB": "",
+      "folderId": "ea704048-1d5d-4aad-ba15-261c03972a05",
+      "colorA": "#249700",
+      "colorB": "#ffff8b",
+      "anniversary": "2026-09-18",
+      "relation": "",
+      "tags": [
+        "FRONTLINE"
+      ]
     }
   ],
   "posts": [
