@@ -177,12 +177,14 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
 .pair-wiki-main-image>.pair-wiki-image{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
 .pair-character-column{min-width:0;display:flex;flex-direction:column;gap:8px}
 .pair-prompt-panel{min-width:0;border:1px solid var(--line);border-radius:7px;background:white;overflow:hidden}
-.pair-prompt-panel>summary{position:relative;display:flex;align-items:center;justify-content:center;min-height:30px;padding:4px 26px;list-style:none;font-size:13px;font-weight:650;color:var(--ink);background:#f0f0f8;background:color-mix(in srgb,var(--accent) 17%,white);cursor:pointer}
+.pair-prompt-panel>summary,.pair-prompt-panel>.pair-prompt-toggle{position:relative;display:flex;align-items:center;justify-content:center;min-height:30px;padding:4px 26px;list-style:none;font-size:13px;font-weight:650;color:var(--ink);background:#f0f0f8;background:color-mix(in srgb,var(--accent) 17%,white);cursor:pointer}
 .pair-prompt-panel>summary::-webkit-details-marker{display:none}
-.pair-prompt-panel>summary:hover{background:color-mix(in srgb,var(--accent) 24%,white)}
-.pair-prompt-panel>summary .pair-fold-arrow{position:absolute;right:12px;color:var(--accent)}
-.pair-prompt-panel[open]>summary .pair-fold-arrow{transform:rotate(225deg) translateY(-1px)}
+.pair-prompt-panel>summary:hover,.pair-prompt-panel>.pair-prompt-toggle:hover{background:color-mix(in srgb,var(--accent) 24%,white)}
+.pair-prompt-panel>summary .pair-fold-arrow,.pair-prompt-panel>.pair-prompt-toggle .pair-fold-arrow{position:absolute;right:12px;color:var(--accent)}
+.pair-prompt-panel[open]>summary .pair-fold-arrow,.pair-prompt-toggle[aria-expanded="true"] .pair-fold-arrow{transform:rotate(225deg) translateY(-1px)}
 .pair-prompt-body{display:flex;flex-direction:column;gap:12px;padding:12px}
+.pair-prompt-panel>.pair-prompt-toggle{width:100%;border:0;border-radius:0;gap:0;line-height:inherit;appearance:none;-webkit-appearance:none}
+.pair-prompt-body[hidden]{display:none}
 .pair-prompt-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-size:14px;font-weight:650}
 .pair-prompt-body button{font-size:11px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,white);color:var(--ink);line-height:1.5}
 .pair-prompt-body button:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 25%,white)}
@@ -724,6 +726,8 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
 @media(any-hover:hover) and (any-pointer:fine){
   .ropy-pointer .pair-prompt-panel>summary,
   .ropy-pointer .pair-prompt-panel>summary *,
+  html.ropy-pointer .pair-prompt-panel>.pair-prompt-toggle,
+  html.ropy-pointer .pair-prompt-panel>.pair-prompt-toggle *,
   .ropy-pointer .pair-prompt-body button:not(:disabled),
   .ropy-pointer .pair-prompt-body button:not(:disabled) *{cursor:var(--ropy-cursor-active),pointer!important}
 }
