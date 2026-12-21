@@ -660,3 +660,13 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
   .pairwiki-mark,.pairwiki-mark svg{width:36px;height:36px}
   .pairwiki-header .search-slot{width:100%}
 }
+
+/* The same branded header appears in both the index and its detail pages. */
+.page.pair-document{padding-top:36px}
+.ropstype-article-page>.feed-header{margin-bottom:20px}
+.ropstype-article-body{width:100%;max-width:calc(760px - 10vw)}
+@media(max-width:760px){.ropstype-article-body{max-width:720px}}
+@media(max-width:640px){
+  .page.pair-document{padding-top:26px}
+  .ropstype-article-page>.feed-header{margin-bottom:15px}
+}

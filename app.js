@@ -62,12 +62,14 @@ function bindWorldDirectory(){
   const nav=app.querySelector('details[data-world-nav]');
   if(nav)nav.addEventListener('toggle',()=>{if(nav.isConnected)worldNavState[nav.dataset.worldNav]=nav.open});
 }
+const pairWikiHeader=detail=>"<div class=\"feed-header pairwiki-header\"><h1 class=\"pairwiki-wordmark\" aria-label=\"PAIRWIKI\"><span class=\"pairwiki-mark\" aria-hidden=\"true\"><svg viewBox=\"0 0 44 44\" aria-hidden=\"true\"><path d=\"M10 32 36 21M17 29 11 13M23 26 20 17M23 26 26 34\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" fill=\"none\"/><g fill=\"var(--paper)\" stroke=\"currentColor\" stroke-width=\"3.2\"><circle cx=\"10\" cy=\"32\" r=\"4.1\"/><circle cx=\"11\" cy=\"13\" r=\"4.1\"/><circle cx=\"20\" cy=\"17\" r=\"4.1\"/><circle cx=\"36\" cy=\"21\" r=\"4.1\"/></g></svg></span><span class=\"pairwiki-signature\">pairwiki<span class=\"pairwiki-dot\">.</span></span></h1><div class=\"search-slot\"></div></div>".replace(detail?/<h1\b|<\/h1>/g:/$^/g,m=>m==='<h1'?'<div':'</div>');
+const ropstypeHeader=detail=>"<div class=\"feed-header\"><h1 class=\"feed-wordmark\" aria-label=\"ROPSTYPE\">R<span>O</span>PSTYPE<span class=\"feed-dot\">.</span></h1><div class=\"search-slot\"></div></div>".replace(detail?/<h1\b|<\/h1>/g:/$^/g,m=>m==='<h1'?'<div':'</div>');
 function pairList(id){
   const groups=worldGroups();
   const active=id.startsWith('world:')&&groups.some(f=>f.id===id.slice(6))?id.slice(6):null;
   const group=groups.find(f=>f.id===active);
   const body=group?'<div class="wiki-world-rosters">'+RopyPair.worldList(group,data.settings)+'</div>':!groups.length?empty('아직 등록된 세계관이 없어요.','heart'):'';
-  app.innerHTML='<section class="page pair-directory"><div class="feed-header pairwiki-header"><h1 class="pairwiki-wordmark" aria-label="PAIRWIKI"><span class="pairwiki-mark" aria-hidden="true"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M10 32 36 21M17 29 11 13M23 26 20 17M23 26 26 34" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/><g fill="var(--paper)" stroke="currentColor" stroke-width="3.2"><circle cx="10" cy="32" r="4.1"/><circle cx="11" cy="13" r="4.1"/><circle cx="20" cy="17" r="4.1"/><circle cx="36" cy="21" r="4.1"/></g></svg></span><span class="pairwiki-signature">pairwiki<span class="pairwiki-dot">.</span></span></h1><div class="search-slot"></div></div>'+(group?'<p class="sub pairwiki-count">'+group.entries.length+'개의 기록</p>':'')+worldDirectory(groups,active)+body+'</section>';
+  app.innerHTML='<section class="page pair-directory">'+pairWikiHeader(false)+(group?'<p class="sub pairwiki-count">'+group.entries.length+'개의 기록</p>':'')+worldDirectory(groups,active)+body+'</section>';
   mountSearch(app.querySelector('.search-slot'));bindWorldDirectory();setupFolderScrollbars('pairs');
 }
 // ROPSTYPE: a folder is a channel, and a channel must be selected before showing posts.
@@ -120,7 +122,7 @@ function feedList(id='',requestedPage=1){
   const directory=groups.length?'<div class="feed-channel-strip"><nav class="feed-channels" aria-label="페어별 글 폴더" tabindex="0">'+groups.map(f=>'<a class="feed-channel'+(active===f.id?' is-active':active!==null?' is-muted':'')+'" href="'+e(feedLink(f.id===active?null:f.id))+'"'+(active===f.id?' aria-current="true"':'')+'>'+feedAvatar(f)+'<span class="feed-channel-name">'+e(f.name)+'</span></a>').join('')+'</nav></div>':'<p class="feed-empty">아직 등록된 폴더가 없어요.</p>';
   const filter=group&&group.entries.length&&values.length>1?'<div class="feed-filter"><label for="archiveCategory">카테고리</label><select id="archiveCategory">'+values.map(([v,label])=>'<option value="'+e(v)+'" '+(v===archiveFilter?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></div>':'';
   const body=group?filter+'<div class="feed-stream">'+(pageEntries.length?pageEntries.map(p=>feedCard(p,group)).join(''):'<p class="feed-empty">등록된 글이 없어요.</p>')+'</div>'+feedPagination(group.id,page,total):'';
-  app.innerHTML='<section class="page ropstype-page"><div class="feed-header"><h1 class="feed-wordmark" aria-label="ROPSTYPE">R<span>O</span>PSTYPE<span class="feed-dot">.</span></h1><div class="search-slot"></div></div>'+directory+body+'</section>';
+  app.innerHTML='<section class="page ropstype-page">'+ropstypeHeader(false)+directory+body+'</section>';
   mountSearch(app.querySelector('.search-slot'));
   bindFeedChannels();
   const selector=app.querySelector('#archiveCategory');if(selector)selector.onchange=()=>{archiveFilter=selector.value;const first=feedLink(active);if(location.hash!==first)location.hash=first;else feedList(id,1)};
@@ -314,14 +316,15 @@ function pair(id){
   const groups=worldGroups(),group=groups.find(f=>f.entries.some(x=>x.id===id))||{id:'',name:'미분류',entries:[p]};
   // Each newly entered detail starts closed; refreshes of that document retain the toggle.
   if(app.querySelector('.pair-document')?.dataset.pairId!==id)worldNavState.detail=false;
-  app.innerHTML='<section class="page pair-document" data-pair-id="'+e(id)+'"><a class="back" href="'+e(worldLink(group.id))+'">‹ '+routes.pairs+'</a>'+worldDirectory(groups,group.id,'detail')+RopyPair.worldList(group,data.settings,{currentId:id})+RopyPair.render(p)+'</section>';
-  bindWorldDirectory();setupFolderScrollbars('pairs');RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app);
+  app.innerHTML='<section class="page pair-document" data-pair-id="'+e(id)+'">'+pairWikiHeader(true)+'<a class="back" href="'+e(worldLink(group.id))+'">‹ '+routes.pairs+'</a>'+worldDirectory(groups,group.id,'detail')+RopyPair.worldList(group,data.settings,{currentId:id})+RopyPair.render(p)+'</section>';
+  mountSearch(app.querySelector('.search-slot'));bindWorldDirectory();setupFolderScrollbars('pairs');RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app);
 }
 function article(id){
   const p=data.posts.find(x=>x.id===id);if(!p)return notFound();
   const locked=protectedPost(p);
   const group=feedGroups().find(g=>g.entries.some(x=>x.id===p.id));
-  app.innerHTML='<section class="page article"><a class="back" href="'+e(feedLink(group?group.id:null,feedPageForPost(p,group)))+'">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</section>';
+  app.innerHTML='<section class="page ropstype-page ropstype-article-page">'+ropstypeHeader(true)+'<div class="article ropstype-article-body"><a class="back" href="'+e(feedLink(group?group.id:null,feedPageForPost(p,group)))+'">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</div></section>';
+  mountSearch(app.querySelector('.search-slot'));
   if(!locked)RopyPost.render(app.querySelector('#postBody'),p.body,p.bodyFormat);
   if(locked){
     const form=app.querySelector('#unlock-form'),status=app.querySelector('#unlock-status'),panel=app.querySelector('.protected-panel');
