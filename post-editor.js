@@ -1,5 +1,56 @@
 'use strict';
 // Editing is local until Save. In protected mode local images stay inside the encrypted body.
+// Safari touch scrolling can paint a sticky editable toolbar without updating its
+// hit-test region. Use a real fixed layer on phones, with a measured in-flow slot.
+function mountPostToolbar(root,slot,toolbar,edit,remember){
+  const controller=new AbortController(),signal=controller.signal;
+  const mobile=window.matchMedia('(pointer:coarse)');
+  const viewport=window.visualViewport;
+  let frame=0,fixed=false,closed=false,resizeObserver,removalObserver;
+  function clearFixed(){
+    if(!fixed)return;
+    fixed=false;toolbar.classList.remove('is-touch-fixed');
+    for(const prop of ['top','left','width','max-height'])toolbar.style.removeProperty(prop);
+    slot.style.removeProperty('height');
+  }
+  function close(){
+    if(closed)return;closed=true;
+    controller.abort();resizeObserver?.disconnect();removalObserver?.disconnect();
+    if(frame)cancelAnimationFrame(frame);clearFixed();
+  }
+  function layout(){
+    frame=0;if(!root.isConnected){close();return}
+    if(!mobile.matches){clearFixed();return}
+    const rect=slot.getBoundingClientRect(),bounds=root.getBoundingClientRect();
+    const top=Math.max(0,viewport?.offsetTop||0);
+    if(rect.top>=top||bounds.bottom<=top||rect.width<=0){clearFixed();return}
+    // Clamp against the visible viewport, including a mobile onscreen keyboard.
+    const maxHeight=Math.max(88,Math.min(300,Math.floor((viewport?.height||window.innerHeight)*.5)));
+    if(!fixed){
+      slot.style.height=toolbar.getBoundingClientRect().height+'px';
+      toolbar.classList.add('is-touch-fixed');fixed=true;
+    }
+    toolbar.style.left=rect.left+'px';toolbar.style.width=rect.width+'px';
+    toolbar.style.maxHeight=maxHeight+'px';
+    const height=toolbar.getBoundingClientRect().height;
+    toolbar.style.top=Math.min(top,bounds.bottom-height)+'px';
+  }
+  function schedule(){if(!closed&&!frame)frame=requestAnimationFrame(layout)}
+  window.addEventListener('scroll',schedule,{passive:true,signal});
+  window.addEventListener('resize',schedule,{passive:true,signal});
+  viewport?.addEventListener('scroll',schedule,{passive:true,signal});
+  viewport?.addEventListener('resize',schedule,{passive:true,signal});
+  document.addEventListener('selectionchange',()=>{
+    // Selections formed with iOS handles may not dispatch mouseup or keyup.
+    if(document.activeElement===edit||edit.contains(document.activeElement))remember();
+  },{signal});
+  if(typeof ResizeObserver==='function'){resizeObserver=new ResizeObserver(schedule);resizeObserver.observe(toolbar);resizeObserver.observe(slot);resizeObserver.observe(root)}
+  if(typeof MutationObserver==='function'){
+    removalObserver=new MutationObserver(()=>{if(!root.isConnected)close()});
+    removalObserver.observe(document.body,{childList:true,subtree:true});
+  }
+  schedule();
+}
 function postRichEditor(root,body,format,mode){
   const el=(tag,cls,text)=>{let n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
   const toolbar=el('div','info-format-toolbar post-toolbar'),edit=el('div','info-editable post-rich-edit');
@@ -8,10 +59,10 @@ function postRichEditor(root,body,format,mode){
   edit.append(RopyPost.clean(format==='html'?body:RopyPost.plainHTML(body),{allowData:true,editing:true}));
   let saved=null,reading=false,activeFontSize='';
   const remember=()=>{const s=window.getSelection();if(s?.rangeCount&&edit.contains(s.getRangeAt(0).commonAncestorContainer))saved=s.getRangeAt(0).cloneRange()};
-  const restore=()=>{edit.focus();const s=window.getSelection();if(saved&&edit.contains(saved.commonAncestorContainer)){s.removeAllRanges();s.addRange(saved)}else if(s){const range=document.createRange();range.selectNodeContents(edit);range.collapse(false);s.removeAllRanges();s.addRange(range)}};
+  const restore=()=>{const range=saved&&edit.contains(saved.commonAncestorContainer)?saved.cloneRange():null;try{edit.focus({preventScroll:true})}catch{edit.focus()}const s=window.getSelection();if(!s)return;if(range){s.removeAllRanges();s.addRange(range)}else{const tail=document.createRange();tail.selectNodeContents(edit);tail.collapse(false);s.removeAllRanges();s.addRange(tail)}};
   const changed=()=>{remember();edit.dispatchEvent(new Event('input',{bubbles:true}))};
   const cmd=(action,value=null)=>{if(busy)return;restore();document.execCommand(action,false,value);changed()};
-  function button(label,action,aria=label){const b=el('button','',label);b.type='button';b.title=aria;b.setAttribute('aria-label',aria);b.addEventListener('mousedown',ev=>{remember();ev.preventDefault()});b.addEventListener('click',action);return b}
+  function button(label,action,aria=label){const b=el('button','',label);b.type='button';b.title=aria;b.setAttribute('aria-label',aria);b.addEventListener('pointerdown',remember);b.addEventListener('mousedown',ev=>ev.preventDefault());b.addEventListener('click',action);return b}
   function select(label,values,action){const s=el('select');s.setAttribute('aria-label',label);s.title=label;const placeholder=el('option','',label);placeholder.value='';s.append(placeholder);for(const [value,text] of values){const o=el('option','',text);o.value=value;s.append(o)}s.addEventListener('pointerdown',remember);s.addEventListener('change',()=>{if(s.value)cmd(action,s.value);s.value=''});return s}
   function colorPicker(label,action,value){const wrap=el('label','info-color-label',label),picker=el('input');picker.type='color';picker.value=value;picker.setAttribute('aria-label',label);picker.addEventListener('pointerdown',remember);picker.addEventListener('change',()=>cmd(action,picker.value));wrap.append(picker);return wrap}
   // The native editing command maintains the selected range, including multiple paragraphs.
@@ -130,7 +181,7 @@ function postRichEditor(root,body,format,mode){
     if(plain){restore();document.execCommand('insertText',false,plain);changed()}
   });
   edit.addEventListener('drop',ev=>ev.preventDefault());
-  const help=el('small','post-editor-help');root.append(toolbar,htmlPanel,edit,file,help);hydrate();
+  const help=el('small','post-editor-help'),slot=el('div','post-toolbar-slot');slot.append(toolbar);root.append(slot,htmlPanel,edit,file,help);hydrate();mountPostToolbar(root,slot,toolbar,edit,remember);
   function updateMode(){help.textContent=mode()==='public'?'파일의 메타데이터를 제거한 뒤 글 저장 시 공개 저장소에 업로드됩니다.':'파일은 메타데이터 제거 후 본문과 함께 암호화됩니다 (총 250KB 이하). 외부 이미지 주소는 원래 공개 범위를 따릅니다.'}
   updateMode();
   const uploaded=new Map(),cleanedImages=new Map();let publicUploadAttempted=false;
