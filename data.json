@@ -83,6 +83,9 @@
         "name": "[ARCH] 산썸",
         "defaultOpen": false
       }
+    ],
+    "pinnedPairIds": [
+      "cb4f2ed1-f583-4dbc-8221-998da549e426"
     ]
   },
   "pairs": [
