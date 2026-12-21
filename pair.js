@@ -124,14 +124,17 @@ const RopyPair=(()=>{
     return Number.isFinite(diff)?(diff>=0?'D+'+(diff+1):'D'+diff):'';
   }
   // The same compact world roster is used on the directory, detail page, and admin preview.
-  function listEntry(raw,settings={},currentId='',preview=false){
+  function listEntry(raw,settings={},currentId='',preview=false,compact=false){
     const pinned=arr(settings.pinnedPairIds).includes(raw.id),dday=dayCount(raw.anniversary),current=raw.id===currentId;
     const tag=preview?'div':'a',attrs=preview?'':' href="#pair/'+encodeURIComponent(raw.id)+'"'+(current?' aria-current="page"':'');
-    return '<'+tag+' class="pair-card wiki-pair-entry'+(current?' is-current':'')+'"'+attrs+'>'+(pinned?'<span class="pair-pin" title="고정된 페어" role="img" aria-label="고정된 페어">'+RopyOrganize.pinIcon+'</span>':'')+'<div class="pair-card-copy"><div class="pair-card-heading"><h3>'+esc(raw.name||'페어 이름')+'</h3>'+(dday?'<span class="pair-card-dday">♡'+dday+'</span>':'')+'</div><p>'+esc([raw.charA||raw.charKoA,raw.charB||raw.charKoB].filter(Boolean).join(' × '))+'</p></div></'+tag+'>';
+    const pin=pinned?'<span class="pair-pin" title="고정된 페어" role="img" aria-label="고정된 페어">'+RopyOrganize.pinIcon+'</span>':'';
+    const name='<h3>'+esc(raw.name||'페어 이름')+'</h3>';
+    const heading=compact?pin+name:name+(dday?'<span class="pair-card-dday">♡'+dday+'</span>':'');
+    return '<'+tag+' class="pair-card wiki-pair-entry'+(current?' is-current':'')+'"'+attrs+'>'+(compact?'':pin)+'<div class="pair-card-copy"><div class="pair-card-heading">'+heading+'</div>'+(compact?'':'<p>'+esc([raw.charA||raw.charKoA,raw.charB||raw.charKoB].filter(Boolean).join(' × '))+'</p>')+'</div></'+tag+'>';
   }
   function worldList(group,settings={},options={}){
-    const entries=RopyOrganize.orderPairs(settings,arr(group.entries)),preview=Boolean(options.preview);
-    return '<section class="wiki-pair-list" data-wiki-pair-list="'+esc(group.id||'')+'"><h2 class="pair-folder-name">'+esc(group.name||'미분류')+'</h2>'+(entries.length?'<div class="pair-grid'+(preview?'':' folder-scroll-list')+'">'+entries.map(p=>listEntry(p,settings,options.currentId,preview)).join('')+'</div>':'<p class="wiki-pair-list-empty">아직 등록된 페어가 없어요.</p>')+'</section>';
+    const entries=RopyOrganize.orderPairs(settings,arr(group.entries)),preview=Boolean(options.preview),compact=Boolean(options.currentId);
+    return '<section class="wiki-pair-list'+(compact?' wiki-pair-list-compact':'')+'" data-wiki-pair-list="'+esc(group.id||'')+'"><h2 class="pair-folder-name">'+esc(group.name||'미분류')+'</h2>'+(entries.length?'<div class="pair-grid'+(preview?'':' folder-scroll-list')+'">'+entries.map(p=>listEntry(p,settings,options.currentId,preview,compact)).join('')+'</div>':'<p class="wiki-pair-list-empty">아직 등록된 페어가 없어요.</p>')+'</section>';
   }
   function render(raw,options={}){
     const p=normalize(raw),preview=Boolean(options.preview);
