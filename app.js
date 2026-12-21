@@ -324,12 +324,30 @@ function pair(id){
   app.innerHTML='<section class="page pair-document" data-pair-id="'+e(id)+'">'+pairWikiHeader(true)+'<a class="back" href="'+e(worldLink(group.id))+'">‹ '+routes.pairs+'</a>'+worldDirectory(groups,group.id,'detail')+RopyPair.worldList(group,data.settings,{currentId:id})+RopyPair.render(p)+'</section>';
   mountSearch(app.querySelector('.search-slot'));bindWorldDirectory();setupFolderScrollbars('pairs');RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app);
 }
+function bindPostShare(button,status,id){
+  const url=new URL(location.href);url.search='';url.hash=link('text',id);
+  let timer;
+  button.addEventListener('click',async()=>{
+    let copied=false;
+    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);copied=true}}catch{}
+    if(!copied){
+      const field=document.createElement('textarea'),previous=document.activeElement;
+      field.value=url.href;field.readOnly=true;field.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(field);
+      try{field.select();field.setSelectionRange(0,field.value.length);copied=document.execCommand('copy')}catch{}finally{field.remove();previous?.focus?.()}
+    }
+    if(!button.isConnected)return;
+    if(!copied){window.prompt('글 링크를 복사해 주세요.',url.href);return}
+    clearTimeout(timer);button.classList.add('is-copied');status.textContent='글 링크를 복사했습니다.';
+    timer=setTimeout(()=>{button.classList.remove('is-copied');status.textContent=''},1600);
+  });
+}
 function article(id){
   const p=data.posts.find(x=>x.id===id);if(!p)return notFound();
   const locked=protectedPost(p);
   const group=feedGroups().find(g=>g.entries.some(x=>x.id===p.id));
-  app.innerHTML='<section class="page ropstype-page ropstype-article-page">'+ropstypeHeader(true)+'<div class="article ropstype-article-body"><a class="back" href="'+e(feedLink(group?group.id:null,feedPageForPost(p,group)))+'">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</div></section>';
+  app.innerHTML='<section class="page ropstype-page ropstype-article-page">'+ropstypeHeader(true)+'<div class="article ropstype-article-body"><a class="back" href="'+e(feedLink(group?group.id:null,feedPageForPost(p,group)))+'">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="post-detail-actions"><div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div><button type="button" class="post-share" aria-label="글 링크 복사" title="글 링크 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7M14 11a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/></svg>공유</button><span class="screen-reader post-share-status" role="status"></span></div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</div></section>';
   mountSearch(app.querySelector('.search-slot'));
+  bindPostShare(app.querySelector('.post-share'),app.querySelector('.post-share-status'),p.id);
   if(!locked)RopyPost.render(app.querySelector('#postBody'),p.body,p.bodyFormat);
   if(locked){
     const form=app.querySelector('#unlock-form'),status=app.querySelector('#unlock-status'),panel=app.querySelector('.protected-panel');

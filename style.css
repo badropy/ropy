@@ -796,3 +796,12 @@ button.ropylink-copy:not(.search-form button):active,button.ropylink-copy.is-cop
   .home-search .home-bookmark{flex-basis:30px;width:30px}
 }
 @media(max-width:380px){.ropylink-friend{padding:10px 6px}.home-search .search-form{gap:6px;padding-left:12px}.home-search .home-bookmark{flex-basis:26px;width:26px}.ropylink-admin-item .ropylink-admin-thumb{width:72px}}
+
+/* Small article-link action, aligned opposite the tags. */
+.post-detail-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.post-detail-actions>.tag-list{min-width:0;flex:1;margin-top:0;overflow-wrap:anywhere}
+button.post-share:not(.search-form button){flex:none;align-self:flex-start;gap:5px;min-height:30px;padding:4px 7px;font-size:12px;line-height:1.3;border:0;border-radius:6px;background:transparent;color:var(--muted);white-space:nowrap;box-shadow:none}
+.post-share svg{width:15px;height:15px;stroke-width:1.8}
+button.post-share:not(.search-form button):hover,button.post-share:not(.search-form button):active,button.post-share.is-copied:not(.search-form button){background:transparent;color:var(--accent)}
+button.post-share.is-copied{font-weight:700}
+@media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .post-share,.ropy-pointer .post-share *{cursor:var(--ropy-cursor-active),pointer!important}}
