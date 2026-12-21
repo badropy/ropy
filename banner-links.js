@@ -46,13 +46,17 @@ const RopyBanner=(()=>{
     const {ownImage,friends}=normalize(settings),name=str(settings?.name)||'ROPY';
     root.innerHTML='<section class="page ropylink-page"><div class="ropylink-header"><h1 class="ropylink-wordmark">'+star+'<span>ROPY<span class="ropylink-accent">LINK</span><span class="ropylink-dot">.</span></span></h1></div>'+
       '<section class="ropylink-bookmark-panel" aria-labelledby="my-banner-heading"><h2 id="my-banner-heading">내 배너</h2>'+
-      (ownImage?'<div class="ropylink-own"><div class="ropylink-image-frame">'+img(ownImage,name+' 배너')+'</div><div class="ropylink-copy-area"><button type="button" class="ropylink-copy" data-banner-copy>HTML 복사</button><span class="ropylink-copy-status" role="status"></span></div></div>':'<p class="ropylink-empty">아직 등록된 배너가 없어요.</p>')+'</section>'+
+      (ownImage?'<div class="ropylink-own"><div class="ropylink-image-frame">'+img(ownImage,name+' 배너')+'</div><div class="ropylink-copy-area"><div class="ropylink-copy-buttons"><button type="button" class="ropylink-copy" data-banner-copy="image">이미지 주소 복사</button><button type="button" class="ropylink-copy" data-banner-copy="home">홈 주소 복사</button></div><span class="ropylink-copy-status" role="status"></span></div></div>':'<p class="ropylink-empty">아직 등록된 배너가 없어요.</p>')+'</section>'+
       '<section class="ropylink-friends" aria-labelledby="friends-heading"><div class="ropylink-section-title"><h2 id="friends-heading">즐겨찾기</h2><span>'+friends.length+'</span></div>'+
       (friends.length?'<div class="ropylink-grid">'+friends.map(friend=>'<a class="ropylink-friend" href="'+esc(friend.url)+'" target="_blank" rel="noopener noreferrer"><div class="ropylink-image-frame">'+img(friend.image,friend.title+' 배너')+'</div><span class="ropylink-friend-name">'+esc(friend.title)+'</span></a>').join('')+'</div>':'<p class="ropylink-empty">아직 등록된 친구 배너가 없어요.</p>')+'</section></section>';
-    const button=root.querySelector('[data-banner-copy]');
-    if(button){const status=root.querySelector('.ropylink-copy-status');let timer;button.onclick=async()=>{
-      clearTimeout(timer);status.textContent='';button.classList.remove('is-copied');const html=ownHTML(ownImage,name,location.href),ok=html&&await copy(html);if(ok){button.classList.add('is-copied');timer=setTimeout(()=>button.classList.remove('is-copied'),850)}else{status.textContent='복사하지 못했어요.';timer=setTimeout(()=>{status.textContent=''},2200)}
-    };}
+    const buttons=Array.from(root.querySelectorAll('[data-banner-copy]')),status=root.querySelector('.ropylink-copy-status');let timer,attempt=0;
+    buttons.forEach(button=>button.onclick=async()=>{
+      const current=++attempt;clearTimeout(timer);status.textContent='';buttons.forEach(b=>b.classList.remove('is-copied'));
+      let value='';try{value=new URL(button.dataset.bannerCopy==='image'?ownImage:'./',location.href).href}catch{}
+      const ok=value&&await copy(value);if(current!==attempt)return;
+      if(ok){button.classList.add('is-copied');timer=setTimeout(()=>button.classList.remove('is-copied'),850)}
+      else{status.textContent='복사하지 못했어요.';timer=setTimeout(()=>{status.textContent=''},2200)}
+    });
   }
   // Admin functions are called only by admin.js, after its authenticated data is loaded.
   function manage(){
