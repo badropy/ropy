@@ -72,7 +72,30 @@ function pairList(id){
 }
 // ROPSTYPE: a folder is a channel, and a channel must be selected before showing posts.
 function feedGroups(){return RopyOrganize.groups(data.settings,data.posts,'posts')}
-function feedLink(id){return id===null?'#texts':link('texts','folder:'+id)}
+const FEED_PAGE_SIZE=5;
+function feedLink(id,page=1){return id===null?'#texts':link('texts','folder:'+id)+(page>1?'/'+page:'')}
+function feedEntries(group,filter=''){
+  let entries=group?[...group.entries].reverse().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))):[];
+  if(filter)entries=entries.filter(p=>filter==='__uncategorized__'?!p.category:String(p.category||'').trim().normalize('NFKC').toLowerCase()===filter.slice(9).normalize('NFKC').toLowerCase());
+  return entries;
+}
+function feedPageForPost(p,group){
+  if(!group)return 1;
+  const filter=lastFeedFolder===group.id?archiveFilter:'',index=feedEntries(group,filter).findIndex(x=>x.id===p.id);
+  return index<0?1:Math.floor(index/FEED_PAGE_SIZE)+1;
+}
+function feedPageWindow(page,total){
+  if(total<=7)return Array.from({length:total},(_,i)=>i+1);
+  if(page<=4)return [1,2,3,4,5,'…',total];
+  if(page>=total-3)return [1,'…',total-4,total-3,total-2,total-1,total];
+  return [1,'…',page-1,page,page+1,'…',total];
+}
+function feedPagination(id,page,total){
+  if(total<=1)return '';
+  const control=(label,target,aria,disabled)=>disabled?'<span class="feed-page-control is-disabled" aria-disabled="true" aria-label="'+aria+'">'+label+'</span>':'<a class="feed-page-control" href="'+e(feedLink(id,target))+'" aria-label="'+aria+'">'+label+'</a>';
+  const numbers=feedPageWindow(page,total).map(n=>n==='…'?'<span class="feed-page-ellipsis" aria-hidden="true">…</span>':n===page?'<span class="feed-page-number is-current" aria-current="page">'+n+'</span>':'<a class="feed-page-number" href="'+e(feedLink(id,n))+'" aria-label="'+n+' 페이지">'+n+'</a>').join('');
+  return '<nav class="feed-pagination" aria-label="글 목록 페이지">'+control('«',1,'첫 페이지',page===1)+control('‹',page-1,'이전 페이지',page===1)+numbers+control('›',page+1,'다음 페이지',page===total)+control('»',total,'마지막 페이지',page===total)+'</nav>';
+}
 function feedImage(raw){const url=RopyPost.imageURL(raw);return url?RopyPair.freshUploadURL(url):''}
 function feedAvatar(group,extra=''){
   const url=feedImage(group.iconUrl);
@@ -83,7 +106,7 @@ function feedCard(p,group){
   const cover=feedImage(p.feedCover);
   return '<article class="feed-card"><a class="feed-card-link" href="'+link('text',p.id)+'"><div class="feed-byline">'+feedAvatar(group,'feed-avatar-small')+'<div><strong>'+e(group.name)+'</strong><small>'+[p.date,p.category].filter(Boolean).map(e).join(' · ')+'</small></div></div><h2>'+title(p)+' '+lockBadge(p)+'</h2>'+(preview?'<p class="feed-preview'+(locked?' is-locked':'')+'">'+e(preview)+'</p>':'')+(arr(p.tags).length?'<div class="tag-list">'+tags(p.tags)+'</div>':'')+(cover?'<img class="feed-cover" src="'+e(cover)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</a></article>';
 }
-function feedList(id=''){
+function feedList(id='',requestedPage=1){
   rememberFolderStates();
   const groups=feedGroups(),active=id.startsWith('folder:')&&groups.some(f=>f.id===id.slice(7))?id.slice(7):null;
   if(lastFeedFolder!==active){archiveFilter='';lastFeedFolder=active}
@@ -91,15 +114,16 @@ function feedList(id=''){
   const categories=RopyOrganize.categories(data.settings,data.posts),values=[['','전체 카테고리'],...categories.map(c=>['category:'+c,c])];
   if(data.posts.some(p=>!p.category))values.push(['__uncategorized__','미분류']);
   if(!values.some(([v])=>v===archiveFilter))archiveFilter='';
-  let entries=group?[...group.entries].reverse().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))):[];
-  if(archiveFilter)entries=entries.filter(p=>archiveFilter==='__uncategorized__'?!p.category:String(p.category||'').trim().normalize('NFKC').toLowerCase()===archiveFilter.slice(9).normalize('NFKC').toLowerCase());
+  const entries=feedEntries(group,archiveFilter),total=Math.max(1,Math.ceil(entries.length/FEED_PAGE_SIZE));
+  const page=Math.max(1,Math.min(total,/^\d+$/.test(String(requestedPage))?Number(requestedPage):1));
+  const pageEntries=entries.slice((page-1)*FEED_PAGE_SIZE,page*FEED_PAGE_SIZE);
   const directory=groups.length?'<div class="feed-channel-strip"><nav class="feed-channels" aria-label="페어별 글 폴더" tabindex="0">'+groups.map(f=>'<a class="feed-channel'+(active===f.id?' is-active':active!==null?' is-muted':'')+'" href="'+e(feedLink(f.id===active?null:f.id))+'"'+(active===f.id?' aria-current="true"':'')+'>'+feedAvatar(f)+'<span class="feed-channel-name">'+e(f.name)+'</span></a>').join('')+'</nav></div>':'<p class="feed-empty">아직 등록된 폴더가 없어요.</p>';
   const filter=group&&group.entries.length&&values.length>1?'<div class="feed-filter"><label for="archiveCategory">카테고리</label><select id="archiveCategory">'+values.map(([v,label])=>'<option value="'+e(v)+'" '+(v===archiveFilter?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></div>':'';
-  const body=group?filter+'<div class="feed-stream">'+(entries.length?entries.map(p=>feedCard(p,group)).join(''):'<p class="feed-empty">등록된 글이 없어요.</p>')+'</div>':'';
+  const body=group?filter+'<div class="feed-stream">'+(pageEntries.length?pageEntries.map(p=>feedCard(p,group)).join(''):'<p class="feed-empty">등록된 글이 없어요.</p>')+'</div>'+feedPagination(group.id,page,total):'';
   app.innerHTML='<section class="page ropstype-page"><div class="feed-header"><h1 class="feed-wordmark" aria-label="ROPSTYPE">R<span>O</span>PSTYPE<span class="feed-dot">.</span></h1><div class="search-slot"></div></div>'+directory+body+'</section>';
   mountSearch(app.querySelector('.search-slot'));
   bindFeedChannels();
-  const selector=app.querySelector('#archiveCategory');if(selector)selector.onchange=()=>{archiveFilter=selector.value;feedList(id)};
+  const selector=app.querySelector('#archiveCategory');if(selector)selector.onchange=()=>{archiveFilter=selector.value;const first=feedLink(active);if(location.hash!==first)location.hash=first;else feedList(id,1)};
 }
 function bindFeedChannels(){
   const nav=app.querySelector('.feed-channels'),strip=nav?.parentElement;if(!nav||!strip)return;
@@ -143,10 +167,10 @@ function bindFeedChannels(){
   document.fonts?.ready.then(update);
   update();
 }
-function list(route,id=''){
+function list(route,id='',page=1){
   rememberFolderStates();
   if(route==='pairs')return pairList(id);
-  if(route==='texts')return feedList(id);
+  if(route==='texts')return feedList(id,page);
   const entries=[...data.images].reverse();
   clearRecordScrollObservers();
   app.innerHTML='<section class="page">'+header('',routes[route],String(entries.length)+'개의 기록',true)+recordFolders('images',entries)+'</section>';
@@ -277,7 +301,7 @@ function article(id){
   const p=data.posts.find(x=>x.id===id);if(!p)return notFound();
   const locked=protectedPost(p);
   const group=feedGroups().find(g=>g.entries.some(x=>x.id===p.id));
-  app.innerHTML='<section class="page article"><a class="back" href="'+e(feedLink(group?group.id:null))+'">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</section>';
+  app.innerHTML='<section class="page article"><a class="back" href="'+e(feedLink(group?group.id:null,feedPageForPost(p,group)))+'">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</section>';
   if(!locked)RopyPost.render(app.querySelector('#postBody'),p.body,p.bodyFormat);
   if(locked){
     const form=app.querySelector('#unlock-form'),status=app.querySelector('#unlock-status'),panel=app.querySelector('.protected-panel');
@@ -290,7 +314,7 @@ function article(id){
 function search(q,tab='all'){const needle=q.normalize('NFKC').toLowerCase().trim();const find=(x,fields)=>!needle||needle.split(/\s+/).every(word=>fields.map(k=>x[k]||'').flat().join(' ').normalize('NFKC').toLowerCase().includes(word));const fold=(x,type)=>RopyOrganize.folderLabel(x,data.settings,data[type],type);const pairs=data.pairs.filter(x=>find({...x,profileText:RopyPair.searchText(x),folderName:fold(x,'pairs')},['name','charA','charB','tags','profileText','folderName']));const posts=data.posts.filter(x=>find({...x,pairName:pairName(x.pairId),folderName:fold(x,'posts'),bodyText:protectedPost(x)?'':RopyPost.text(x)},(protectedPost(x)?['title','tags','category','pairName','folderName']:['title','bodyText','tags','category','pairName','folderName'])));const imgs=data.images.filter(x=>find({...x,pairName:pairName(x.pairId),folderName:fold(x,'images')},['title','tags','pairName','folderName']));let result='';if(tab==='all'||tab==='pairs')result+=pairs.map(p=>'<a class="search-result" href="'+link('pair',p.id)+'"><div class="result-type">'+routes.pairs+'</div><h3>'+title(p)+'</h3><p>'+e([p.charA||p.charKoA,p.charB||p.charKoB].filter(Boolean).join(' × '))+'</p>'+tags(p.tags)+'</a>').join('');if(tab==='all'||tab==='texts')result+=posts.map(p=>'<a class="search-result" href="'+link('text',p.id)+'"><div class="result-type">'+routes.texts+' · '+e(p.category)+'</div><h3>'+title(p)+' '+lockBadge(p)+'</h3><p>'+e(protectedPost(p)?'비밀번호가 필요한 글입니다.':RopyPost.text(p).slice(0,150))+'</p>'+tags(p.tags)+'</a>').join('');if(tab==='all'||tab==='gallery')result+=imgs.length?'<div class="gallery-grid">'+imgs.map(photo).join('')+'</div>':'';app.innerHTML='<section class="page">'+header('Search','검색 결과','',true)+'<div class="tabs">'+[['all','전체'],['pairs',routes.pairs],['texts',routes.texts],['gallery',routes.gallery]].map(([id,label])=>'<a class="'+(tab===id?'active':'')+'" href="#search/'+encodeURIComponent(q)+'/'+id+'">'+label+'</a>').join('')+'</div><div class="result-count">'+({all:pairs.length+posts.length+imgs.length,pairs:pairs.length,texts:posts.length,gallery:imgs.length})[tab]+'개의 검색 결과</div>'+(result||empty('검색 결과가 없어요.'))+'</section>';mountSearch(app.querySelector('.search-slot'),q)}
 function about(){app.innerHTML='<section class="page article">'+header('INFO',data.settings.name||'ROPY','개인 아카이브')+'<div class="info-content" id="infoContent"></div></section>';RopyInfo.render(app.querySelector('#infoContent'),RopyInfo.initial(data.settings))}
 function notFound(){app.innerHTML='<section class="page"><a class="back" href="#home">‹ 홈으로</a>'+empty('존재하지 않는 문서예요.')+'</section>'}
-function render(){rememberFolderStates();clearRecordScrollObservers();RopyGallery.close();renderedSignature=dataSignature;RopyEffects.setColor(data.settings.cursorColor,data.settings.theme);document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.settings.theme||'')?data.settings.theme:'#787fb6');const [route='home',raw='',tab='all']=(location.hash.slice(1)||'home').split('/');let id='';try{id=decodeURIComponent(raw)}catch{}document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||({pair:routes.pairs,text:routes.texts,search:'SEARCH'}[route])||'ROPY')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route,id);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else notFound();window.scrollTo(0,0)}
+function render(){rememberFolderStates();clearRecordScrollObservers();RopyGallery.close();renderedSignature=dataSignature;RopyEffects.setColor(data.settings.cursorColor,data.settings.theme);document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.settings.theme||'')?data.settings.theme:'#787fb6');const [route='home',raw='',tab='all']=(location.hash.slice(1)||'home').split('/');let id='';try{id=decodeURIComponent(raw)}catch{}document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||({pair:routes.pairs,text:routes.texts,search:'SEARCH'}[route])||'ROPY')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route,id,tab);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else notFound();window.scrollTo(0,0)}
 const currentRoute=()=>location.hash.slice(1).split('/')[0]||'home';
 function applyPublishedData(){
   if(renderedSignature===dataSignature&&loadedOnce)return;
