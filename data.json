@@ -72,7 +72,14 @@
       "설정",
       "기타"
     ],
-    "postFolders": [],
+    "postFolders": [
+      {
+        "id": "cfe9c529-d778-418a-a229-25688036dede",
+        "name": "산레",
+        "defaultOpen": true,
+        "iconUrl": "uploads/0770e274-384b-452c-a356-12ce6fc3c1c4.png"
+      }
+    ],
     "unassignedFolderOpen": {
       "posts": false
     },
