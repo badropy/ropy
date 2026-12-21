@@ -64,9 +64,9 @@ function bindWorldDirectory(){
 function pairList(id){
   const groups=worldGroups();
   const active=id.startsWith('world:')&&groups.some(f=>f.id===id.slice(6))?id.slice(6):null;
-  const shown=active===null?groups:groups.filter(f=>f.id===active);
-  const count=shown.reduce((n,f)=>n+f.entries.length,0);
-  app.innerHTML='<section class="page pair-directory">'+header('',routes.pairs,String(count)+'개의 기록',true)+worldDirectory(groups,active)+'<div class="wiki-world-rosters">'+(shown.length?shown.map(f=>RopyPair.worldList(f,data.settings)).join(''):empty('아직 등록된 페어가 없어요.','heart'))+'</div></section>';
+  const group=groups.find(f=>f.id===active);
+  const body=group?'<div class="wiki-world-rosters">'+RopyPair.worldList(group,data.settings)+'</div>':!groups.length?empty('아직 등록된 세계관이 없어요.','heart'):'';
+  app.innerHTML='<section class="page pair-directory">'+header('',routes.pairs,group?String(group.entries.length)+'개의 기록':'',true)+worldDirectory(groups,active)+body+'</section>';
   mountSearch(app.querySelector('.search-slot'));bindWorldDirectory();setupFolderScrollbars('pairs');
 }
 function list(route,id=''){
@@ -206,7 +206,7 @@ function pair(id){
   const groups=worldGroups(),group=groups.find(f=>f.entries.some(x=>x.id===id))||{id:'',name:'미분류',entries:[p]};
   // Each newly entered detail starts closed; refreshes of that document retain the toggle.
   if(app.querySelector('.pair-document')?.dataset.pairId!==id)worldNavState.detail=false;
-  app.innerHTML='<section class="page pair-document" data-pair-id="'+e(id)+'"><a class="back" href="#pairs">‹ '+routes.pairs+'</a>'+worldDirectory(groups,group.id,'detail')+RopyPair.worldList(group,data.settings,{currentId:id})+RopyPair.render(p)+'</section>';
+  app.innerHTML='<section class="page pair-document" data-pair-id="'+e(id)+'"><a class="back" href="'+e(worldLink(group.id))+'">‹ '+routes.pairs+'</a>'+worldDirectory(groups,group.id,'detail')+RopyPair.worldList(group,data.settings,{currentId:id})+RopyPair.render(p)+'</section>';
   bindWorldDirectory();setupFolderScrollbars('pairs');RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app);
 }
 function article(id){
