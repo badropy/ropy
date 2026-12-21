@@ -602,6 +602,109 @@
       "tags": [
         "ARCH"
       ]
+    },
+    {
+      "id": "fd0c5433-001c-4912-82eb-1a1a1e0442c3",
+      "name": "마블",
+      "charA": "MATHIS MORREL | 마티스 모렐",
+      "charKoA": "MATHIS",
+      "charB": "EVELYN | 이블린",
+      "charKoB": "EVELYN",
+      "cover": "",
+      "imageA": "uploads/2e996ad0-722c-49c6-9045-df53473788ab.png",
+      "imageB": "uploads/6d38e14b-d769-4802-bca7-787d600f6809.png",
+      "commonRows": [],
+      "rowsA": [
+        {
+          "label": "이름",
+          "value": "마티스 모렐"
+        },
+        {
+          "label": "나이",
+          "value": "32세"
+        },
+        {
+          "label": "신장",
+          "value": "183cm"
+        },
+        {
+          "label": "국적",
+          "value": "프랑스"
+        },
+        {
+          "label": "속성",
+          "value": "기능계"
+        },
+        {
+          "label": "주무기",
+          "value": "손에 잡히는 모든 "
+        },
+        {
+          "label": "소속",
+          "value": "레드존"
+        },
+        {
+          "label": "라이센스 코드",
+          "value": "IGC-032-RZ-093"
+        },
+        {
+          "label": "경력",
+          "value": "14년차"
+        }
+      ],
+      "rowsB": [
+        {
+          "label": "이름",
+          "value": "이블린"
+        },
+        {
+          "label": "나이",
+          "value": "20세"
+        },
+        {
+          "label": "신장",
+          "value": "160cm"
+        },
+        {
+          "label": "국적",
+          "value": "영국"
+        },
+        {
+          "label": "속성",
+          "value": "신체계"
+        },
+        {
+          "label": "주무기",
+          "value": "중형 쌍검"
+        },
+        {
+          "label": "소속",
+          "value": "레드존"
+        },
+        {
+          "label": "라이센스 코드",
+          "value": "IGC-000-RZ-298"
+        },
+        {
+          "label": "경력",
+          "value": "루키"
+        }
+      ],
+      "coverToggles": [],
+      "togglesA": [],
+      "togglesB": [],
+      "promptAppearanceA": "boy, adult, mature, pale skin, very handsome, silver gray short hair, messy hair, pixie cut, 2::long bangs, center parted bangs,:: forehead, voluminous curtained hair, loose strands, hair strands over eyes, swept back hair, 1.5::hair behind ear,:: sharp eyes, narrow eyes, half close eyes, gray eyes, dark circles, sharp jawline, 1.5::slender, toned male, muscular build, broad shoulders,:: faint smile, tall,",
+      "promptCostumeA": "black compression shirt, tight-fitting long-sleeve compression top, tactical chest harness, black tactical shoulder harness, black thigh holster, black tactical holster, utility straps, adjustable straps, dark tactical gear, layered tactical outfit, sleek black outfit, black pants, black combat boots,",
+      "promptAppearanceB": "girl, pale skin, very pretty woman, bishoujo, blush, pastel pink eyes, 1.5::round eyes, droopy eyes,:: light lavender hair, 2::layered medium hair,:: hair behind ear, soft bangs, sidelocks, red lower eyelids, small breasts, slender, slim body,",
+      "promptCostumeB": "black tactical techwear, red point, over size black jacket, black high-neck sleeveless crop top, fitted black tactical shirt, asymmetrical chest harness, black adjustable shoulder straps, chest buckle, diagonal body strap, black utility belt, double buckle belt, silver metal D-rings, black cargo shorts, high-waisted shorts, multiple utility straps, thigh harness, double thigh straps, thigh holster, black tactical pouch, hanging straps, metal buckles, silver hardware, black fingerless gloves, black sheer over knee socks, black high lace-up platform boots,",
+      "folderId": "ea704048-1d5d-4aad-ba15-261c03972a05",
+      "colorA": "#a3a3a3",
+      "colorB": "#f4ccff",
+      "anniversary": "2026-10-26",
+      "relation": "",
+      "tags": [
+        "FRONTLINE"
+      ]
     }
   ],
   "posts": [
