@@ -805,3 +805,18 @@ button.post-share:not(.search-form button){flex:none;align-self:flex-start;gap:5
 button.post-share:not(.search-form button):hover,button.post-share:not(.search-form button):active,button.post-share.is-copied:not(.search-form button){background:transparent;color:var(--accent)}
 button.post-share.is-copied{font-weight:700}
 @media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .post-share,.ropy-pointer .post-share *{cursor:var(--ropy-cursor-active),pointer!important}}
+
+/* Homepage visitor gate; the local theme and small admin shortcut are retained. */
+body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
+.site-lock-page{min-height:100dvh;display:grid;place-items:center;padding:24px 5vw}
+.site-lock-card{width:min(100%,350px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px}
+.site-lock-brand{font-family:"Gowun Dodum",system-ui,sans-serif;font-size:clamp(46px,13vw,72px);font-weight:750;letter-spacing:-.065em;line-height:1.1;color:#35364e;margin-bottom:10px}
+.site-lock-brand span{color:#8f9bc8}.site-lock-brand sup{color:#9baddc;font-size:.8em;vertical-align:baseline;line-height:0}
+.site-lock-symbol{width:28px;height:28px;color:var(--accent);stroke-width:1.5}
+.site-lock-card h1{font-size:16px;font-weight:400;margin:0 0 3px;color:var(--muted)}
+#siteUnlockForm{display:flex;align-items:center;gap:8px;width:100%}
+#siteUnlockForm input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);padding:10px 13px;font-size:16px}
+#siteUnlockForm button{white-space:nowrap;flex:none;min-height:43px}
+.site-lock-status{margin:0;min-height:20px;font-size:12px;color:#a23850}
+.site-lock-admin{display:grid;place-items:center;color:var(--muted);padding:7px;border-radius:50%}.site-lock-admin svg{width:15px;height:15px}.site-lock-admin:hover{color:var(--accent)}
+@media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .site-lock-admin,.ropy-pointer .site-lock-admin *{cursor:var(--ropy-cursor-active),pointer!important}}
