@@ -197,6 +197,10 @@
         {
           "label": "소속",
           "value": "레드존"
+        },
+        {
+          "label": "랭킹",
+          "value": "1위"
         }
       ],
       "rowsB": [
@@ -223,15 +227,19 @@
         {
           "label": "소속",
           "value": "레드존"
+        },
+        {
+          "label": "랭킹",
+          "value": "39위"
         }
       ],
       "coverToggles": [],
       "togglesA": [],
       "togglesB": [],
-      "promptAppearanceA": "",
-      "promptCostumeA": "",
-      "promptAppearanceB": "",
-      "promptCostumeB": "",
+      "promptAppearanceA": "boy, adult, v-taper, pale skin, very handsome,1.5::toned male, muscular build, broad shoulders,:: dominant, 1.5::hair behind ear,:: parted hair, center part , black short hair, pixie cut, voluminous curtained hair, messy hair, strands, forehead, -2::wavy hair, spiked hair, asymmetrical bangs::, olive green eyes, jitome, sharp gaze, half-closed eyes, -0.5::V-shaped eyes::,",
+      "promptCostumeA": "black compression shirt, tight-fitting long-sleeve compression top, tactical chest harness, black tactical shoulder harness, black thigh holster, black tactical holster, utility straps, adjustable straps, dark tactical gear, layered tactical outfit, sleek black outfit, red string bracelet, thin red cord bracelet, tied around wrist, black pants, black combat boots,",
+      "promptAppearanceB": "boy, adult, pale skin, bishounen, black eyes, light gold hair, straight short hair, short mullet, curtained bangs, parted bangs, center part, tsurime, aegyosal, 0.5::narrow eyes,:: semi hair strands, 1.5::slender,:: slim body, toned body,",
+      "promptCostumeB": "black techwear fashion, oversized jacket, high-neck black top, asymmetrical tactical vest, cargo pants, multiple utility pockets, belt harness, thigh straps, black platform boots, silver buckles,",
       "folderId": "ea704048-1d5d-4aad-ba15-261c03972a05",
       "colorA": "#00490f",
       "colorB": "#ffff8b",
