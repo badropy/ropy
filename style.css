@@ -683,3 +683,13 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
 .post-rich th,.post-rich-edit th{background:var(--soft)}
 .post-rich figure,.post-rich-edit figure{margin:1em 0}
 .post-rich figcaption,.post-rich-edit figcaption{font-size:.9em;color:var(--muted)}
+
+/* Independent HTML designs retain their own CSS instead of inheriting the post theme. */
+.post-design-block{display:block;max-width:100%;width:100%;margin:1em 0;white-space:normal;line-height:normal;min-width:0}
+.post-design-frame{display:block;width:100%;max-width:100%;border:0;background:transparent;color-scheme:light}
+.post-rich-edit .post-design-block{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.post-design-controls{display:flex;justify-content:flex-end;gap:6px;align-items:center;padding:5px 8px;background:var(--soft);border-bottom:1px solid var(--line)}
+.post-design-controls button{font-size:12px;padding:5px 9px}
+.post-html-actions{flex-wrap:wrap}
+.post-html-actions [hidden]{display:none}
+.post-html-panel{scroll-margin-top:160px}

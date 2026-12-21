@@ -57,10 +57,10 @@ function postRichEditor(root,body,format,mode){
   toolbar.append(button('링크',()=>{if(busy)return;const raw=prompt('연결할 주소를 입력하세요. (https://…)');if(raw===null)return;const url=RopyPost.webURL(raw);if(!url)return msg('올바른 링크 주소를 입력해 주세요.','error');restore();const sel=window.getSelection();if(sel?.toString())cmd('createLink',url);else{const a=el('a','',url);a.href=url;insertNode(a)}},'링크 삽입'));
   const file=el('input');file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif,image/avif';file.hidden=true;
   toolbar.append(button('이미지 업로드',()=>{if(!busy)file.click()},'파일에서 이미지 삽입'),button('이미지 주소',()=>{if(busy)return;const raw=prompt('이미지 HTTPS 주소를 입력하세요. 보호글의 외부 이미지는 주소를 아는 사람도 확인할 수 있어요.');if(raw===null)return;const u=RopyPost.imageURL(raw);if(!u)return msg('올바른 HTTPS 이미지 주소를 입력해 주세요.','error');insertImage(u)},'이미지 URL 삽입'));
-  // Rich clipboard and explicit source import share the same safe HTML filter.
+  // Regular rich paste stays editable; explicit HTML creates an isolated visual block.
   const htmlPanel=el('div','post-html-panel'),htmlSource=el('textarea','post-html-source');
-  htmlPanel.hidden=true;htmlSource.rows=7;htmlSource.placeholder='<p>HTML 코드를 붙여넣으세요.</p>';htmlSource.spellcheck=false;htmlSource.setAttribute('aria-label','삽입할 HTML 코드');
-  const importHelp=el('small','post-html-help','HTML의 본문과 안전한 서식만 적용됩니다. 스크립트·외부 CSS·외부 이미지 주소는 자동으로 제외돼요.');
+  htmlPanel.hidden=true;htmlSource.rows=7;htmlSource.placeholder='HTML 코드 전체를 붙여넣으세요. <style>도 함께 넣을 수 있어요.';htmlSource.spellcheck=false;htmlSource.setAttribute('aria-label','삽입할 HTML 코드');
+  const importHelp=el('small','post-html-help','말풍선, 배경, 배치 등 HTML과 CSS 디자인을 그대로 표시해요. 스크립트와 외부 리소스·이미지는 제외됩니다. 사진은 이미지 업로드를 사용해 주세요.');
   function importHTML(raw){
     if(!raw||String(raw).length>12*1024*1024){msg('HTML 내용이 없거나 너무 커요.','error');return false}
     const box=el('div');box.append(RopyPost.clean(raw,{allowData:true,editing:true,allowRemoteImages:false}));
@@ -74,14 +74,41 @@ function postRichEditor(root,body,format,mode){
     }
     changed();return true;
   }
-  const htmlToggle=button('HTML',()=>{if(busy)return;htmlPanel.hidden=!htmlPanel.hidden;htmlToggle.setAttribute('aria-expanded',String(!htmlPanel.hidden));if(!htmlPanel.hidden)htmlSource.focus();else restore()},'HTML 코드 삽입');
+  let designTarget=null;
+  function showSource(block=null,source=''){
+    designTarget=block;htmlSource.value=source;htmlPanel.hidden=false;htmlToggle.setAttribute('aria-expanded','true');
+    htmlApply.textContent=block?'디자인 블록 수정':'디자인 블록 삽입';htmlPlain.hidden=Boolean(block);
+    htmlPanel.scrollIntoView({block:'nearest'});htmlSource.focus();
+  }
+  function closeSource(){designTarget=null;htmlSource.value='';htmlPanel.hidden=true;htmlToggle.setAttribute('aria-expanded','false');restore()}
+  function hydrate(){RopyPost.mountDesignBlocks(edit,{editing:true,onEdit:(block,source)=>{if(!busy){remember();showSource(block,source)}},onRemove:block=>{if(busy)return;if(designTarget===block)closeSource();block.remove();changed()}})}
+  const htmlToggle=button('HTML',()=>{if(busy)return;if(!htmlPanel.hidden){htmlPanel.hidden=true;htmlToggle.setAttribute('aria-expanded','false');restore()}else{showSource(designTarget,htmlSource.value)}},'HTML 코드 삽입');
   htmlToggle.setAttribute('aria-expanded','false');htmlToggle.setAttribute('aria-controls','postHtmlPanel');htmlPanel.id='postHtmlPanel';
-  const htmlApply=el('button','primary','본문에 삽입');htmlApply.type='button';
+  const htmlApply=el('button','primary','디자인 블록 삽입');htmlApply.type='button';
+  const htmlPlain=el('button','','본문 서식으로 삽입');htmlPlain.type='button';
   const htmlCancel=el('button','','취소');htmlCancel.type='button';
-  const htmlActions=el('div','post-html-actions');htmlActions.append(htmlApply,htmlCancel);
+  const htmlActions=el('div','post-html-actions');htmlActions.append(htmlApply,htmlPlain,htmlCancel);
   htmlPanel.append(htmlSource,importHelp,htmlActions);
-  htmlApply.addEventListener('click',()=>{if(busy)return;if(!importHTML(htmlSource.value))return msg('삽입할 수 있는 HTML 본문이 없어요.','error');htmlSource.value='';htmlPanel.hidden=true;htmlToggle.setAttribute('aria-expanded','false');msg('HTML 서식을 본문에 삽입했어요.','good')});
-  htmlCancel.addEventListener('click',()=>{htmlSource.value='';htmlPanel.hidden=true;htmlToggle.setAttribute('aria-expanded','false');restore()});
+  htmlSource.addEventListener('paste',event=>{
+    const plain=event.clipboardData?.getData('text/plain')||'',html=event.clipboardData?.getData('text/html')||'';
+    if(!/^\s*(?:<|```)/.test(plain)&&html){event.preventDefault();htmlSource.setRangeText(html,htmlSource.selectionStart,htmlSource.selectionEnd,'end');htmlSource.dispatchEvent(new Event('input',{bubbles:true}))}
+  });
+  htmlApply.addEventListener('click',()=>{
+    if(busy)return;
+    const block=RopyPost.designBlock(htmlSource.value);
+    if(!block)return msg('표시할 HTML 디자인이 없거나 너무 커요. 이미지가 포함된 코드는 이미지 업로드와 나누어 넣어 주세요.','error');
+    if(designTarget?.isConnected){designTarget.replaceWith(block);saved=null}
+    else{
+      insertNode(block);
+      // Give the caret a normal editable line immediately after the block.
+      const tail=el('div');tail.append(el('br'));block.after(tail);
+      const range=document.createRange();range.setStart(tail,0);range.collapse(true);
+      const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);saved=range.cloneRange();
+    }
+    hydrate();closeSource();changed();msg('HTML 디자인 블록을 적용했어요.','good');
+  });
+  htmlPlain.addEventListener('click',()=>{if(busy||designTarget)return;if(!importHTML(htmlSource.value))return msg('삽입할 수 있는 HTML 본문이 없어요.','error');closeSource();hydrate();msg('HTML 서식을 본문에 삽입했어요.','good')});
+  htmlCancel.addEventListener('click',closeSource);
   toolbar.append(htmlToggle);
   toolbar.append(button('↶',()=>cmd('undo'),'실행 취소'),button('↷',()=>cmd('redo'),'다시 실행'),button('서식 지우기',()=>cmd('removeFormat')));
   const save=button('저장',()=>{if(!busy)root.closest('form').requestSubmit()},'글 저장');save.className='primary post-toolbar-save';
@@ -94,7 +121,7 @@ function postRichEditor(root,body,format,mode){
     reading=true;msg('이미지 메타데이터 제거 중…');
     try{const cleaned=await RopyImage.prepare(chosen);if(mode()!=='public'&&cleaned.bytes>250*1024)throw Error('보호글에 직접 삽입할 이미지는 250KB 이하로 줄여 주세요.');if(edit.isConnected){insertImage(cleaned.dataURL,'본문 이미지');msg('이미지 메타데이터 제거 완료.','good')}}catch(err){if(edit.isConnected)msg(err.message||'이미지 파일을 처리하지 못했어요.','error')}finally{reading=false}
   });
-  edit.addEventListener('input',convertFontMarkers);
+  edit.addEventListener('input',()=>{convertFontMarkers();hydrate()});
   for(const evt of ['mouseup','keyup','focusout','input'])edit.addEventListener(evt,remember);
   edit.addEventListener('paste',ev=>{
     ev.preventDefault();if(busy||!ev.clipboardData)return;
@@ -103,14 +130,14 @@ function postRichEditor(root,body,format,mode){
     if(plain){restore();document.execCommand('insertText',false,plain);changed()}
   });
   edit.addEventListener('drop',ev=>ev.preventDefault());
-  const help=el('small','post-editor-help');root.append(toolbar,htmlPanel,edit,file,help);
+  const help=el('small','post-editor-help');root.append(toolbar,htmlPanel,edit,file,help);hydrate();
   function updateMode(){help.textContent=mode()==='public'?'파일의 메타데이터를 제거한 뒤 글 저장 시 공개 저장소에 업로드됩니다.':'파일은 메타데이터 제거 후 본문과 함께 암호화됩니다 (총 250KB 이하). 외부 이미지 주소는 원래 공개 범위를 따릅니다.'}
   updateMode();
   const uploaded=new Map(),cleanedImages=new Map();let publicUploadAttempted=false;
   function draft(){return RopyPost.safeHTML(edit.innerHTML,true)}
   async function prepare(protectedBody){
     if(reading)throw Error('이미지를 읽는 중입니다. 잠시 후 다시 저장해 주세요.');
-    if(htmlSource.value.trim())throw Error('입력한 HTML 코드를 먼저 본문에 삽입하거나 비워 주세요.');
+    if(htmlSource.value.trim())throw Error('입력한 HTML 코드를 먼저 적용하거나 취소해 주세요.');
     const html=draft();if(!RopyPost.nonempty(html))throw Error('본문을 입력해 주세요.');
     const template=document.createElement('template');template.innerHTML=html;const images=Array.from(template.content.querySelectorAll('img[src]')),embedded=[];
     if(protectedBody&&publicUploadAttempted)throw Error('이 편집에서 공개 이미지 업로드를 시도했어요. 이미지가 공개 저장소에 남아 있을 수 있으므로 새 보호글에서 다시 작성해 주세요.');
