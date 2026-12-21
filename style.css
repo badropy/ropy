@@ -754,6 +754,7 @@ body.is-home .topbar .ropylink-nav{display:none}
 .ropylink-image-frame{width:var(--ropylink-banner-width,200px);max-width:100%;min-width:0;aspect-ratio:4/1;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--soft)}
 .ropylink-banner-image{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:4/1;object-fit:cover;object-position:center;image-rendering:auto}
 .ropylink-image-frame>.ropylink-banner-image{height:100%;min-height:0}
+.ropylink-own>.ropylink-image-frame{width:400px;max-width:100%}
 .ropylink-copy-area{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ropylink-copy-status{font-size:12px;color:var(--muted)}
 .ropylink-copy-status:empty{display:none}
