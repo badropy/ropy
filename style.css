@@ -731,3 +731,59 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
   .ropy-pointer .pair-prompt-body button:not(:disabled),
   .ropy-pointer .pair-prompt-body button:not(:disabled) *{cursor:var(--ropy-cursor-active),pointer!important}
 }
+
+
+/* ROPYLINK — a quiet lilac bookmark directory. */
+body.is-home .topbar .ropylink-nav{display:none}
+.topbar .ropylink-nav{color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,white)}
+.topbar .ropylink-nav svg{width:17px;height:17px}
+.topbar .ropylink-nav.active{background:color-mix(in srgb,var(--accent) 18%,white)}
+.topbar .ropylink-nav.active svg{fill:color-mix(in srgb,var(--accent) 22%,white)}
+.home-search .home-bookmark{display:grid;place-items:center;flex:0 0 35px;width:35px;height:39px;border-radius:50%;color:var(--accent)}
+.home-search .home-bookmark svg{width:21px;height:21px}
+.home-search .home-bookmark:hover{background:color-mix(in srgb,var(--accent) 10%,white)}
+.home-search .search-form button{flex:0 0 39px}
+.ropylink-header{display:flex;align-items:center;margin:0 0 28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.ropylink-wordmark{display:flex;align-items:center;gap:10px;margin:0;color:var(--ink);font-family:"Gowun Dodum",system-ui,sans-serif;font-size:clamp(25px,4vw,33px);font-weight:700;letter-spacing:-1px;line-height:1.3}
+.ropylink-wordmark>svg{width:30px;height:30px;flex:none;color:var(--accent);stroke-width:1.7}
+.ropylink-accent,.ropylink-dot{color:var(--accent)}
+.ropylink-page{padding-top:36px}
+.ropylink-bookmark-panel{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:color-mix(in srgb,var(--accent) 3%,white);margin-bottom:30px}
+.ropylink-bookmark-panel h2,.ropylink-section-title h2{margin:0;font-size:18px;font-weight:650}
+.ropylink-own{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.ropylink-image-frame{min-width:0;display:flex;align-items:center;justify-content:center}
+.ropylink-banner-image{display:block;max-width:100%;height:auto;object-fit:contain;image-rendering:auto}
+.ropylink-own .ropylink-image-frame{max-width:100%}
+.ropylink-copy-area{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ropylink-copy-status{font-size:12px;color:var(--muted)}
+.ropylink-copy-status:empty{display:none}
+button.ropylink-copy:not(.search-form button){background:color-mix(in srgb,var(--accent) 11%,white);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 25%,white);font-size:12px}
+button.ropylink-copy:not(.search-form button):hover{background:color-mix(in srgb,var(--accent) 19%,white)}
+.ropylink-section-title{display:flex;align-items:baseline;gap:8px;padding:0 0 12px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.ropylink-section-title>span{font-size:13px;color:var(--muted)}
+.ropylink-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.ropylink-friend{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:14px 10px 11px;border:1px solid var(--line);border-radius:10px;gap:9px;background:white;transition:background .15s,border-color .15s}
+.ropylink-friend:hover{background:color-mix(in srgb,var(--accent) 6%,white);border-color:color-mix(in srgb,var(--accent) 28%,white)}
+.ropylink-friend .ropylink-image-frame{width:100%;min-height:40px}
+.ropylink-friend-name{max-width:100%;text-align:center;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ropylink-empty{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.ropylink-admin-section h3,.ropylink-admin-section .admin-toolbar h3{font-size:16px;margin:0 0 12px}
+.ropylink-admin-preview{padding:14px;margin-bottom:12px;background:var(--soft);border:1px solid var(--line);border-radius:8px;display:flex;justify-content:center}
+.ropylink-admin-item .admin-entry-text{min-width:0;flex:1;overflow-wrap:anywhere}
+.ropylink-admin-item .ropylink-admin-thumb{width:100px;flex:none;display:flex;align-items:center;justify-content:center}
+.ropylink-admin-item button{flex:none}
+@media(any-hover:hover) and (any-pointer:fine){
+  .ropy-pointer .home-bookmark,.ropy-pointer .home-bookmark *,
+  .ropy-pointer .ropylink-nav,.ropy-pointer .ropylink-nav *,
+  .ropy-pointer .ropylink-friend,.ropy-pointer .ropylink-friend *,
+  .ropy-pointer .ropylink-copy,.ropy-pointer .ropylink-copy *{cursor:var(--ropy-cursor-active),pointer!important}
+}
+@media(max-width:760px){
+  .ropylink-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ropylink-bookmark-panel{padding:15px}
+  .home-search .search-form{gap:8px}
+  .home-search .home-bookmark{flex-basis:30px;width:30px}
+  body:not(.admin-body) .topbar nav{gap:4px}
+  body:not(.admin-body) .topbar .ropylink-nav{width:26px;height:26px}
+}
+@media(max-width:380px){.ropylink-friend{padding:10px 6px}.home-search .search-form{gap:6px;padding-left:12px}.home-search .home-bookmark{flex-basis:26px;width:26px}.ropylink-admin-item .ropylink-admin-thumb{width:72px}}

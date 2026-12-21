@@ -79,7 +79,7 @@ function adminGroupedEntries(tab,entries){
 function show(tab){
   rememberAdminFolderState();current=tab;document.documentElement.style.setProperty('--accent',RopyPair.color(publicData.settings.theme)||'#787fb6');
   document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab));msg();
-  if(tab==='settings')return settings();if(tab==='info')return infoEditor();
+  if(tab==='settings')return settings();if(tab==='info')return infoEditor();if(tab==='banners')return RopyBanner.manage();
   const entries=getArray(tab),pins=tab==='pairs'?RopyOrganize.pinnedPairIds(publicData.settings,entries):[],grouped=tab==='posts'||tab==='images';
   const rows=grouped?adminGroupedEntries(tab,entries):(entries.length?RopyOrganize.orderPairs(publicData.settings,entries).map(x=>adminEntryRow(tab,x,entries,pins)).join(''):'<p class="sub">아직 등록된 항목이 없어요.</p>');
   content.innerHTML='<div class="admin-toolbar"><h2>'+sectionName[tab]+' 관리</h2><button class="primary" id="newItem">＋ 새 '+typeName[tab]+'</button><button id="reload">새로 불러오기</button></div>'+(tab==='posts'?'<p class="callout">공개 글과 보호글을 같은 보관함에 등록할 수 있습니다. 보호글은 제목·태그 등 목록 정보만 공개되고 본문은 비밀번호로 암호화됩니다.</p>':'')+'<div class="admin-list'+(grouped?' admin-list-grouped':'')+'">'+rows+'</div>';
