@@ -670,3 +670,16 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
   .page.pair-document{padding-top:26px}
   .ropstype-article-page>.feed-header{margin-bottom:15px}
 }
+
+/* Safe, rich chat paste and HTML source import in ROPSTYPE. */
+.post-html-panel{padding:12px;border:1px solid var(--line);background:var(--soft);display:grid;gap:8px}
+.post-html-panel[hidden]{display:none}
+.post-html-source{width:100%;min-height:125px;resize:vertical;border:1px solid var(--line);border-radius:7px;padding:10px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);background:var(--paper)}
+.post-html-help{font-size:12px;color:var(--muted)}
+.post-html-actions{display:flex;justify-content:flex-end;gap:8px}
+.post-rich :is(div,p,span,table,figure,blockquote),.post-rich-edit :is(div,p,span,table,figure,blockquote){max-width:100%;overflow-wrap:anywhere}
+.post-rich table,.post-rich-edit table{border-collapse:collapse;max-width:100%;table-layout:fixed;margin:.8em 0;background:var(--paper)}
+.post-rich :is(td,th),.post-rich-edit :is(td,th){border:1px solid var(--line);padding:.45em .65em;vertical-align:top;overflow-wrap:anywhere}
+.post-rich th,.post-rich-edit th{background:var(--soft)}
+.post-rich figure,.post-rich-edit figure{margin:1em 0}
+.post-rich figcaption,.post-rich-edit figcaption{font-size:.9em;color:var(--muted)}
