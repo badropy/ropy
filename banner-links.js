@@ -51,7 +51,7 @@ const RopyBanner=(()=>{
       (friends.length?'<div class="ropylink-grid">'+friends.map(friend=>'<a class="ropylink-friend" href="'+esc(friend.url)+'" target="_blank" rel="noopener noreferrer"><div class="ropylink-image-frame">'+img(friend.image,friend.title+' 배너')+'</div><span class="ropylink-friend-name">'+esc(friend.title)+'</span></a>').join('')+'</div>':'<p class="ropylink-empty">아직 등록된 친구 배너가 없어요.</p>')+'</section></section>';
     const button=root.querySelector('[data-banner-copy]');
     if(button){const status=root.querySelector('.ropylink-copy-status');let timer;button.onclick=async()=>{
-      const html=ownHTML(ownImage,name,location.href),ok=html&&await copy(html);status.textContent=ok?'복사했어요.':'복사하지 못했어요.';clearTimeout(timer);timer=setTimeout(()=>{status.textContent=''},2200);
+      clearTimeout(timer);status.textContent='';button.classList.remove('is-copied');const html=ownHTML(ownImage,name,location.href),ok=html&&await copy(html);if(ok){button.classList.add('is-copied');timer=setTimeout(()=>button.classList.remove('is-copied'),850)}else{status.textContent='복사하지 못했어요.';timer=setTimeout(()=>{status.textContent=''},2200)}
     };}
   }
   // Admin functions are called only by admin.js, after its authenticated data is loaded.
