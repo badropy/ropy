@@ -780,10 +780,9 @@ button.ropylink-copy:not(.search-form button):active,button.ropylink-copy.is-cop
 .ropylink-section-title{display:flex;align-items:baseline;gap:8px;padding:0 0 12px;border-bottom:1px solid var(--line);margin-bottom:15px}
 .ropylink-section-title>span{font-size:13px;color:var(--muted)}
 .ropylink-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
-.ropylink-friend{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:14px 10px 11px;border:1px solid var(--line);border-radius:10px;gap:9px;background:white;transition:background .15s,border-color .15s}
+.ropylink-friend{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:12px 10px;border:1px solid var(--line);border-radius:10px;background:white;transition:background .15s,border-color .15s}
 .ropylink-friend:hover{background:color-mix(in srgb,var(--accent) 6%,white);border-color:color-mix(in srgb,var(--accent) 28%,white)}
 .ropylink-friend .ropylink-image-frame{min-height:0}
-.ropylink-friend-name{max-width:100%;text-align:center;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .ropylink-empty{margin:12px 0 0;font-size:13px;color:var(--muted)}
 .ropylink-admin-section h3,.ropylink-admin-section .admin-toolbar h3{font-size:16px;margin:0 0 12px}
 .ropylink-admin-preview{padding:14px;margin-bottom:12px;background:var(--soft);border:1px solid var(--line);border-radius:8px;display:flex;justify-content:center}
