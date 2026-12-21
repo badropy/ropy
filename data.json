@@ -109,7 +109,8 @@
         "iconUrl": "uploads/1e6e58e5-9965-4a12-8233-8da57fed2f83.png",
         "followers": 10,
         "following": 2387,
-        "bio": "계절이 흘러도 아무데도 안 가."
+        "bio": "계절이 흘러도 아무데도 안 가.",
+        "switchName": "SS"
       },
       {
         "id": "8fd4e581-89a4-4554-945b-1acc57f02e1b",
@@ -118,7 +119,8 @@
         "iconUrl": "uploads/610c9606-9b6e-4d6d-9cb3-c2672e6f4495.png",
         "followers": 1,
         "following": 1698,
-        "bio": "어디 갈 생각하지 마."
+        "bio": "어디 갈 생각하지 마.",
+        "switchName": ""
       },
       {
         "id": "859ae7a5-8399-4b62-a022-fa9d74171ecd",
@@ -127,7 +129,8 @@
         "iconUrl": "uploads/47ef9534-d18d-4064-9793-4fe3e560dd17.png",
         "followers": 23,
         "following": 8456936,
-        "bio": "진짜 뒤지기 싫으면 손 떼라."
+        "bio": "진짜 뒤지기 싫으면 손 떼라.",
+        "switchName": ""
       }
     ],
     "pinnedPairIds": [
