@@ -72,13 +72,7 @@
       "설정",
       "기타"
     ],
-    "postFolders": [
-      {
-        "id": "cbae41d5-c344-4143-9557-b3ed53d8f622",
-        "name": "[ARCH] 산레",
-        "defaultOpen": false
-      }
-    ],
+    "postFolders": [],
     "unassignedFolderOpen": {
       "posts": false
     },
@@ -265,7 +259,7 @@
       "pairId": "",
       "date": "2026-12-21",
       "category": "로그",
-      "folderId": "cbae41d5-c344-4143-9557-b3ed53d8f622",
+      "folderId": "",
       "bodyFormat": "html",
       "tags": [
         "ARCH",
