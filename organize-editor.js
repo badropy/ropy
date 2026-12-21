@@ -2,9 +2,29 @@
 // Shared folder manager, used by all three sections.
 // Keep each admin panel's state in this page only; never write it to public settings.
 const adminFolderStates=new Map();
+const adminRecordFolderStates=new Map();
 function rememberAdminFolderState(){
   const panel=content.querySelector('details[data-admin-folder-manager]');
   if(panel)adminFolderStates.set(panel.dataset.adminFolderManager,panel.open);
+  for(const folder of content.querySelectorAll('details[data-admin-record-folder]')){
+    const key=folder.dataset.adminRecordFolder,previous=adminRecordFolderStates.get(key)||{},list=folder.querySelector('.admin-record-scroll');
+    adminRecordFolderStates.set(key,{open:folder.open,scrollTop:folder.open?(list?.scrollTop||0):(previous.scrollTop||0)});
+  }
+}
+function bindAdminRecordFolders(){
+  for(const folder of content.querySelectorAll('details[data-admin-record-folder]')){
+    const key=folder.dataset.adminRecordFolder,list=folder.querySelector('.admin-record-scroll');
+    const restore=()=>{if(folder.isConnected&&folder.open&&list)list.scrollTop=adminRecordFolderStates.get(key)?.scrollTop||0};
+    const saveScroll=()=>{if(folder.isConnected&&folder.open&&list)adminRecordFolderStates.set(key,{open:true,scrollTop:list.scrollTop})};
+    folder.addEventListener('toggle',()=>{
+      if(!folder.isConnected)return;
+      const previous=adminRecordFolderStates.get(key)||{};
+      adminRecordFolderStates.set(key,{open:folder.open,scrollTop:previous.scrollTop||0});
+      if(folder.open)restore();
+    });
+    list?.addEventListener('scroll',saveScroll,{passive:true});
+    restore();
+  }
 }
 function folderManager(tab){
   if(tab==='posts'||tab==='images')return postFolderManager(tab);

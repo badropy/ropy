@@ -57,7 +57,35 @@ async function togglePairPin(entryId){
   const ids=RopyOrganize.togglePairPin(publicData.settings,publicData.pairs,entryId),pinned=ids.includes(entryId);
   await commitPublic({...publicData,settings:{...publicData.settings,pinnedPairIds:ids}},pinned?'페어 고정':'페어 고정 해제',()=>{show('pairs');msg(pinned?'페어를 고정했어요.':'페어 고정을 해제했어요.','good')});
 }
-function show(tab){rememberAdminFolderState();current=tab;document.documentElement.style.setProperty('--accent',RopyPair.color(publicData.settings.theme)||'#787fb6');document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab));msg();if(tab==='settings')return settings();if(tab==='info')return infoEditor();const entries=getArray(tab),pins=tab==='pairs'?RopyOrganize.pinnedPairIds(publicData.settings,entries):[],displayEntries=tab==='pairs'?RopyOrganize.orderPairs(publicData.settings,entries):entries;content.innerHTML='<div class="admin-toolbar"><h2>'+sectionName[tab]+' 관리</h2><button class="primary" id="newItem">＋ 새 '+typeName[tab]+'</button><button id="reload">새로 불러오기</button></div>'+(tab==='posts'?'<p class="callout">공개 글과 보호글을 같은 보관함에 등록할 수 있습니다. 보호글은 제목·태그 등 목록 정보만 공개되고 본문은 비밀번호로 암호화됩니다.</p>':'')+'<div class="admin-list">'+(displayEntries.length?displayEntries.map(x=>'<div class="admin-item"><div><strong>'+e(x.title||x.name||'제목 없음')+'</strong><small>'+e([RopyOrganize.folderLabel(x,publicData.settings,entries,tab),x.category,x.date].filter(Boolean).join(' · '))+'</small></div>'+(tab==='posts'?'<span class="privacy-pill">'+(isProtected(x)?(x.passwordMode==='shared'?'공통 보호글':'개별 보호글'):'공개')+'</span>':'')+(tab==='pairs'?pinButton(x,pins):'')+'<button data-edit="'+e(x.id)+'">수정</button><button class="danger" data-delete="'+e(x.id)+'">삭제</button></div>').join(''):'<p class="sub">아직 등록된 항목이 없어요.</p>')+'</div>';$('#newItem').onclick=()=>editor(tab);$('#reload').onclick=async()=>{setBusy(true);try{await refresh();show(tab);msg('새로 불러왔습니다.','good')}catch(err){msg(err.message,'error')}finally{setBusy(false)}};content.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const x=entries.find(x=>x.id===b.dataset.edit);if(tab==='posts'&&isProtected(x))unlockEditor(x);else editor(tab,x)});content.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>togglePairPin(b.dataset.pin));content.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>remove(tab,b.dataset.delete));folderManager(tab);if(tab==='posts')categoryManager()}
+function adminEntryRow(tab,x,entries,pins,grouped=false){
+  const title=x.title||x.name||'제목 없음',details=[...(grouped?[]:[RopyOrganize.folderLabel(x,publicData.settings,entries,tab)]),x.category,x.date].filter(Boolean).join(' · ');
+  const badge=tab==='posts'?'<span class="privacy-pill">'+(isProtected(x)?(x.passwordMode==='shared'?'공통 보호글':'개별 보호글'):'공개')+'</span>':'';
+  const meta=grouped?((badge||details)?'<small class="admin-entry-meta">'+badge+(details?'<span class="admin-entry-description" title="'+e(details)+'">'+e(details)+'</span>':'')+'</small>':''):'<small>'+e(details)+'</small>';
+  return '<div class="admin-item"><div class="admin-entry-text"><strong title="'+e(title)+'">'+e(title)+'</strong>'+meta+'</div>'+(!grouped?badge:'')+(tab==='pairs'?pinButton(x,pins):'')+'<button data-edit="'+e(x.id)+'">수정</button><button class="danger" data-delete="'+e(x.id)+'">삭제</button></div>';
+}
+function adminGroupedEntries(tab,entries){
+  // Same folder order as the public view. Newer records appear first.
+  let ordered=entries.slice().reverse();
+  if(tab==='posts')ordered.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const groups=RopyOrganize.groups(publicData.settings,ordered,tab);
+  if(!groups.length)return '<p class="sub">아직 등록된 항목이 없어요.</p>';
+  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  return groups.map(group=>{
+    const key=JSON.stringify([tab,group.id]),state=adminRecordFolderStates.get(key),many=group.entries.length>5;
+    return '<details class="admin-record-folder" data-admin-record-folder="'+e(key)+'"'+(state?.open?' open':'')+'><summary>'+icon+'<span class="admin-record-folder-name">'+e(group.name)+'</span><span class="admin-record-count">'+group.entries.length+'</span><span class="admin-record-chevron" aria-hidden="true"></span></summary>'+
+      (group.entries.length?'<div class="admin-record-scroll'+(many?' has-more':'')+'"'+(many?' tabindex="0" role="region" aria-label="'+e(group.name+' 목록 스크롤')+'"':'')+'>'+group.entries.map(x=>adminEntryRow(tab,x,entries,[],true)).join('')+'</div>':'<p class="admin-record-empty">아직 등록된 항목이 없어요.</p>')+'</details>';
+  }).join('');
+}
+function show(tab){
+  rememberAdminFolderState();current=tab;document.documentElement.style.setProperty('--accent',RopyPair.color(publicData.settings.theme)||'#787fb6');
+  document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab));msg();
+  if(tab==='settings')return settings();if(tab==='info')return infoEditor();
+  const entries=getArray(tab),pins=tab==='pairs'?RopyOrganize.pinnedPairIds(publicData.settings,entries):[],grouped=tab==='posts'||tab==='images';
+  const rows=grouped?adminGroupedEntries(tab,entries):(entries.length?RopyOrganize.orderPairs(publicData.settings,entries).map(x=>adminEntryRow(tab,x,entries,pins)).join(''):'<p class="sub">아직 등록된 항목이 없어요.</p>');
+  content.innerHTML='<div class="admin-toolbar"><h2>'+sectionName[tab]+' 관리</h2><button class="primary" id="newItem">＋ 새 '+typeName[tab]+'</button><button id="reload">새로 불러오기</button></div>'+(tab==='posts'?'<p class="callout">공개 글과 보호글을 같은 보관함에 등록할 수 있습니다. 보호글은 제목·태그 등 목록 정보만 공개되고 본문은 비밀번호로 암호화됩니다.</p>':'')+'<div class="admin-list'+(grouped?' admin-list-grouped':'')+'">'+rows+'</div>';
+  if(grouped)bindAdminRecordFolders();
+  $('#newItem').onclick=()=>editor(tab);$('#reload').onclick=async()=>{setBusy(true);try{await refresh();show(tab);msg('새로 불러왔습니다.','good')}catch(err){msg(err.message,'error')}finally{setBusy(false)}};content.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const x=entries.find(x=>x.id===b.dataset.edit);if(tab==='posts'&&isProtected(x))unlockEditor(x);else editor(tab,x)});content.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>togglePairPin(b.dataset.pin));content.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>remove(tab,b.dataset.delete));folderManager(tab);if(tab==='posts')categoryManager()}
+
 async function verifyShared(password,settings=publicData.settings){if(!settings.sharedPassword)throw Error('홈 설정에서 공통 비밀번호를 먼저 등록해 주세요.');try{if(await RopyCrypto.decrypt(settings.sharedPassword,password,currentSharedId)!==sharedMarker)throw Error('invalid')}catch{throw Error('공통 비밀번호가 올바르지 않습니다.')}return true}
 async function rotateShared(data,oldPassword,newPassword){
   if(data.settings.sharedPassword)await verifyShared(oldPassword,data.settings);
