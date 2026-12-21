@@ -1,8 +1,15 @@
 'use strict';
 // Shared folder manager, used by all three sections.
+// Keep each admin panel's state in this page only; never write it to public settings.
+const adminFolderStates=new Map();
+function rememberAdminFolderState(){
+  const panel=content.querySelector('details[data-admin-folder-manager]');
+  if(panel)adminFolderStates.set(panel.dataset.adminFolderManager,panel.open);
+}
 function folderManager(tab){
   const settings=publicData.settings,entries=getArray(tab),folders=RopyOrganize.folders(settings,entries,tab),assigned=RopyOrganize.assign(settings,entries,folders,tab),key=RopyOrganize.keys[tab];
-  const panel=document.createElement('details');panel.className='folder-manager';panel.open=true;
+  const panel=document.createElement('details');panel.className='folder-manager';panel.dataset.adminFolderManager=tab;panel.open=adminFolderStates.get(tab)===true;
+  panel.addEventListener('toggle',()=>{if(panel.isConnected)adminFolderStates.set(tab,panel.open)});
   panel.innerHTML='<summary>폴더 관리</summary><div class="folder-manager-body"><form class="folder-editor-add" data-folder-add><input name="name" maxlength="60" required placeholder="새 폴더 이름" aria-label="새 폴더 이름"><select name="defaultOpen" aria-label="새 폴더 기본 상태"><option value="open">기본 펼침</option><option value="closed">기본 접힘</option></select><button class="primary" type="submit">＋ 추가</button></form>'+
     (folders.length?'<div class="folder-manager-list">'+folders.map(f=>'<div class="folder-manager-row" data-folder="'+e(f.id)+'"><input aria-label="폴더 이름" maxlength="60" value="'+e(f.name)+'"><select aria-label="기본 상태"><option value="open" '+(f.defaultOpen!==false?'selected':'')+'>기본 펼침</option><option value="closed" '+(f.defaultOpen===false?'selected':'')+'>기본 접힘</option></select><button data-action="rename">저장</button><button data-action="up" aria-label="폴더 위로 이동">↑</button><button data-action="down" aria-label="폴더 아래로 이동">↓</button><button data-action="delete" class="danger">삭제</button></div>').join('')+'</div>':'<p class="sub">원하는 폴더를 만들어 기록을 분류할 수 있어요.</p>')+
     '<div class="folder-unassigned"><label class="info-check"><input type="checkbox" data-unassigned '+(settings.unassignedFolderOpen?.[tab]!==false?'checked':'')+'> 미분류 폴더 기본으로 펼치기</label><button type="button" data-save-unassigned>저장</button></div></div>';
