@@ -744,6 +744,18 @@ body.is-home .topbar .ropylink-nav{display:none}
 .home-search .home-bookmark,.home-search .home-bookmark:hover,.home-search .home-bookmark:active{background:transparent}
 .home-search .home-bookmark:hover svg,.home-search .home-bookmark:active svg{fill:currentColor}
 .home-search .home-bookmark svg,.topbar .ropylink-nav svg{transition:fill .15s ease}
+/* Bookmark star: suppress Safari/Chrome's native touch highlight, not just CSS hover. */
+.home-search .home-bookmark,.home-search .home-bookmark *,
+.topbar .ropylink-nav,.topbar .ropylink-nav *{
+  -webkit-tap-highlight-color:transparent!important;
+}
+.home-search .home-bookmark,.home-search .home-bookmark:hover,.home-search .home-bookmark:active,.home-search .home-bookmark:focus,
+.topbar .ropylink-nav,.topbar .ropylink-nav:hover,.topbar .ropylink-nav:active,.topbar .ropylink-nav:focus,.topbar .ropylink-nav.active{
+  background:none!important;box-shadow:none!important;border-radius:0!important;outline:none;
+  touch-action:manipulation;
+}
+.home-search .home-bookmark:focus-visible svg,.topbar .ropylink-nav:focus-visible svg{fill:currentColor;stroke-width:2.6}
+
 .home-search .search-form button{flex:0 0 39px}
 .ropylink-header{display:flex;align-items:center;margin:0 0 28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .ropylink-wordmark{display:flex;align-items:center;gap:10px;margin:0;color:var(--ink);font-family:"Gowun Dodum",system-ui,sans-serif;font-size:clamp(25px,4vw,33px);font-weight:700;letter-spacing:-1px;line-height:1.3}
