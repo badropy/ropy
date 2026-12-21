@@ -4,7 +4,7 @@ const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 const e=escapeHTML;
 const icons={heart:'<path d="M20.8 8.4c0 4.5-8.8 9.6-8.8 9.6S3.2 12.9 3.2 8.4a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/>',book:'<path d="M4 5h6a2 2 0 0 1 2 2v13a3 3 0 0 0-3-3H4zm16 0h-6a2 2 0 0 0-2 2v13a3 3 0 0 1 3-3h5z"/>',image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 16 5-4 4 4 4-5 5 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-7 16-7 16 0"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',arrow:'<path d="m9 5 7 7-7 7"/>'};
 const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
-const routes={pairs:'PAIRWIKI',texts:'ROPYBOOKS',gallery:'ROPSTAGRAM',about:'INFO'};
+const routes={pairs:'PAIRWIKI',texts:'ROPSTYPE',gallery:'ROPSTAGRAM',about:'INFO'};
 const arr=x=>Array.isArray(x)?x:[];
 let data={settings:{},pairs:[],posts:[],images:[]};
 let dataSignature='',renderedSignature='',refreshing=false,loadedOnce=false,lastRefresh=0,archiveFilter='';

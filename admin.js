@@ -46,7 +46,7 @@ function field(label,name,type='text',value='',required=false,extra=''){return '
 function options(label,name,values,value=''){return '<label class="field"><span>'+e(label)+'</span><select name="'+name+'">'+values.map(([key,label])=>'<option value="'+e(key)+'" '+(String(key)===String(value)?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></label>'}
 const pairOptions=()=>[['','연결 안 함'],...publicData.pairs.map(p=>[p.id,p.name])];
 const typeName={pairs:'페어',posts:'글',images:'이미지'};
-const sectionName={pairs:'PAIRWIKI',posts:'ROPYBOOKS',images:'ROPSTAGRAM'};
+const sectionName={pairs:'PAIRWIKI',posts:'ROPSTYPE',images:'ROPSTAGRAM'};
 const getArray=tab=>publicData[tab];
 function pinButton(item,pins){
   const index=pins.indexOf(item.id),pinned=index!==-1;
