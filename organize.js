@@ -9,7 +9,7 @@ const RopyOrganize=(()=>{
   function folders(settings={},entries=[],type='pairs'){
     if(type==='pairs')return RopyPair.folders(settings,entries);
     const seen=new Set();
-    return arr(settings[keys[type]]).filter(f=>f&&str(f.id)&&str(f.name).trim()&&!seen.has(f.id)&&seen.add(f.id)).map(f=>({id:f.id,name:f.name.trim(),defaultOpen:f.defaultOpen!==false,...(type==='posts'||type==='images'?{iconUrl:str(f.iconUrl)}:{}),...(type==='images'?{followers:profileCount(f.followers),following:profileCount(f.following),bio:str(f.bio)}:{})}));
+    return arr(settings[keys[type]]).filter(f=>f&&str(f.id)&&str(f.name).trim()&&!seen.has(f.id)&&seen.add(f.id)).map(f=>({id:f.id,name:f.name.trim(),defaultOpen:f.defaultOpen!==false,...(type==='posts'||type==='images'?{iconUrl:str(f.iconUrl)}:{}),...(type==='images'?{followers:profileCount(f.followers),following:profileCount(f.following),bio:str(f.bio),switchName:str(f.switchName).trim().slice(0,16)}:{})}));
   }
   function selected(item,settings={},list=[],type='pairs'){
     if(type==='pairs')return RopyPair.folderId(item,settings,list);

@@ -612,6 +612,7 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
 .ropsta-switch-strip{margin-top:9px;border:0}
 .ropsta-switch-strip .feed-channels{padding:17px 2px 15px;gap:15px}
 .ropsta-switch-channel{width:78px;flex-basis:78px}
+.ropsta-switch-channel .feed-channel-name{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
 .ropsta-switch-channel .ropsta-avatar{width:65px;height:65px;border:3px solid var(--paper);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 25%,white);margin:3px 0}
 .ropsta-switch-channel.is-active .ropsta-avatar,.ropsta-switch-channel:hover .ropsta-avatar{box-shadow:0 0 0 2px var(--accent)}
 .ropsta-switch-strip::before,.ropsta-switch-strip::after{z-index:1}
