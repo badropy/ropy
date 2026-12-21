@@ -313,3 +313,16 @@ html.gallery-viewer-open{overflow:hidden}
 button.admin-pin svg{width:15px;height:15px;flex:none}
 button.admin-pin{white-space:nowrap}
 button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,white);border-color:color-mix(in srgb,var(--accent) 35%,white)}
+
+/* Longer section names fit even narrow mobile displays without clipping. */
+.topbar nav a{white-space:nowrap}
+@media(max-width:480px){
+  body:not(.admin-body) .topbar{height:auto;flex-wrap:wrap;gap:10px;padding:14px 16px 12px}
+  body:not(.admin-body) .topbar nav{width:100%;justify-content:space-between;gap:7px}
+  body:not(.admin-body) .topbar nav a{font-size:clamp(9px,2.7vw,12px)}
+  body:not(.admin-body) .topbar .admin-icon{flex:none;width:29px;height:29px}
+  .shortcut-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:360px;width:100%}
+  .shortcut{min-width:0;font-size:clamp(9px,2.7vw,12px);white-space:nowrap}
+  .side{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side button{min-width:0;font-size:12px;padding:8px 5px!important}
+}
