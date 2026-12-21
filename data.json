@@ -104,8 +104,12 @@
     "imageFolders": [
       {
         "id": "9d1495a1-c4ad-45b9-9a63-81011be65af7",
-        "name": "[ARCH] 산썸",
-        "defaultOpen": false
+        "name": "산썸",
+        "defaultOpen": false,
+        "iconUrl": "uploads/cc9272be-967a-4ed7-b8ae-6df8a93dfdd0.jpg",
+        "followers": 10,
+        "following": 2387,
+        "bio": "우리는 영원해"
       }
     ],
     "pinnedPairIds": [
