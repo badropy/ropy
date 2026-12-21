@@ -110,12 +110,14 @@ function bindFeedChannels(){
     const outer=nav.getBoundingClientRect(),inner=current.getBoundingClientRect();
     const max=Math.max(0,nav.scrollWidth-nav.clientWidth);
     const edge=outer.right-(nav.scrollLeft<max-1?32:0);
-    if(inner.left<outer.left+4)nav.scrollLeft-=outer.left+4-inner.left;
+    const leftEdge=outer.left+(nav.scrollLeft>1?32:0);
+    if(inner.left<leftEdge+4)nav.scrollLeft-=leftEdge+4-inner.left;
     else if(inner.right>edge)nav.scrollLeft+=inner.right-edge+4;
   }
   function update(){
     if(!nav.isConnected)return;
     feedChannelScrollLeft=nav.scrollLeft;
+    strip.classList.toggle('has-more-left',nav.scrollLeft>2);
     strip.classList.toggle('has-more-right',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2);
   }
   nav.addEventListener('scroll',update,{passive:true});
