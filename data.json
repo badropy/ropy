@@ -522,11 +522,53 @@
       "charB": "YU JAEI | 유재이",
       "charKoB": "GLITCH",
       "cover": "",
-      "imageA": "",
-      "imageB": "",
+      "imageA": "uploads/62aaf84e-c752-42e1-9956-2f97854a6ba7.png",
+      "imageB": "uploads/45e01726-2731-40ae-8f23-e53b68db6338.png",
       "commonRows": [],
-      "rowsA": [],
-      "rowsB": [],
+      "rowsA": [
+        {
+          "label": "이름",
+          "value": "홍예준"
+        },
+        {
+          "label": "나이",
+          "value": "27세"
+        },
+        {
+          "label": "신장",
+          "value": "184cm"
+        },
+        {
+          "label": "속성",
+          "value": "바람 속성 S급 가이드"
+        },
+        {
+          "label": "소속",
+          "value": "R.S.T. (긴급제압팀)"
+        }
+      ],
+      "rowsB": [
+        {
+          "label": "이름",
+          "value": "유재이"
+        },
+        {
+          "label": "나이",
+          "value": "23세"
+        },
+        {
+          "label": "신장",
+          "value": "160cm"
+        },
+        {
+          "label": "속성",
+          "value": "전기 속성 S급 센티넬"
+        },
+        {
+          "label": "소속",
+          "value": "뱅가드 2팀"
+        }
+      ],
       "coverToggles": [],
       "togglesA": [],
       "togglesB": [],
@@ -535,11 +577,13 @@
       "promptAppearanceB": "",
       "promptCostumeB": "",
       "folderId": "legacy-folder-arch",
-      "colorA": "",
-      "colorB": "",
-      "anniversary": "",
+      "colorA": "#cfefc3",
+      "colorB": "#ffdad1",
+      "anniversary": "2026-06-08",
       "relation": "",
-      "tags": []
+      "tags": [
+        "ARCH"
+      ]
     }
   ],
   "posts": [
