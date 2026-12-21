@@ -218,7 +218,12 @@ function setupFolderScrollbars(type){
     const folder=scroller.closest('details');
     const name=(folder||scroller.closest('[data-wiki-pair-list]'))?.querySelector('.pair-folder-name')?.textContent||'페어';
     const label=name+({pairs:' 페어 목록',posts:' 글 목록',images:' 이미지 목록'}[type]);
-    scroller.setAttribute('role','region');scroller.setAttribute('aria-label',label);scroller.tabIndex=0;
+    scroller.setAttribute('role','region');scroller.setAttribute('aria-label',label);
+    // PairWiki rosters display every row without an internal scrollbar.
+    if(scroller.closest('[data-wiki-pair-list]')){
+      scroller.style.maxHeight='none';scroller.style.overflow='visible';return;
+    }
+    scroller.tabIndex=0;
     const fit=()=>fitFolderScroll(scroller);
     fit();
     mountRelatedScrollbar(scroller,true,'folder-'+type+'-scroll-'+index,label+' 스크롤');
