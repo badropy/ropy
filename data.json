@@ -68,7 +68,7 @@
       }
     ],
     "postCategories": [
-      "로그",
+      "OOC",
       "설정"
     ],
     "postFolders": [
@@ -814,7 +814,7 @@
       "title": "[산레] 38세 용팔 씨의 일기",
       "pairId": "",
       "date": "2026-12-21",
-      "category": "로그",
+      "category": "OOC",
       "folderId": "cfe9c529-d778-418a-a229-25688036dede",
       "bodyFormat": "html",
       "tags": [
@@ -831,7 +831,7 @@
       "title": "소꿉친구가 될 수 있을까?",
       "pairId": "",
       "date": "2026-12-22",
-      "category": "로그",
+      "category": "OOC",
       "folderId": "b18cb34d-a832-40f9-8501-0bcfc911431d",
       "bodyFormat": "html",
       "tags": [
