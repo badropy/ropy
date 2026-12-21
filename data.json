@@ -715,7 +715,7 @@
       "charKoB": "SARAH",
       "cover": "",
       "imageA": "uploads/478a3eae-9541-434b-b8d3-9caaf9cae2c8.png",
-      "imageB": "uploads/9211f11b-55ef-4e07-86b4-8d617b16bf68.png",
+      "imageB": "uploads/a79f53d8-8ecc-4ca7-9716-fa8a12bddca1.png",
       "commonRows": [],
       "rowsA": [
         {
@@ -725,6 +725,10 @@
         {
           "label": "나이",
           "value": "60세?(신체나이 30세)"
+        },
+        {
+          "label": "신장",
+          "value": "187cm"
         },
         {
           "label": "국적",
@@ -755,6 +759,10 @@
         {
           "label": "나이",
           "value": "20세"
+        },
+        {
+          "label": "신장",
+          "value": "160cm"
         },
         {
           "label": "국적",
