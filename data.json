@@ -90,6 +90,12 @@
         "name": "단도",
         "defaultOpen": true,
         "iconUrl": ""
+      },
+      {
+        "id": "4a02d5bc-c688-47ba-9b56-44d81c454751",
+        "name": "진담",
+        "defaultOpen": true,
+        "iconUrl": ""
       }
     ],
     "unassignedFolderOpen": {
