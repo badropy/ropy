@@ -324,6 +324,18 @@
       "tags": [],
       "visibility": "public",
       "body": "1"
+    },
+    {
+      "id": "08fc957c-8354-4a34-a24b-c7dd005307b3",
+      "title": "2",
+      "pairId": "",
+      "date": "2026-12-21",
+      "category": "로그",
+      "folderId": "",
+      "bodyFormat": "html",
+      "tags": [],
+      "visibility": "public",
+      "body": "2"
     }
   ],
   "images": [
