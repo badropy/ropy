@@ -644,3 +644,19 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
   .ropsta-photo-grid button.photo[data-gallery-photo]{border-radius:3px!important}
 }
 @media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .ropsta-recommendation,.ropy-pointer .ropsta-recommendation *,.ropy-pointer .ropsta-photo-grid button.photo,.ropy-pointer .ropsta-photo-grid button.photo *,.ropy-pointer .ropsta-switch-channel,.ropy-pointer .ropsta-switch-channel *{cursor:var(--ropy-cursor-active),pointer!important}}
+
+/* PAIRWIKI wordmark — ROPY's lilac branch motif, matched to the other section headers. */
+.pair-directory{padding-top:36px}
+.pairwiki-header{margin:0 0 20px}
+.page .pairwiki-wordmark{display:flex;align-items:center;gap:9px;margin:0;line-height:1.25;letter-spacing:-.045em;font-family:"Arial Rounded MT Bold","Pretendard","Trebuchet MS",system-ui,sans-serif;font-size:clamp(28px,4vw,39px);font-weight:800;color:#35364e;white-space:nowrap}
+.pairwiki-mark{display:grid;place-items:center;width:43px;height:43px;flex:0 0 auto;color:var(--accent)}
+.pairwiki-mark svg{display:block;width:43px;height:43px}
+.pairwiki-dot{color:var(--accent)}
+.pair-directory .pairwiki-count{margin:0 0 12px}
+@media(max-width:640px){
+  .pair-directory{padding-top:26px}
+  .pairwiki-header{gap:12px;margin-bottom:15px}
+  .page .pairwiki-wordmark{font-size:31px;gap:7px}
+  .pairwiki-mark,.pairwiki-mark svg{width:36px;height:36px}
+  .pairwiki-header .search-slot{width:100%}
+}
