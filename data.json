@@ -60,6 +60,11 @@
         "id": "legacy-folder-arch",
         "name": "ARCH",
         "defaultOpen": true
+      },
+      {
+        "id": "ea704048-1d5d-4aad-ba15-261c03972a05",
+        "name": "FRONTLINE",
+        "defaultOpen": true
       }
     ],
     "postCategories": [
