@@ -573,3 +573,74 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
   .ropsta-mark svg{width:26px;height:26px}
   .ropsta-header .search-slot{width:100%}
 }
+
+/* ROPSTAGRAM: personal pair profiles, with ROPY's lavender accents. */
+.ropsta-directory,.ropsta-account{width:100%;max-width:820px;margin:0 auto}
+.ropsta-directory{max-width:640px;padding:10px 0}
+.ropsta-guest,.ropsta-recommendation{display:flex;align-items:center;gap:14px;min-width:0}
+.ropsta-guest{padding:18px 10px 24px;border-bottom:1px solid var(--line)}
+.ropsta-guest strong{font-size:16px;letter-spacing:.025em}
+.ropsta-avatar{width:54px;height:54px;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#edf0f3;color:#969aa5;border:1px solid #e4e6eb}
+.ropsta-avatar>svg{display:block;width:100%;height:100%;overflow:hidden}
+.ropsta-avatar>img{display:block;width:100%;height:100%;object-fit:cover}
+.ropsta-guest-avatar{width:62px;height:62px}
+.ropsta-directory h2{font-size:15px;font-weight:700;margin:22px 10px 10px;color:var(--muted)}
+.ropsta-recommendations{display:grid;gap:7px}
+.ropsta-recommendation{padding:10px;border:1px solid transparent;border-radius:14px;transition:background .18s,border-color .18s}
+.ropsta-recommendation:hover{background:color-mix(in srgb,var(--accent) 5%,white);border-color:color-mix(in srgb,var(--accent) 15%,white)}
+.ropsta-recommendation strong{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
+.ropsta-profile-link{color:var(--accent);font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:3px}
+.ropsta-profile-link svg{width:12px;height:12px}
+.ropsta-back{display:inline-flex;margin:9px 0 17px;color:var(--accent);font-size:13px}
+.ropsta-profile{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.ropsta-profile-top{display:flex;align-items:center;gap:25px}
+.ropsta-profile-avatar{width:clamp(76px,17vw,132px);height:clamp(76px,17vw,132px);border:3px solid var(--paper);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 37%,white)}
+.ropsta-profile-info{flex:1;min-width:0}
+.page .ropsta-profile-info h2{font-size:clamp(19px,3.2vw,27px);line-height:1.25;margin:0 0 14px;overflow-wrap:anywhere}
+.ropsta-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ropsta-stats>div{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.4}
+.ropsta-stats strong{font-size:clamp(16px,2.6vw,22px);font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ropsta-stats span{font-size:clamp(11px,2vw,14px);color:var(--muted)}
+.ropsta-bio{margin:20px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.ropsta-profile-actions{display:flex;gap:8px;margin:18px 0 0;user-select:none;pointer-events:none}
+.ropsta-profile-actions>span{display:flex;align-items:center;justify-content:center;flex:1;height:38px;border-radius:9px;background:color-mix(in srgb,var(--accent) 9%,white);border:1px solid color-mix(in srgb,var(--accent) 12%,white);font-size:14px;color:var(--ink)}
+.ropsta-profile-actions .ropsta-follow{background:var(--accent);border-color:var(--accent);color:white}
+.ropsta-profile-actions .ropsta-add-person{flex:0 0 38px}
+.ropsta-add-person svg{width:20px;height:20px}
+.ropsta-switch-strip{margin-top:9px;border:0}
+.ropsta-switch-strip .feed-channels{padding:17px 2px 15px;gap:15px}
+.ropsta-switch-channel{width:78px;flex-basis:78px}
+.ropsta-switch-channel .ropsta-avatar{width:65px;height:65px;border:3px solid var(--paper);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 25%,white);margin:3px 0}
+.ropsta-switch-channel.is-active .ropsta-avatar,.ropsta-switch-channel:hover .ropsta-avatar{box-shadow:0 0 0 2px var(--accent)}
+.ropsta-switch-strip::before,.ropsta-switch-strip::after{z-index:1}
+.ropsta-decor-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);margin:0 0 6px;pointer-events:none;user-select:none}
+.ropsta-decor-tabs>span{display:grid;place-items:center;height:44px;color:var(--muted);border-bottom:2px solid transparent}
+.ropsta-decor-tabs>span.is-current{color:var(--accent);border-color:var(--accent)}
+.ropsta-decor-tabs svg{width:22px;height:22px;stroke-width:1.65}
+.ropsta-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ropsta-photo-grid button.photo[data-gallery-photo]{width:100%;min-width:0;aspect-ratio:3/4;margin:0;padding:0!important;border:0;border-radius:5px!important;box-shadow:none;background:var(--soft)}
+.ropsta-photo-grid button.photo[data-gallery-photo]:hover{transform:none;filter:brightness(.96)}
+.ropsta-photo-grid .photo img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.ropsta-admin-folders .feed-admin-thumb{border-radius:50%}
+.ropsta-admin-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ropsta-admin-stats input{min-width:0;width:100%}
+@media(max-width:600px){
+  .ropsta-directory{padding-top:0}
+  .ropsta-guest{padding:15px 4px 20px}
+  .ropsta-directory h2{margin-left:4px}
+  .ropsta-recommendation{padding:8px 4px;gap:10px}
+  .ropsta-profile{padding:15px 12px}
+  .ropsta-profile-top{gap:15px}
+  .ropsta-profile-info h2{margin-bottom:11px}
+  .ropsta-avatar{width:48px;height:48px}
+  .ropsta-guest-avatar{width:54px;height:54px}
+  .ropsta-profile-avatar{width:clamp(74px,22vw,100px);height:clamp(74px,22vw,100px)}
+  .ropsta-profile-actions{gap:6px}
+  .ropsta-bio{margin-top:15px;font-size:14px}
+  .ropsta-switch-strip .feed-channels{gap:10px}
+  .ropsta-switch-channel{width:68px;flex-basis:68px}
+  .ropsta-switch-channel .ropsta-avatar{width:57px;height:57px}
+  .ropsta-photo-grid{gap:3px}
+  .ropsta-photo-grid button.photo[data-gallery-photo]{border-radius:3px!important}
+}
+@media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .ropsta-recommendation,.ropy-pointer .ropsta-recommendation *,.ropy-pointer .ropsta-photo-grid button.photo,.ropy-pointer .ropsta-photo-grid button.photo *,.ropy-pointer .ropsta-switch-channel,.ropy-pointer .ropsta-switch-channel *{cursor:var(--ropy-cursor-active),pointer!important}}

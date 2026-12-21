@@ -4,11 +4,12 @@ const RopyOrganize=(()=>{
   const keys={pairs:'pairFolders',posts:'postFolders',images:'imageFolders'};
   const arr=x=>Array.isArray(x)?x:[];
   const str=x=>typeof x==='string'?x:'';
+  const profileCount=x=>Number.isSafeInteger(x)&&x>=0?x:0;
   const nameKey=x=>str(x).trim().normalize('NFKC').toLowerCase();
   function folders(settings={},entries=[],type='pairs'){
     if(type==='pairs')return RopyPair.folders(settings,entries);
     const seen=new Set();
-    return arr(settings[keys[type]]).filter(f=>f&&str(f.id)&&str(f.name).trim()&&!seen.has(f.id)&&seen.add(f.id)).map(f=>({id:f.id,name:f.name.trim(),defaultOpen:f.defaultOpen!==false,...(type==='posts'?{iconUrl:str(f.iconUrl)}:{})}));
+    return arr(settings[keys[type]]).filter(f=>f&&str(f.id)&&str(f.name).trim()&&!seen.has(f.id)&&seen.add(f.id)).map(f=>({id:f.id,name:f.name.trim(),defaultOpen:f.defaultOpen!==false,...(type==='posts'||type==='images'?{iconUrl:str(f.iconUrl)}:{}),...(type==='images'?{followers:profileCount(f.followers),following:profileCount(f.following),bio:str(f.bio)}:{})}));
   }
   function selected(item,settings={},list=[],type='pairs'){
     if(type==='pairs')return RopyPair.folderId(item,settings,list);

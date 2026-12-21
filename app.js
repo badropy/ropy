@@ -7,12 +7,12 @@ const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
 const routes={pairs:'PAIRWIKI',texts:'ROPSTYPE',gallery:'ROPSTAGRAM',about:'INFO'};
 const arr=x=>Array.isArray(x)?x:[];
 let data={settings:{},pairs:[],posts:[],images:[]};
-let dataSignature='',renderedSignature='',refreshing=false,loadedOnce=false,lastRefresh=0,archiveFilter='',lastFeedFolder=null,feedChannelScrollLeft=0,feedChannelObserver=null;
+let dataSignature='',renderedSignature='',refreshing=false,loadedOnce=false,lastRefresh=0,archiveFilter='',lastFeedFolder=null,feedChannelScrollLeft=0,galleryChannelScrollLeft=0,feedChannelObserver=null;
 // In-memory only: a full page reload starts with the administrator's defaults.
 const folderSessionState=new Map();
 const worldNavState={list:true,detail:false};
 function rememberFolderStates(){
-  const channels=app.querySelector('.feed-channels');if(channels)feedChannelScrollLeft=channels.scrollLeft;
+  const channels=app.querySelector('.feed-channels');if(channels){if(channels.classList.contains('ropsta-switch-channels'))galleryChannelScrollLeft=channels.scrollLeft;else feedChannelScrollLeft=channels.scrollLeft;}
   if(feedChannelObserver){feedChannelObserver.disconnect();feedChannelObserver=null;}
   const worlds=app.querySelector('details[data-world-nav]');if(worlds)worldNavState[worlds.dataset.worldNav]=worlds.open;
   app.querySelectorAll('.pair-folders[data-folder-type]').forEach(group=>{
@@ -125,9 +125,9 @@ function feedList(id='',requestedPage=1){
   bindFeedChannels();
   const selector=app.querySelector('#archiveCategory');if(selector)selector.onchange=()=>{archiveFilter=selector.value;const first=feedLink(active);if(location.hash!==first)location.hash=first;else feedList(id,1)};
 }
-function bindFeedChannels(){
+function bindFeedChannels(gallery=false){
   const nav=app.querySelector('.feed-channels'),strip=nav?.parentElement;if(!nav||!strip)return;
-  nav.scrollLeft=feedChannelScrollLeft;
+  nav.scrollLeft=gallery?galleryChannelScrollLeft:feedChannelScrollLeft;
   // Keep the freshly selected channel visible, without moving the page itself.
   const current=nav.querySelector('.is-active');
   if(current){
@@ -140,7 +140,7 @@ function bindFeedChannels(){
   }
   function update(){
     if(!nav.isConnected)return;
-    feedChannelScrollLeft=nav.scrollLeft;
+    if(gallery)galleryChannelScrollLeft=nav.scrollLeft;else feedChannelScrollLeft=nav.scrollLeft;
     strip.classList.toggle('has-more-left',nav.scrollLeft>2);
     strip.classList.toggle('has-more-right',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2);
   }
@@ -167,14 +167,34 @@ function bindFeedChannels(){
   document.fonts?.ready.then(update);
   update();
 }
+const galleryLink=id=>id===null?'#gallery':link('gallery','folder:'+id);
+function galleryGroups(){return RopyOrganize.groups(data.settings,[...data.images].reverse(),'images')}
+const gallerySilhouette='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12" fill="currentColor" stroke="none"/><path d="M8 64v-3c0-14 11-22 24-22s24 8 24 22v3z" fill="currentColor" stroke="none"/></svg>';
+function galleryAvatar(group={},extra=''){
+  const url=feedImage(group.iconUrl);
+  return '<span class="ropsta-avatar '+extra+'">'+(url?'<img src="'+e(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':gallerySilhouette)+'</span>';
+}
+const galleryCount=n=>(Number.isSafeInteger(n)&&n>=0?n:0).toLocaleString('ko-KR');
+function galleryDirectory(groups){
+  return '<div class="ropsta-directory"><div class="ropsta-guest">'+galleryAvatar({},'ropsta-guest-avatar')+'<strong>GUEST</strong></div><h2>회원님의 추천</h2><div class="ropsta-recommendations">'+(groups.length?groups.map(f=>'<a class="ropsta-recommendation" href="'+e(galleryLink(f.id))+'">'+galleryAvatar(f)+'<strong>'+e(f.name)+'</strong><span class="ropsta-profile-link">프로필 보기 '+icon('arrow')+'</span></a>').join(''):'<p class="feed-empty">아직 등록된 페어가 없어요.</p>')+'</div></div>';
+}
+function galleryProfile(group,groups){
+  const photos=group.entries.map(photo).filter(Boolean);
+  const stats=[['게시물',group.entries.length],['팔로워',group.followers],['팔로잉',group.following]];
+  const tabs=[['grid','<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="4" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/><rect x="17" y="10" width="4" height="5" rx="1"/><rect x="3" y="17" width="5" height="4" rx="1"/><rect x="10" y="17" width="5" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/>'],['video','<rect x="4" y="4" width="16" height="16" rx="5"/><path d="m10 8 6 4-6 4z"/>'],['repeat','<path d="M4 10V8c0-2 2-4 4-4h10m-4-4 4 4-4 4M20 14v2c0 2-2 4-4 4H6m4 4-4-4 4-4"/>'],['profile','<rect x="4" y="5" width="16" height="15" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M7 19c0-6 10-6 10 0"/>']];
+  const switches='<div class="feed-channel-strip ropsta-switch-strip"><nav class="feed-channels ropsta-switch-channels" aria-label="다른 페어 프로필" tabindex="0">'+groups.map(f=>'<a class="feed-channel ropsta-switch-channel'+(f.id===group.id?' is-active':'')+'" href="'+e(galleryLink(f.id))+'"'+(f.id===group.id?' aria-current="page"':'')+'>'+galleryAvatar(f)+'<span class="feed-channel-name">'+e(f.name)+'</span></a>').join('')+'</nav></div>';
+  return '<div class="ropsta-account"><a class="ropsta-back" href="#gallery">‹ ROPSTAGRAM</a><section class="ropsta-profile"><div class="ropsta-profile-top">'+galleryAvatar(group,'ropsta-profile-avatar')+'<div class="ropsta-profile-info"><h2>'+e(group.name)+'</h2><div class="ropsta-stats">'+stats.map(([label,n])=>'<div><strong>'+galleryCount(n)+'</strong><span>'+label+'</span></div>').join('')+'</div></div></div>'+(group.bio?'<div class="ropsta-bio">'+e(group.bio)+'</div>':'')+'<div class="ropsta-profile-actions" aria-hidden="true"><span class="ropsta-follow">팔로우</span><span>메시지</span><span class="ropsta-add-person"><svg viewBox="0 0 24 24"><circle cx="15" cy="8" r="3"/><path d="M9 20c0-6 12-6 12 0M5 7v8M1 11h8"/></svg></span></div></section>'+switches+'<div class="ropsta-decor-tabs" aria-hidden="true">'+tabs.map(([name,body],i)=>'<span class="'+(i===0?'is-current':'')+'"><svg viewBox="0 0 24 24">'+body+'</svg></span>').join('')+'</div>'+(photos.length?'<div class="ropsta-photo-grid">'+photos.join('')+'</div>':'<p class="feed-empty">등록된 이미지가 없어요.</p>')+'</div>';
+}
+function galleryList(id=''){
+  const groups=galleryGroups(),group=id.startsWith('folder:')?groups.find(f=>f.id===id.slice(7)):null;
+  app.innerHTML='<section class="page ropsta-page"><div class="feed-header ropsta-header"><h1 class="ropsta-wordmark" aria-label="ROPSTAGRAM"><span class="ropsta-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.3"/><circle cx="12" cy="12" r="4.15"/><circle cx="17.35" cy="6.65" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="ropsta-signature">Ropstagram<span class="ropsta-dot">.</span></span></h1><div class="search-slot"></div></div>'+(group?galleryProfile(group,groups):galleryDirectory(groups))+'</section>';
+  mountSearch(app.querySelector('.search-slot'));if(group)bindFeedChannels(true);
+}
 function list(route,id='',page=1){
   rememberFolderStates();
   if(route==='pairs')return pairList(id);
   if(route==='texts')return feedList(id,page);
-  const entries=[...data.images].reverse();
-  clearRecordScrollObservers();
-  app.innerHTML='<section class="page ropsta-page"><div class="feed-header ropsta-header"><h1 class="ropsta-wordmark" aria-label="ROPSTAGRAM"><span class="ropsta-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.3"/><circle cx="12" cy="12" r="4.15"/><circle cx="17.35" cy="6.65" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="ropsta-signature">Ropstagram<span class="ropsta-dot">.</span></span></h1><div class="search-slot"></div></div><p class="sub ropsta-count">'+entries.length+'개의 기록</p>'+recordFolders('images',entries)+'</section>';
-  mountSearch(app.querySelector('.search-slot'));setupFolderScrollbars('images');
+  clearRecordScrollObservers();return galleryList(id);
 }
 // Record panels stay compact while preserving independent folder layouts.
 let relatedScrollObservers=[];
