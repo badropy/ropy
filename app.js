@@ -10,9 +10,9 @@ let data={settings:{},pairs:[],posts:[],images:[]};
 let dataSignature='',renderedSignature='',refreshing=false,loadedOnce=false,lastRefresh=0,archiveFilter='';
 // In-memory only: a full page reload starts with the administrator's defaults.
 const folderSessionState=new Map();
-let worldNavOpen=false,selectedWorld=null;
+const worldNavState={list:true,detail:false};
 function rememberFolderStates(){
-  const worlds=app.querySelector('details[data-world-nav]');if(worlds)worldNavOpen=worlds.open;
+  const worlds=app.querySelector('details[data-world-nav]');if(worlds)worldNavState[worlds.dataset.worldNav]=worlds.open;
   app.querySelectorAll('.pair-folders[data-folder-type]').forEach(group=>{
     const type=group.dataset.folderType;
     if(!folderSessionState.has(type))folderSessionState.set(type,new Map());
@@ -31,7 +31,7 @@ const pairName=id=>data.pairs.find(x=>x.id===id)?.name||'';
 const formatDate=d=>e(d||'');
 const empty=(message,kind='search')=>'<div class="empty">'+icon(kind)+'<strong>'+e(message)+'</strong><span>등록된 기록이 여기에 표시됩니다.</span></div>';
 const header=(route,heading,sub='',search=false)=>'<div class="page-head"><div>'+(route?'<div class="eyebrow">'+e(route)+'</div>':'')+'<h1>'+e(heading)+'</h1><p class="sub">'+e(sub)+'</p></div>'+(search?'<div class="search-slot"></div>':'')+'</div>';
-const pairCard=p=>{const dday=RopyPair.dayCount(p.anniversary),pinned=arr(data.settings.pinnedPairIds).includes(p.id);return '<a class="pair-card wiki-pair-entry" href="'+link('pair',p.id)+'">'+(pinned?'<span class="pair-pin" title="고정된 페어" role="img" aria-label="고정된 페어">'+RopyOrganize.pinIcon+'</span>':'')+'<div class="pair-card-copy"><div class="pair-card-heading"><h3>'+title(p)+'</h3>'+(dday?'<span class="pair-card-dday">♡'+dday+'</span>':'')+'</div><p>'+e([p.charA||p.charKoA,p.charB||p.charKoB].filter(Boolean).join(' × ')||'')+'</p><div class="tag-list">'+tags(p.tags)+'</div></div></a>'};
+const pairCard=p=>RopyPair.listEntry(p,data.settings);
 const protectedPost=p=>RopyCrypto.isProtected(p);
 const lockBadge=p=>protectedPost(p)?'<span class="lock-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>보호글</span>':'';
 const postRow=p=>'<a class="post-row" href="'+link('text',p.id)+'"><div><h3>'+title(p)+' '+lockBadge(p)+'</h3><div class="row-meta">'+[pairName(p.pairId),p.category,p.date].filter(Boolean).map(e).join(' · ')+'</div><div class="tag-list">'+tags(p.tags)+'</div></div><span style="color:var(--muted)">'+icon('arrow')+'</span></a>';
@@ -53,20 +53,20 @@ function worldGroups(){
 function worldLink(id){
   return id===null?'#pairs':link('pairs','world:'+id);
 }
-function worldDirectory(groups,active){
-  const choices=[{id:null,name:'전체 페어',entries:data.pairs},...groups];
-  const current=choices.find(f=>f.id===active)||choices[0];
-  return '<section class="wiki-world-block"><h2 class="wiki-world-heading">세계관</h2><details class="wiki-world-nav" data-world-nav'+(worldNavOpen?' open':'')+'><summary><span class="wiki-world-toggle" aria-hidden="true"></span><span class="wiki-world-current">'+e(current.name)+'</span><span class="pair-folder-arrow" aria-hidden="true"></span></summary><nav class="wiki-world-links" aria-label="세계관 선택">'+choices.map(f=>'<a class="wiki-world-link'+(f.id===active?' is-active':'')+'" href="'+e(worldLink(f.id))+'"'+(f.id===active?' aria-current="true"':'')+'><span>'+e(f.name)+'</span><small>'+f.entries.length+'</small></a>').join('')+'</nav></details></section>';
+function worldDirectory(groups,active,scope='list'){
+  const current=groups.find(f=>f.id===active);
+  return '<section class="wiki-world-block"><h2 class="wiki-world-heading">세계관</h2><details class="wiki-world-nav" data-world-nav="'+scope+'"'+(worldNavState[scope]?' open':'')+'><summary aria-label="세계관 목록 펼치기 또는 접기"><span class="wiki-world-toggle" aria-hidden="true"></span>'+(current?'<span class="wiki-world-current">'+e(current.name)+'</span>':'')+'<span class="pair-folder-arrow" aria-hidden="true"></span></summary>'+(groups.length?'<nav class="wiki-world-links" aria-label="세계관 선택">'+groups.map(f=>'<a class="wiki-world-link'+(f.id===active?' is-active':'')+'" href="'+e(worldLink(f.id))+'"'+(f.id===active?' aria-current="true"':'')+'><span>'+e(f.name)+'</span><small>'+f.entries.length+'</small></a>').join('')+'</nav>':'<p class="wiki-pair-list-empty">등록된 세계관이 없어요.</p>')+'</details></section>';
 }
 function bindWorldDirectory(){
   const nav=app.querySelector('details[data-world-nav]');
-  if(nav)nav.addEventListener('toggle',()=>{if(nav.isConnected)worldNavOpen=nav.open});
+  if(nav)nav.addEventListener('toggle',()=>{if(nav.isConnected)worldNavState[nav.dataset.worldNav]=nav.open});
 }
 function pairList(id){
   const groups=worldGroups();
-  selectedWorld=id.startsWith('world:')&&groups.some(f=>f.id===id.slice(6))?id.slice(6):null;
-  const group=groups.find(f=>f.id===selectedWorld),entries=RopyOrganize.orderPairs(data.settings,group?group.entries:data.pairs);
-  app.innerHTML='<section class="page pair-directory">'+header('',routes.pairs,String(entries.length)+'개의 기록',true)+worldDirectory(groups,selectedWorld)+'<section class="wiki-pair-list" data-wiki-pair-list><h2 class="pair-folder-name">'+e(group?.name||'전체 페어')+'</h2>'+(entries.length?'<div class="pair-grid folder-scroll-list">'+entries.map(pairCard).join('')+'</div>':empty('아직 등록된 페어가 없어요.','heart'))+'</section></section>';
+  const active=id.startsWith('world:')&&groups.some(f=>f.id===id.slice(6))?id.slice(6):null;
+  const shown=active===null?groups:groups.filter(f=>f.id===active);
+  const count=shown.reduce((n,f)=>n+f.entries.length,0);
+  app.innerHTML='<section class="page pair-directory">'+header('',routes.pairs,String(count)+'개의 기록',true)+worldDirectory(groups,active)+'<div class="wiki-world-rosters">'+(shown.length?shown.map(f=>RopyPair.worldList(f,data.settings)).join(''):empty('아직 등록된 페어가 없어요.','heart'))+'</div></section>';
   mountSearch(app.querySelector('.search-slot'));bindWorldDirectory();setupFolderScrollbars('pairs');
 }
 function list(route,id=''){
@@ -203,10 +203,11 @@ function mountRelatedScrollbar(scroller,vertical,id,label){
 }
 function pair(id){
   const p=data.pairs.find(x=>x.id===id);if(!p)return notFound();
-  const groups=worldGroups(),group=groups.find(f=>f.entries.some(x=>x.id===id));
-  const active=group?.id??null;
-  app.innerHTML='<section class="page pair-document"><a class="back" href="'+e(worldLink(active))+'">‹ '+routes.pairs+'</a>'+worldDirectory(groups,active)+RopyPair.render(p)+'</section>';
-  bindWorldDirectory();RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app);
+  const groups=worldGroups(),group=groups.find(f=>f.entries.some(x=>x.id===id))||{id:'',name:'미분류',entries:[p]};
+  // Each newly entered detail starts closed; refreshes of that document retain the toggle.
+  if(app.querySelector('.pair-document')?.dataset.pairId!==id)worldNavState.detail=false;
+  app.innerHTML='<section class="page pair-document" data-pair-id="'+e(id)+'"><a class="back" href="#pairs">‹ '+routes.pairs+'</a>'+worldDirectory(groups,group.id,'detail')+RopyPair.worldList(group,data.settings,{currentId:id})+RopyPair.render(p)+'</section>';
+  bindWorldDirectory();setupFolderScrollbars('pairs');RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app);
 }
 function article(id){
   const p=data.posts.find(x=>x.id===id);if(!p)return notFound();
@@ -230,14 +231,14 @@ function applyPublishedData(){
   if(renderedSignature===dataSignature&&loadedOnce)return;
   if(loadedOnce&&(RopyGallery.isOpen()||app.querySelector('.relock-btn')||RopyFresh.editing()))return;
   const y=window.scrollY,query=app.querySelector('input[name="q"]')?.value;
-  const pairListScroll=app.querySelector('[data-wiki-pair-list] .folder-scroll-list')?.scrollTop;
+  const pairListScroll=new Map(Array.from(app.querySelectorAll('[data-wiki-pair-list]'),node=>[node.dataset.wikiPairList,node.querySelector('.folder-scroll-list')?.scrollTop]));
   const opened=Array.from(app.querySelectorAll('details:not([data-world-nav])')).map(d=>d.open);
   const folderScroll=new Map(Array.from(app.querySelectorAll('.pair-folders[data-folder-type] details[data-folder-id]'),d=>[JSON.stringify([d.closest('[data-folder-type]').dataset.folderType,d.dataset.folderId]),d.querySelector('.folder-scroll-list')?.scrollTop]));
   render();
   if(loadedOnce){if(query!==undefined){const input=app.querySelector('input[name="q"]');if(input)input.value=query}
     if(['about','pair'].includes(currentRoute()))app.querySelectorAll('details:not([data-world-nav])').forEach((d,i)=>{if(i<opened.length)d.open=opened[i]});
     if(['pairs','texts','gallery'].includes(currentRoute()))app.querySelectorAll('.pair-folders[data-folder-type] details[data-folder-id]').forEach(d=>{const old=folderScroll.get(JSON.stringify([d.closest('[data-folder-type]').dataset.folderType,d.dataset.folderId]));const scroller=d.querySelector('.folder-scroll-list');if(scroller&&d.open&&old!==undefined){fitFolderScroll(scroller);scroller.scrollTop=old}});
-    const pairListNode=app.querySelector('[data-wiki-pair-list] .folder-scroll-list');if(pairListNode&&pairListScroll!==undefined)pairListNode.scrollTop=pairListScroll;
+    app.querySelectorAll('[data-wiki-pair-list]').forEach(node=>{const scroller=node.querySelector('.folder-scroll-list'),old=pairListScroll.get(node.dataset.wikiPairList);if(scroller&&old!==undefined)scroller.scrollTop=old});
     window.scrollTo(0,y)}
   loadedOnce=true;
 }

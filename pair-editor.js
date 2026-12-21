@@ -115,7 +115,8 @@ function pairEditor(item){
     if(panel.hidden||!panel.isConnected)return;
     const previous=Array.from(previewContent.querySelectorAll('details')).map(d=>d.open);
     const row=draft(true);
-    previewContent.innerHTML='<section class="pair-preview-page">'+RopyPair.render(row,{preview:true})+'</section>';
+    const group={id:row.folderId,name:folders.find(f=>f.id===row.folderId)?.name||'미분류',entries:[...RopyOrganize.assign(publicData.settings,publicData.pairs,folders,'pairs').filter(p=>p.id!==row.id&&(p.folderId||'')===row.folderId),row]};
+    previewContent.innerHTML='<section class="pair-preview-page">'+RopyPair.worldList(group,publicData.settings,{currentId:row.id,preview:true})+RopyPair.render(row,{preview:true})+'</section>';
     RopyPair.applyColors(previewContent,theme);RopyPair.bindCopies(previewContent);
     previewContent.querySelectorAll('details').forEach((d,i)=>{if(i<previous.length)d.open=previous[i]});
   }

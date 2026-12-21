@@ -123,6 +123,16 @@ const RopyPair=(()=>{
     const diff=Math.round((today-start)/86400000);
     return Number.isFinite(diff)?(diff>=0?'D+'+(diff+1):'D'+diff):'';
   }
+  // The same compact world roster is used on the directory, detail page, and admin preview.
+  function listEntry(raw,settings={},currentId='',preview=false){
+    const pinned=arr(settings.pinnedPairIds).includes(raw.id),dday=dayCount(raw.anniversary),current=raw.id===currentId;
+    const tag=preview?'div':'a',attrs=preview?'':' href="#pair/'+encodeURIComponent(raw.id)+'"'+(current?' aria-current="page"':'');
+    return '<'+tag+' class="pair-card wiki-pair-entry'+(current?' is-current':'')+'"'+attrs+'>'+(pinned?'<span class="pair-pin" title="고정된 페어" role="img" aria-label="고정된 페어">'+RopyOrganize.pinIcon+'</span>':'')+'<div class="pair-card-copy"><div class="pair-card-heading"><h3>'+esc(raw.name||'페어 이름')+'</h3>'+(dday?'<span class="pair-card-dday">♡'+dday+'</span>':'')+'</div><p>'+esc([raw.charA||raw.charKoA,raw.charB||raw.charKoB].filter(Boolean).join(' × '))+'</p></div></'+tag+'>';
+  }
+  function worldList(group,settings={},options={}){
+    const entries=RopyOrganize.orderPairs(settings,arr(group.entries)),preview=Boolean(options.preview);
+    return '<section class="wiki-pair-list" data-wiki-pair-list="'+esc(group.id||'')+'"><h2 class="pair-folder-name">'+esc(group.name||'미분류')+'</h2>'+(entries.length?'<div class="pair-grid'+(preview?'':' folder-scroll-list')+'">'+entries.map(p=>listEntry(p,settings,options.currentId,preview)).join('')+'</div>':'<p class="wiki-pair-list-empty">아직 등록된 페어가 없어요.</p>')+'</section>';
+  }
   function render(raw,options={}){
     const p=normalize(raw),preview=Boolean(options.preview);
     const a=character(p.charKoA,p.charA,p.imageA,p.rowsA,p.togglesA,'캐릭터 A',preview,p.colorA,p.promptAppearanceA,p.promptCostumeA),b=character(p.charKoB,p.charB,p.imageB,p.rowsB,p.togglesB,'캐릭터 B',preview,p.colorB,p.promptAppearanceB,p.promptCostumeB);
@@ -130,15 +140,15 @@ const RopyPair=(()=>{
     const commonTable=table(p.commonRows);
     const commonCard=mainFolds||commonTable?'<aside class="pair-wiki-card pair-wiki-common">'+commonTable+mainFolds+'</aside>':'';
     const dday=dayCount(p.anniversary);
-    const anniversary=dday?'<div class="pair-anniversary"><span class="pair-meta-label">기념일</span><span class="tag">'+dday+'</span></div>':'';
-    const tagMarkup=p.tags.length?'<div class="pair-meta-tags"><span class="pair-meta-label">태그</span><div class="tag-list">'+p.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div></div>':'';
+    const anniversary=dday?'<tr><th scope="row">기념일</th><td><span class="pair-meta-day">'+esc(dday)+'</span></td></tr>':'';
+    const tagMarkup=p.tags.length?'<tr><th scope="row">태그</th><td><div class="tag-list">'+p.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div></td></tr>':'';
     const summary=anniversary+tagMarkup;
     const memo=p.relation.trim()?'<section class="pair-memo"><h2>메모</h2><div class="pair-wiki-copy">'+esc(p.relation)+'</div></section>':'';
-    return '<div class="pair-wiki-document"><header class="pair-wiki-nameplate"><h1>'+esc(p.name.trim()||'페어 이름')+'</h1>'+(summary?'<div class="pair-wiki-summary">'+summary+'</div>':'')+'</header>'+commonCard+((a||b)?'<div class="pair-character-grid'+(a&&b?'':' single')+'">'+a+b+'</div>':'')+memo+'</div>';
+    return '<div class="pair-wiki-document" aria-label="'+esc(p.name.trim()||'페어')+'">'+(summary?'<table class="pair-meta-table" aria-label="기념일과 태그"><tbody>'+summary+'</tbody></table>':'')+commonCard+((a||b)?'<div class="pair-character-grid'+(a&&b?'':' single')+'">'+a+b+'</div>':'')+memo+'</div>';
   }
   function searchText(raw){
     const p=normalize(raw);
     return [p.charKoA,p.charKoB,p.charA,p.charB,p.relation,...p.commonRows.flatMap(r=>[r.label,r.value]),...p.rowsA.flatMap(r=>[r.label,r.value]),...p.rowsB.flatMap(r=>[r.label,r.value]),...p.coverToggles.flatMap(t=>[t.title,t.body]),...p.togglesA.flatMap(t=>[t.title,t.body]),...p.togglesB.flatMap(t=>[t.title,t.body])].join(' ');
   }
-  return Object.freeze({normalize,render,imageURL,searchText,folders,folderId,groups,color,applyColors,bindCopies,freshUploadURL,dayCount,profileNames});
+  return Object.freeze({normalize,render,imageURL,searchText,folders,folderId,groups,color,applyColors,bindCopies,freshUploadURL,dayCount,profileNames,listEntry,worldList});
 })();

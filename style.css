@@ -441,3 +441,26 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
   .pair-wiki-document{gap:13px}
   .wiki-world-block{margin-bottom:15px}
 }
+
+/* Separate world rosters and a real metadata table: no inherited flex gaps. */
+.wiki-world-rosters{display:flex;flex-direction:column;gap:18px}
+.pair-document>.wiki-pair-list,.pair-preview-page>.wiki-pair-list{margin:0 0 18px}
+.wiki-pair-list .wiki-pair-entry .pair-card-copy{min-height:68px;padding:10px 12px}
+.wiki-pair-list .wiki-pair-entry.is-current .pair-card-heading h3{color:var(--accent)}
+.wiki-pair-list-empty{margin:0;padding:12px 14px;text-align:center;font-size:13px;color:var(--muted)}
+.pair-meta-table{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid var(--wiki-rule);background:#fff;font-size:13px;line-height:1.45;margin:0}
+.pair-meta-table th,.pair-meta-table td{height:38px;border:1px solid var(--wiki-rule);vertical-align:middle;padding:7px 11px;overflow-wrap:anywhere}
+.pair-meta-table th{width:28%;text-align:center;font-weight:700;background:color-mix(in srgb,var(--accent) 11%,white);color:var(--ink)}
+.pair-meta-table td{color:var(--ink)}
+.pair-meta-table .pair-meta-day{font-size:13px;font-weight:650;color:var(--accent);font-variant-numeric:tabular-nums}
+.pair-meta-table .tag-list{display:flex;flex-wrap:wrap;gap:4px;margin:0;align-items:center}
+.pair-meta-table .tag{margin:0;padding:1px 8px}
+@media(max-width:420px){
+ .wiki-pair-list .wiki-pair-entry .pair-card-copy{min-height:64px;padding:8px 9px}
+ .pair-document>.wiki-pair-list,.pair-preview-page>.wiki-pair-list{margin-bottom:13px}
+ .pair-meta-table th,.pair-meta-table td{height:36px;padding:6px 9px}
+}
+
+.wiki-world-block .wiki-world-links:has(>.wiki-world-link:only-child){grid-template-columns:minmax(0,1fr)}
+.wiki-world-block .wiki-world-links:has(>.wiki-world-link:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.wiki-world-block .wiki-world-links>.wiki-world-link:only-child,.wiki-world-block .wiki-world-links>.wiki-world-link:nth-child(2):last-child{border-right:0}
