@@ -1,7 +1,7 @@
 # ROPY — 개인 창작 아카이브
 
 ## 배포
-1. 이 폴더 안의 파일 일체를 GitHub의 `cyr2724/ropy` 저장소 기본 브랜치 루트에 올립니다. `.nojekyll` 및 `robots.txt`도 포함합니다.
+1. 이 폴더 안의 파일 일체를 GitHub의 `badropy/ropy` 저장소 기본 브랜치 루트에 올립니다. `.nojekyll` 및 `robots.txt`도 포함합니다.
 2. 저장소 Settings → Pages → Build and deployment → Deploy from a branch, 기본 브랜치와 /(root)를 선택합니다.
 
 ## 관리자 페이지 연결
