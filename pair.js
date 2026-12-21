@@ -84,7 +84,7 @@ const RopyPair=(()=>{
     function part(key,label,value){
       return '<div class="pair-prompt-part"><div class="pair-prompt-head"><span>'+label+'</span><button type="button" data-prompt-copy="'+key+'" aria-label="'+label+' prompt copy"'+(value.trim()?'':' disabled')+'>COPY</button></div><div class="pair-prompt-text" data-prompt-part="'+key+'">'+esc(value.trim()?value:'')+'</div></div>';
     }
-    return '<details class="pair-prompt-panel"><summary>Prompt copy<span class="pair-fold-arrow" aria-hidden="true"></span></summary><div class="pair-prompt-body">'+part('appearance','Character',appearance)+part('costume','Costume',costume)+'<button type="button" class="pair-prompt-all" data-prompt-copy="all"'+(appearance.trim()||costume.trim()?'':' disabled')+'>All copy</button><span class="pair-prompt-status" role="status" aria-live="polite"></span></div></details>';
+    return '<div class="pair-prompt-panel"><button class="pair-prompt-toggle" type="button" aria-expanded="false">Prompt copy<span class="pair-fold-arrow" aria-hidden="true"></span></button><div class="pair-prompt-body" hidden>'+part('appearance','Character',appearance)+part('costume','Costume',costume)+'<button type="button" class="pair-prompt-all" data-prompt-copy="all"'+(appearance.trim()||costume.trim()?'':' disabled')+'>All copy</button><span class="pair-prompt-status" role="status" aria-live="polite"></span></div></div>';
   }
   function combinePrompts(appearance,costume){
     const a=appearance.trim(),b=costume.trim();
@@ -96,6 +96,14 @@ const RopyPair=(()=>{
   }
   function bindCopies(root){
     root.querySelectorAll('.pair-prompt-panel').forEach(panel=>{
+      const toggle=panel.querySelector('.pair-prompt-toggle'),body=panel.querySelector('.pair-prompt-body');
+      if(toggle&&body){
+        toggle.onclick=()=>{
+          const willOpen=toggle.getAttribute('aria-expanded')!=='true';
+          toggle.setAttribute('aria-expanded',String(willOpen));
+          body.hidden=!willOpen;
+        };
+      }
       const value=key=>panel.querySelector('[data-prompt-part="'+key+'"]')?.textContent||'';
       const status=panel.querySelector('.pair-prompt-status');let timer;
       panel.querySelectorAll('[data-prompt-copy]').forEach(btn=>{
