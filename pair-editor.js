@@ -11,10 +11,10 @@ function pairEditor(item){
   }
   content.innerHTML='<div class="admin-toolbar"><h2>페어 '+(editing?'수정':'등록')+'</h2><button id="pairBack" type="button">목록으로</button></div><form id="pairForm">'+
     field('페어 이름','name','text',p.name,true)+
-    folderEditorFields(folders,RopyOrganize.selected(x,publicData.settings,folders,'pairs'))+
+    folderEditorFields(folders,RopyOrganize.selected(x,publicData.settings,folders,'pairs'),'pairs')+
     '<section class="pair-builder-section"><h3>대표 이미지</h3><div id="pairCoverControl"></div><div id="pairCoverFolds"></div><div id="pairCommonRows"></div></section>'+
-    '<div class="pair-builder-characters"><section class="pair-builder-section"><h3>캐릭터 A</h3>'+field('이름','charA','text',p.charA)+colorControl('colorA',p.colorA)+'<div id="pairImageA"></div><div id="pairFoldsA"></div><div id="pairRowsA"></div>'+promptFields('A')+'</section>'+
-    '<section class="pair-builder-section"><h3>캐릭터 B</h3>'+field('이름','charB','text',p.charB)+colorControl('colorB',p.colorB)+'<div id="pairImageB"></div><div id="pairFoldsB"></div><div id="pairRowsB"></div>'+promptFields('B')+'</section></div>'+
+    '<div class="pair-builder-characters"><section class="pair-builder-section"><h3>캐릭터 A</h3>'+field('한글 이름','charKoA','text',RopyPair.profileNames(p.charKoA,p.charA,p.rowsA).ko)+field('외국어 이름','charA','text',RopyPair.profileNames(p.charKoA,p.charA,p.rowsA).foreign)+colorControl('colorA',p.colorA)+'<div id="pairImageA"></div><div id="pairFoldsA"></div><div id="pairRowsA"></div>'+promptFields('A')+'</section>'+
+    '<section class="pair-builder-section"><h3>캐릭터 B</h3>'+field('한글 이름','charKoB','text',RopyPair.profileNames(p.charKoB,p.charB,p.rowsB).ko)+field('외국어 이름','charB','text',RopyPair.profileNames(p.charKoB,p.charB,p.rowsB).foreign)+colorControl('colorB',p.colorB)+'<div id="pairImageB"></div><div id="pairFoldsB"></div><div id="pairRowsB"></div>'+promptFields('B')+'</section></div>'+
     field('기념일','anniversary','date',p.anniversary)+field('메모','relation','textarea',p.relation)+field('태그 (쉼표 구분)','tags','text',p.tags.join(', '))+
     '<div class="editor-actions"><button id="pairCancel" type="button">취소</button><button id="pairPreview" type="button">미리보기</button><button class="primary" type="submit">저장</button></div></form>'+
     '<section id="pairPreviewPanel" class="pair-preview-panel" hidden><div class="admin-toolbar"><h3>페어 미리보기</h3><button id="pairPreviewClose" type="button">닫기</button></div><div id="pairPreviewContent"></div></section>';
@@ -105,7 +105,7 @@ function pairEditor(item){
   const rowsB=collection($('#pairRowsB'),'프로필 표','＋ 항목 추가',p.rowsB,profileBlock);
   function draft(preview=false){
     const v=name=>form.elements[name].value;
-    return {id:pairId,name:v('name').trim(),charA:v('charA').trim(),charB:v('charB').trim(),cover:cover.value(preview),imageA:imageA.value(preview),imageB:imageB.value(preview),
+    return {id:pairId,name:v('name').trim(),charA:v('charA').trim(),charKoA:v('charKoA').trim(),charB:v('charB').trim(),charKoB:v('charKoB').trim(),cover:cover.value(preview),imageA:imageA.value(preview),imageB:imageB.value(preview),
       commonRows:commonRows.read(preview).filter(r=>r.label||r.value.trim()),rowsA:rowsA.read(preview).filter(r=>r.label||r.value.trim()),rowsB:rowsB.read(preview).filter(r=>r.label||r.value.trim()),
       coverToggles:coverFolds.read(preview).filter(t=>t.body.trim()||t.image),togglesA:foldsA.read(preview).filter(t=>t.body.trim()||t.image),togglesB:foldsB.read(preview).filter(t=>t.body.trim()||t.image),
       promptAppearanceA:v('promptAppearanceA'),promptCostumeA:v('promptCostumeA'),promptAppearanceB:v('promptAppearanceB'),promptCostumeB:v('promptCostumeB'),
@@ -115,7 +115,7 @@ function pairEditor(item){
     if(panel.hidden||!panel.isConnected)return;
     const previous=Array.from(previewContent.querySelectorAll('details')).map(d=>d.open);
     const row=draft(true);
-    previewContent.innerHTML='<section class="pair-preview-page"><div class="page-head"><div><div class="eyebrow">Pair Wiki</div><h1>'+e(row.name||'페어 이름')+'</h1><p class="sub">'+e([row.charA,row.charB].filter(Boolean).join(' × '))+'</p></div></div>'+RopyPair.render(row,{preview:true})+'</section>';
+    previewContent.innerHTML='<section class="pair-preview-page">'+RopyPair.render(row,{preview:true})+'</section>';
     RopyPair.applyColors(previewContent,theme);RopyPair.bindCopies(previewContent);
     previewContent.querySelectorAll('details').forEach((d,i)=>{if(i<previous.length)d.open=previous[i]});
   }

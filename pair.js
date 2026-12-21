@@ -50,8 +50,13 @@ const RopyPair=(()=>{
       node.style.setProperty('--pair-header-text',custom&&lum>.179?'#15151c':'#ffffff');
     });
   }
+  const legacyKo=fields=>fields.find(r=>['이름','본명','한글 이름'].includes(r.label.trim())&&/[가-힣]/.test(r.value))?.value.trim()||'';
+  function profileNames(ko,foreign,fields){
+    const original=str(foreign).trim(),korean=str(ko).trim()||legacyKo(fields);
+    return {ko:korean||(!original||/[가-힣]/.test(original)?original:''),foreign:korean!==original&&(!/[가-힣]/.test(original)||Boolean(korean))?original:''};
+  }
   function normalize(p={}){
-    return {name:str(p.name),cover:str(p.cover),charA:str(p.charA),charB:str(p.charB),imageA:str(p.imageA),imageB:str(p.imageB),
+    return {name:str(p.name),cover:str(p.cover),charA:str(p.charA),charB:str(p.charB),charKoA:str(p.charKoA),charKoB:str(p.charKoB),imageA:str(p.imageA),imageB:str(p.imageB),
       commonRows:rows(p.commonRows),rowsA:rows(p.rowsA,p.profileA),rowsB:rows(p.rowsB,p.profileB),coverToggles:toggles(p.coverToggles),togglesA:toggles(p.togglesA),togglesB:toggles(p.togglesB),
       promptAppearanceA:str(p.promptAppearanceA),promptCostumeA:str(p.promptCostumeA),promptAppearanceB:str(p.promptAppearanceB),promptCostumeB:str(p.promptCostumeB),
       folderId:str(p.folderId),colorA:color(p.colorA),colorB:color(p.colorB),anniversary:str(p.anniversary),relation:str(p.relation),tags:arr(p.tags).filter(t=>typeof t==='string')};
@@ -105,10 +110,11 @@ const RopyPair=(()=>{
       });
     });
   }
-  function character(name,image,fields,folds,fallback,preview,headerColor,appearance,costume){
-    if(!name.trim()&&!image.trim()&&!fields.length&&!folds.length&&!appearance.trim()&&!costume.trim())return '';
-    const label=name.trim()||fallback;
-    return '<div class="pair-character-column"><article class="pair-wiki-card"><h3 class="pair-wiki-card-title" data-pair-header-color="'+esc(headerColor)+'">'+esc(label)+'</h3>'+picture(image,label+' 이미지',preview)+foldMarkup(folds,preview)+table(fields)+'</article>'+promptPanel(appearance,costume)+'</div>';
+  function character(ko,name,image,fields,folds,fallback,preview,headerColor,appearance,costume){
+    if(!ko.trim()&&!name.trim()&&!image.trim()&&!fields.length&&!folds.length&&!appearance.trim()&&!costume.trim())return '';
+    const names=profileNames(ko,name,fields),label=names.ko||names.foreign||fallback;
+    const title='<span class="pair-name-primary">'+esc(label)+'</span>'+(names.ko&&names.foreign&&names.ko!==names.foreign?'<span class="pair-name-foreign">'+esc(names.foreign)+'</span>':'');
+    return '<div class="pair-character-column"><article class="pair-wiki-card"><h3 class="pair-wiki-card-title" data-pair-header-color="'+esc(headerColor)+'">'+title+'</h3>'+picture(image,label+' 이미지',preview)+foldMarkup(folds,preview)+table(fields)+'</article>'+promptPanel(appearance,costume)+'</div>';
   }
   function dayCount(value,now=new Date()){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(str(value)))return '';
@@ -119,7 +125,7 @@ const RopyPair=(()=>{
   }
   function render(raw,options={}){
     const p=normalize(raw),preview=Boolean(options.preview);
-    const a=character(p.charA,p.imageA,p.rowsA,p.togglesA,'캐릭터 A',preview,p.colorA,p.promptAppearanceA,p.promptCostumeA),b=character(p.charB,p.imageB,p.rowsB,p.togglesB,'캐릭터 B',preview,p.colorB,p.promptAppearanceB,p.promptCostumeB);
+    const a=character(p.charKoA,p.charA,p.imageA,p.rowsA,p.togglesA,'캐릭터 A',preview,p.colorA,p.promptAppearanceA,p.promptCostumeA),b=character(p.charKoB,p.charB,p.imageB,p.rowsB,p.togglesB,'캐릭터 B',preview,p.colorB,p.promptAppearanceB,p.promptCostumeB);
     const mainImage=picture(p.cover,p.name+' 대표 이미지',preview),mainFolds=foldMarkup(p.coverToggles,preview);
     const commonTable=table(p.commonRows);
     const mainCard=mainImage||mainFolds||commonTable?'<aside class="pair-wiki-card pair-wiki-main-image">'+mainImage+mainFolds+commonTable+'</aside>':'';
@@ -128,11 +134,11 @@ const RopyPair=(()=>{
     const tagMarkup=p.tags.length?'<div class="pair-meta-tags"><span class="pair-meta-label">태그</span><div class="tag-list">'+p.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div></div>':'';
     const summary=anniversary+tagMarkup;
     const memo=p.relation.trim()?'<section class="pair-memo"><h2>메모</h2><div class="pair-wiki-copy">'+esc(p.relation)+'</div></section>':'';
-    return '<div class="pair-wiki-document">'+((mainCard||summary)?'<div class="pair-wiki-overview'+(mainCard&&summary?' has-both':'')+'">'+mainCard+(summary?'<div class="pair-wiki-summary">'+summary+'</div>':'')+'</div>':'')+((a||b)?'<div class="pair-character-grid'+(a&&b?'':' single')+'">'+a+b+'</div>':'')+memo+'</div>';
+    return '<div class="pair-wiki-document"><header class="pair-wiki-nameplate"><h1>'+esc(p.name.trim()||'페어 이름')+'</h1></header>'+((mainCard||summary)?'<div class="pair-wiki-overview'+(mainCard&&summary?' has-both':'')+'">'+mainCard+(summary?'<div class="pair-wiki-summary">'+summary+'</div>':'')+'</div>':'')+((a||b)?'<div class="pair-character-grid'+(a&&b?'':' single')+'">'+a+b+'</div>':'')+memo+'</div>';
   }
   function searchText(raw){
     const p=normalize(raw);
-    return [p.charA,p.charB,p.relation,...p.commonRows.flatMap(r=>[r.label,r.value]),...p.rowsA.flatMap(r=>[r.label,r.value]),...p.rowsB.flatMap(r=>[r.label,r.value]),...p.coverToggles.flatMap(t=>[t.title,t.body]),...p.togglesA.flatMap(t=>[t.title,t.body]),...p.togglesB.flatMap(t=>[t.title,t.body])].join(' ');
+    return [p.charKoA,p.charKoB,p.charA,p.charB,p.relation,...p.commonRows.flatMap(r=>[r.label,r.value]),...p.rowsA.flatMap(r=>[r.label,r.value]),...p.rowsB.flatMap(r=>[r.label,r.value]),...p.coverToggles.flatMap(t=>[t.title,t.body]),...p.togglesA.flatMap(t=>[t.title,t.body]),...p.togglesB.flatMap(t=>[t.title,t.body])].join(' ');
   }
-  return Object.freeze({normalize,render,imageURL,searchText,folders,folderId,groups,color,applyColors,bindCopies,freshUploadURL,dayCount});
+  return Object.freeze({normalize,render,imageURL,searchText,folders,folderId,groups,color,applyColors,bindCopies,freshUploadURL,dayCount,profileNames});
 })();

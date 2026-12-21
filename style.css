@@ -326,3 +326,46 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
   .side{grid-template-columns:repeat(2,minmax(0,1fr))}
   .side button{min-width:0;font-size:12px;padding:8px 5px!important}
 }
+
+/* ROPY's own encyclopedia navigation, with a quiet lilac palette. */
+.wiki-world-nav{margin:0 0 24px;border:1px solid color-mix(in srgb,var(--accent) 30%,white);border-radius:14px;overflow:hidden;background:white}
+.wiki-world-nav>summary{display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:52px;background:color-mix(in srgb,var(--accent) 11%,white);list-style:none;cursor:pointer}
+.wiki-world-nav>summary::-webkit-details-marker{display:none}
+.wiki-world-title{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.wiki-world-title svg{color:var(--accent);width:19px;height:19px;flex:none}
+.wiki-world-title strong{font-size:15px;white-space:nowrap}
+.wiki-world-current{font-size:12px;color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.wiki-world-nav>summary .pair-folder-arrow{flex:none;color:var(--accent)}
+.wiki-world-nav[open]>summary .pair-folder-arrow{transform:rotate(45deg) translateY(-2px)}
+.wiki-world-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;border-top:1px solid var(--line)}
+.wiki-world-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;overflow-wrap:anywhere}
+.wiki-world-link small{color:var(--muted);flex:none}
+.wiki-world-link:hover,.wiki-world-link.is-active{background:color-mix(in srgb,var(--accent) 12%,white);border-color:color-mix(in srgb,var(--accent) 45%,white)}
+.wiki-world-link.is-active{font-weight:700;color:var(--ink)}
+.wiki-pair-list>.pair-folder-name{margin:0 0 14px;font-size:17px;padding:0 0 9px;border-bottom:1px solid var(--line)}
+.pair-wiki-nameplate{border:1px solid color-mix(in srgb,var(--accent) 40%,white);border-left:5px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,white);padding:18px 20px;text-align:center}
+.pair-wiki-nameplate h1{font-size:clamp(23px,4vw,32px);line-height:1.35;margin:0;letter-spacing:-.025em;overflow-wrap:anywhere}
+.pair-wiki-document{gap:18px}
+.pair-character-grid .pair-wiki-card{border:1px solid color-mix(in srgb,var(--accent) 30%,white);border-radius:9px}
+.pair-character-grid .pair-wiki-card-title{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:72px;padding:11px 12px;line-height:1.35}
+.pair-name-primary{font-size:18px;font-weight:700}
+.pair-name-foreign{font-size:13px;font-weight:600;opacity:.95}
+.pair-wiki-table th,.pair-wiki-table td{border-top:1px solid color-mix(in srgb,var(--accent) 22%,white)}
+.pair-wiki-table th{border-right:1px solid color-mix(in srgb,var(--accent) 22%,white);background:color-mix(in srgb,var(--accent) 8%,white)}
+.world-manager .folder-editor-add{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.world-manager .folder-manager-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto}
+.world-manager [hidden]{display:none!important}
+@media(max-width:480px){
+  .wiki-world-nav>summary{padding:11px 12px;gap:8px}
+  .wiki-world-links{padding:8px;gap:6px}
+  .wiki-world-link{padding:8px 9px;font-size:12px}
+  .pair-wiki-nameplate{padding:15px 12px}
+  .world-manager .folder-manager-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .world-manager .folder-manager-row input{grid-column:1/-1}
+  .world-manager .folder-manager-row button{padding:7px 4px}
+}
+@media(any-hover:hover) and (any-pointer:fine){
+  .ropy-pointer .wiki-world-nav>summary,.ropy-pointer .wiki-world-nav>summary *,.ropy-pointer .wiki-world-link,.ropy-pointer .wiki-world-link *{cursor:var(--ropy-cursor-active),pointer!important}
+}
+
+.wiki-world-toggle{color:var(--accent);font-size:12px;white-space:nowrap}.wiki-world-toggle::before{content:'펼치기'}.wiki-world-nav[open] .wiki-world-toggle::before{content:'접기'}
