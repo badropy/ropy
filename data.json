@@ -84,6 +84,12 @@
         "name": "산썸",
         "defaultOpen": true,
         "iconUrl": ""
+      },
+      {
+        "id": "b18cb34d-a832-40f9-8501-0bcfc911431d",
+        "name": "단도",
+        "defaultOpen": true,
+        "iconUrl": ""
       }
     ],
     "unassignedFolderOpen": {
