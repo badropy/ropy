@@ -7,7 +7,7 @@ const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
 const routes={pairs:'PAIRWIKI',texts:'ROPSTYPE',gallery:'ROPSTAGRAM',about:'INFO'};
 const arr=x=>Array.isArray(x)?x:[];
 let data={settings:{},pairs:[],posts:[],images:[]};
-let dataSignature='',renderedSignature='',refreshing=false,loadedOnce=false,lastRefresh=0,archiveFilter='';
+let dataSignature='',renderedSignature='',refreshing=false,loadedOnce=false,lastRefresh=0,archiveFilter='',lastFeedFolder=null;
 // In-memory only: a full page reload starts with the administrator's defaults.
 const folderSessionState=new Map();
 const worldNavState={list:true,detail:false};
@@ -68,24 +68,43 @@ function pairList(id){
   app.innerHTML='<section class="page pair-directory">'+header('',routes.pairs,group?String(group.entries.length)+'개의 기록':'',true)+worldDirectory(groups,active)+body+'</section>';
   mountSearch(app.querySelector('.search-slot'));bindWorldDirectory();setupFolderScrollbars('pairs');
 }
+// ROPSTYPE: a folder is a channel, and a channel must be selected before showing posts.
+function feedGroups(){return RopyOrganize.groups(data.settings,data.posts,'posts')}
+function feedLink(id){return id===null?'#texts':link('texts','folder:'+id)}
+function feedImage(raw){const url=RopyPost.imageURL(raw);return url?RopyPair.freshUploadURL(url):''}
+function feedAvatar(group,extra=''){
+  const url=feedImage(group.iconUrl);
+  return '<span class="feed-avatar '+extra+'">'+(url?'<img src="'+e(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span aria-hidden="true">'+e(Array.from(group.name||'글').slice(0,1).join(''))+'</span>')+'</span>';
+}
+function feedCard(p,group){
+  const locked=protectedPost(p),preview=locked?'비밀번호를 입력하세요.':RopyPost.text(p).replace(/\s+/g,' ').trim().slice(0,500);
+  const cover=feedImage(p.feedCover);
+  return '<article class="feed-card"><a class="feed-card-link" href="'+link('text',p.id)+'"><div class="feed-byline">'+feedAvatar(group,'feed-avatar-small')+'<div><strong>'+e(group.name)+'</strong><small>'+[p.date,p.category].filter(Boolean).map(e).join(' · ')+'</small></div></div><h2>'+title(p)+' '+lockBadge(p)+'</h2>'+(preview?'<p class="feed-preview'+(locked?' is-locked':'')+'">'+e(preview)+'</p>':'')+(arr(p.tags).length?'<div class="tag-list">'+tags(p.tags)+'</div>':'')+(cover?'<img class="feed-cover" src="'+e(cover)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</a></article>';
+}
+function feedList(id=''){
+  const groups=feedGroups(),active=id.startsWith('folder:')&&groups.some(f=>f.id===id.slice(7))?id.slice(7):null;
+  if(lastFeedFolder!==active){archiveFilter='';lastFeedFolder=active}
+  const group=groups.find(f=>f.id===active);
+  const categories=RopyOrganize.categories(data.settings,data.posts),values=[['','전체 카테고리'],...categories.map(c=>['category:'+c,c])];
+  if(data.posts.some(p=>!p.category))values.push(['__uncategorized__','미분류']);
+  if(!values.some(([v])=>v===archiveFilter))archiveFilter='';
+  let entries=group?[...group.entries].reverse().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))):[];
+  if(archiveFilter)entries=entries.filter(p=>archiveFilter==='__uncategorized__'?!p.category:String(p.category||'').trim().normalize('NFKC').toLowerCase()===archiveFilter.slice(9).normalize('NFKC').toLowerCase());
+  const directory=groups.length?'<nav class="feed-channels" aria-label="페어별 글 폴더">'+groups.map(f=>'<a class="feed-channel'+(active===f.id?' is-active':active!==null?' is-muted':'')+'" href="'+e(feedLink(f.id===active?null:f.id))+'"'+(active===f.id?' aria-current="true"':'')+'>'+feedAvatar(f)+'<span class="feed-channel-name">'+e(f.name)+'</span></a>').join('')+'</nav>':'<p class="feed-empty">아직 등록된 폴더가 없어요.</p>';
+  const filter=group&&group.entries.length&&values.length>1?'<div class="feed-filter"><label for="archiveCategory">카테고리</label><select id="archiveCategory">'+values.map(([v,label])=>'<option value="'+e(v)+'" '+(v===archiveFilter?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></div>':'';
+  const body=group?filter+'<div class="feed-stream">'+(entries.length?entries.map(p=>feedCard(p,group)).join(''):'<p class="feed-empty">등록된 글이 없어요.</p>')+'</div>':'';
+  app.innerHTML='<section class="page ropstype-page"><div class="feed-header"><h1 class="feed-wordmark" aria-label="ROPSTYPE">R<span>O</span>PSTYPE<span class="feed-dot">.</span></h1><div class="search-slot"></div></div>'+directory+body+'</section>';
+  mountSearch(app.querySelector('.search-slot'));
+  const selector=app.querySelector('#archiveCategory');if(selector)selector.onchange=()=>{archiveFilter=selector.value;feedList(id)};
+}
 function list(route,id=''){
-
   rememberFolderStates();
   if(route==='pairs')return pairList(id);
-  const type=({pairs:'pairs',texts:'posts',gallery:'images'})[route];let entries=data[type],filter='';
-  if(type==='posts'){
-    const categories=RopyOrganize.categories(data.settings,data.posts),values=[['','전체 카테고리'],...categories.map(c=>['category:'+c,c])];if(data.posts.some(p=>!p.category))values.push(['__uncategorized__','미분류']);
-    if(!values.some(([v])=>v===archiveFilter))archiveFilter='';
-    if(archiveFilter)entries=entries.filter(p=>archiveFilter==='__uncategorized__'?!p.category:String(p.category||'').trim().normalize('NFKC').toLowerCase()===archiveFilter.slice('category:'.length).normalize('NFKC').toLowerCase());
-    entries=[...entries].reverse().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-    if(data.posts.length)filter='<div class="archive-filter"><label for="archiveCategory">카테고리</label><select id="archiveCategory">'+values.map(([v,label])=>'<option value="'+e(v)+'" '+(v===archiveFilter?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></div>';
-  }
-  if(type==='images')entries=[...entries].reverse();
+  if(route==='texts')return feedList(id);
+  const entries=[...data.images].reverse();
   clearRecordScrollObservers();
-  const body=recordFolders(type,entries,Boolean(type==='posts'&&archiveFilter));
-  app.innerHTML='<section class="page">'+header('',routes[route],String(entries.length)+'개의 기록',true)+filter+body+'</section>';mountSearch(app.querySelector('.search-slot'));
-  setupFolderScrollbars(type);
-  const category=app.querySelector('#archiveCategory');if(category)category.onchange=()=>{archiveFilter=category.value;list(route)};
+  app.innerHTML='<section class="page">'+header('',routes[route],String(entries.length)+'개의 기록',true)+recordFolders('images',entries)+'</section>';
+  mountSearch(app.querySelector('.search-slot'));setupFolderScrollbars('images');
 }
 // Record panels stay compact while preserving independent folder layouts.
 let relatedScrollObservers=[];
@@ -211,7 +230,8 @@ function pair(id){
 function article(id){
   const p=data.posts.find(x=>x.id===id);if(!p)return notFound();
   const locked=protectedPost(p);
-  app.innerHTML='<section class="page article"><a class="back" href="#texts">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</section>';
+  const group=feedGroups().find(g=>g.entries.some(x=>x.id===p.id));
+  app.innerHTML='<section class="page article"><a class="back" href="'+e(feedLink(group?group.id:null))+'">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</section>';
   if(!locked)RopyPost.render(app.querySelector('#postBody'),p.body,p.bodyFormat);
   if(locked){
     const form=app.querySelector('#unlock-form'),status=app.querySelector('#unlock-status'),panel=app.querySelector('.protected-panel');

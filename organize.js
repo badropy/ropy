@@ -8,7 +8,7 @@ const RopyOrganize=(()=>{
   function folders(settings={},entries=[],type='pairs'){
     if(type==='pairs')return RopyPair.folders(settings,entries);
     const seen=new Set();
-    return arr(settings[keys[type]]).filter(f=>f&&str(f.id)&&str(f.name).trim()&&!seen.has(f.id)&&seen.add(f.id)).map(f=>({id:f.id,name:f.name.trim(),defaultOpen:f.defaultOpen!==false}));
+    return arr(settings[keys[type]]).filter(f=>f&&str(f.id)&&str(f.name).trim()&&!seen.has(f.id)&&seen.add(f.id)).map(f=>({id:f.id,name:f.name.trim(),defaultOpen:f.defaultOpen!==false,...(type==='posts'?{iconUrl:str(f.iconUrl)}:{})}));
   }
   function selected(item,settings={},list=[],type='pairs'){
     if(type==='pairs')return RopyPair.folderId(item,settings,list);
