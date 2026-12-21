@@ -705,6 +705,93 @@
       "tags": [
         "FRONTLINE"
       ]
+    },
+    {
+      "id": "08d768ea-17d8-4a51-9e93-b96bc768aea7",
+      "name": "엘라",
+      "charA": "ELIAS VINTER | 엘리아스 빈터",
+      "charKoA": "ELIAS",
+      "charB": "SARAH WALKER",
+      "charKoB": "SARAH",
+      "cover": "",
+      "imageA": "uploads/478a3eae-9541-434b-b8d3-9caaf9cae2c8.png",
+      "imageB": "uploads/9211f11b-55ef-4e07-86b4-8d617b16bf68.png",
+      "commonRows": [],
+      "rowsA": [
+        {
+          "label": "이름",
+          "value": "엘리아스 빈터"
+        },
+        {
+          "label": "나이",
+          "value": "60세?(신체나이 30세)"
+        },
+        {
+          "label": "국적",
+          "value": "미국"
+        },
+        {
+          "label": "속성",
+          "value": "불명"
+        },
+        {
+          "label": "주무기",
+          "value": "한손검"
+        },
+        {
+          "label": "소속",
+          "value": "없음"
+        },
+        {
+          "label": "라이센스 코드",
+          "value": "말소"
+        }
+      ],
+      "rowsB": [
+        {
+          "label": "이름",
+          "value": "세라 워커"
+        },
+        {
+          "label": "나이",
+          "value": "20세"
+        },
+        {
+          "label": "국적",
+          "value": "영국"
+        },
+        {
+          "label": "속성",
+          "value": "감각계"
+        },
+        {
+          "label": "주무기",
+          "value": "해당 없음"
+        },
+        {
+          "label": "소속",
+          "value": "민간인"
+        },
+        {
+          "label": "라이센스 코드",
+          "value": "해당 없음"
+        }
+      ],
+      "coverToggles": [],
+      "togglesA": [],
+      "togglesB": [],
+      "promptAppearanceA": "",
+      "promptCostumeA": "",
+      "promptAppearanceB": "",
+      "promptCostumeB": "",
+      "folderId": "ea704048-1d5d-4aad-ba15-261c03972a05",
+      "colorA": "#ebda84",
+      "colorB": "#e4c177",
+      "anniversary": "2026-12-18",
+      "relation": "",
+      "tags": [
+        "FRONTLINE"
+      ]
     }
   ],
   "posts": [
