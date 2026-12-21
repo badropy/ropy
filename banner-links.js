@@ -33,7 +33,7 @@ const RopyBanner=(()=>{
     if(!src)return '';
     try{
       const page=new URL('./',base).href,absolute=new URL(src,base).href;
-      return '<a href="'+esc(page)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(absolute)+'" alt="'+esc(name||'ROPY')+'" width="200" height="40" style="object-fit:cover;object-position:center"></a>';
+      return '<a href="'+esc(page)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(absolute)+'" alt="'+esc(name||'ROPY')+'" width="200" height="50" style="object-fit:cover;object-position:center"></a>';
     }catch{return ''}
   }
   async function copy(value){
@@ -60,7 +60,7 @@ const RopyBanner=(()=>{
     content.innerHTML='<div class="admin-toolbar"><h2>ROPYLINK 관리</h2><button id="bannerReload" type="button">새로 불러오기</button></div>'+
       '<section class="ropylink-admin-section"><h3>내 배너</h3>'+
       (ownImage?'<div class="ropylink-admin-preview">'+img(ownImage,'내 배너')+'</div>':'')+
-      '<form id="ownBannerForm">'+field('배너 이미지 주소 (선택)','image','text',ownImage,false,'<small>업로드하거나 HTTPS 이미지 주소를 입력해 주세요. 배너는 200×40 (5:1) 비율로 표시됩니다.</small>')+
+      '<form id="ownBannerForm">'+field('배너 이미지 주소 (선택)','image','text',ownImage,false,'<small>업로드하거나 HTTPS 이미지 주소를 입력해 주세요. 배너는 200×50 (4:1) 비율로 표시됩니다.</small>')+
       '<label class="field"><span>배너 이미지 파일</span><input name="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label><div class="editor-actions"><button id="clearOwnBanner" type="button">이미지 비우기</button><button class="primary" type="submit">내 배너 저장</button></div></form></section>'+
       '<hr class="admin-rule"><div class="admin-toolbar"><h3>친구 배너</h3><button class="primary" id="newBanner" type="button">＋ 배너 추가</button></div>'+
       '<div class="admin-list">'+(friends.length?friends.map(friend=>'<div class="admin-item ropylink-admin-item"><div class="ropylink-admin-thumb">'+img(friend.image,friend.title+' 배너')+'</div><div class="admin-entry-text"><strong>'+esc(friend.title)+'</strong><small>'+esc(friend.url)+'</small></div><button type="button" data-banner-edit="'+esc(friend.id)+'">수정</button><button type="button" class="danger" data-banner-delete="'+esc(friend.id)+'">삭제</button></div>').join(''):'<p class="sub">아직 등록된 친구 배너가 없어요.</p>')+'</div>';
@@ -93,7 +93,7 @@ const RopyBanner=(()=>{
       (old.image?'<div class="ropylink-admin-preview">'+img(old.image,old.title+' 배너')+'</div>':'')+
       '<form id="friendBannerForm">'+field('친구 닉네임 / 홈페이지 이름','title','text',old.title||'',true)+field('홈페이지 주소','url','text',old.url||'',true,'<small>예: https://example.com</small>')+
       field('배너 이미지 주소 (선택)','image','text',old.image||'',false,'<small>HTTPS 이미지 주소 또는 아래에서 파일을 업로드해 주세요. 주소로 연결한 외부 이미지는 메타데이터를 제거하지 않습니다.</small>')+
-      '<label class="field"><span>배너 이미지 파일</span><input name="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"><small>모든 배너는 200×40 (5:1) 비율로 표시되며, 다른 비율의 이미지는 중앙을 기준으로 잘려 보입니다. 파일 업로드는 기존 메타데이터 제거 기능을 사용합니다.</small></label><div class="editor-actions"><button class="primary" type="submit">배너 저장</button></div></form>';
+      '<label class="field"><span>배너 이미지 파일</span><input name="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"><small>모든 배너는 200×50 (4:1) 비율로 표시되며, 다른 비율의 이미지는 중앙을 기준으로 잘려 보입니다. 파일 업로드는 기존 메타데이터 제거 기능을 사용합니다.</small></label><div class="editor-actions"><button class="primary" type="submit">배너 저장</button></div></form>';
     $('#bannerBack').onclick=()=>show('banners');
     const form=$('#friendBannerForm');form.onsubmit=async ev=>{
       ev.preventDefault();if(busy)return;
