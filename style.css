@@ -556,3 +556,21 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
 .feed-page-number.is-current{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,white);border-color:color-mix(in srgb,var(--accent) 26%,white);font-weight:700}
 .feed-pagination a:hover{background:color-mix(in srgb,var(--accent) 7%,white);color:var(--accent)}
 @media(max-width:600px){.feed-pagination{gap:2px;margin-top:24px}.feed-page-control,.feed-page-number{min-width:23px;padding:0 3px;height:32px;font-size:12px}.feed-page-control{font-size:16px}.feed-page-ellipsis{min-width:12px;height:32px;padding:0}}
+
+/* ROPSTAGRAM's own signature and photo mark — only the gallery header. */
+.ropsta-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;margin-bottom:25px}
+.page .ropsta-wordmark{grid-column:2;grid-row:1;justify-self:end;display:flex;align-items:center;gap:10px;margin:0;line-height:1.35;letter-spacing:0;color:#35364e;font-size:clamp(26px,4vw,39px);font-family:"Pacifico","Segoe Script","Brush Script MT",cursive;font-weight:400;white-space:nowrap}
+.ropsta-mark{display:grid;place-items:center;flex:0 0 auto;width:43px;height:43px;border-radius:14px;color:white;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 95%,#36384e),var(--accent) 45%,color-mix(in srgb,var(--accent) 34%,#e0e4ff));box-shadow:0 2px 9px color-mix(in srgb,var(--accent) 17%,transparent)}
+.ropsta-mark svg{width:28px;height:28px;stroke-width:1.75}
+.ropsta-dot{color:var(--accent)}
+.ropsta-tools{grid-column:1;grid-row:1;min-width:0}
+.ropsta-tools .search-slot{max-width:330px}
+.ropsta-tools .sub{margin-top:8px}
+@media(max-width:640px){
+  .ropsta-header{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:20px}
+  .page .ropsta-wordmark{grid-column:1;grid-row:1;font-size:31px;gap:8px}
+  .ropsta-mark{width:36px;height:36px;border-radius:12px}
+  .ropsta-mark svg{width:24px;height:24px}
+  .ropsta-tools{grid-column:1;grid-row:2}
+  .ropsta-tools .search-slot{max-width:none}
+}
