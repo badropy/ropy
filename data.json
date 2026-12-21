@@ -176,12 +176,44 @@
         {
           "label": "이름",
           "value": "단테 로마노"
+        },
+        {
+          "label": "나이",
+          "value": "25세"
+        },
+        {
+          "label": "신장",
+          "value": "182cm"
+        },
+        {
+          "label": "속성",
+          "value": "신체계"
+        },
+        {
+          "label": "소속",
+          "value": "레드존"
         }
       ],
       "rowsB": [
         {
           "label": "이름",
           "value": "천도하"
+        },
+        {
+          "label": "나이",
+          "value": "22세"
+        },
+        {
+          "label": "신장",
+          "value": "180cm"
+        },
+        {
+          "label": "속성",
+          "value": "감각계"
+        },
+        {
+          "label": "소속",
+          "value": "레드존"
         }
       ],
       "coverToggles": [],
@@ -192,7 +224,7 @@
       "promptAppearanceB": "",
       "promptCostumeB": "",
       "folderId": "ea704048-1d5d-4aad-ba15-261c03972a05",
-      "colorA": "#249700",
+      "colorA": "#007222",
       "colorB": "#ffff8b",
       "anniversary": "2026-09-18",
       "relation": "",
