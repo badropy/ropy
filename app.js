@@ -173,7 +173,7 @@ function list(route,id='',page=1){
   if(route==='texts')return feedList(id,page);
   const entries=[...data.images].reverse();
   clearRecordScrollObservers();
-  app.innerHTML='<section class="page ropsta-page"><div class="ropsta-header"><h1 class="ropsta-wordmark" aria-label="ROPSTAGRAM"><span class="ropsta-mark" aria-hidden="true">'+icon('image')+'</span><span class="ropsta-signature">Ropstagram<span class="ropsta-dot">.</span></span></h1><div class="ropsta-tools"><div class="search-slot"></div><p class="sub">'+entries.length+'개의 기록</p></div></div>'+recordFolders('images',entries)+'</section>';
+  app.innerHTML='<section class="page ropsta-page"><div class="feed-header ropsta-header"><h1 class="ropsta-wordmark" aria-label="ROPSTAGRAM"><span class="ropsta-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.3"/><circle cx="12" cy="12" r="4.15"/><circle cx="17.35" cy="6.65" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="ropsta-signature">Ropstagram<span class="ropsta-dot">.</span></span></h1><div class="search-slot"></div></div><p class="sub ropsta-count">'+entries.length+'개의 기록</p>'+recordFolders('images',entries)+'</section>';
   mountSearch(app.querySelector('.search-slot'));setupFolderScrollbars('images');
 }
 // Record panels stay compact while preserving independent folder layouts.
