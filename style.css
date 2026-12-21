@@ -477,3 +477,6 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
 .wiki-pair-list-compact .pair-card-heading h3{font-size:14px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
 .wiki-pair-list-compact .pair-card-heading .pair-pin{float:none;position:static;margin:0;flex:0 0 16px;width:16px;height:16px}
 @media(max-width:420px){.pair-document>.wiki-pair-list-compact,.pair-preview-page>.wiki-pair-list-compact{margin-bottom:13px}.wiki-pair-list-compact .wiki-pair-entry .pair-card-copy{min-height:36px;padding:6px 5px}}
+
+/* Equal-width desktop shortcut columns keep all four icon centers evenly spaced. */
+@media(min-width:761px){.home .shortcut-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:380px;max-width:100%;gap:12px;justify-items:stretch}.home .shortcut{min-width:0;white-space:nowrap;text-align:center}}
