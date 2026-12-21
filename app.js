@@ -7,11 +7,13 @@ const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
 const routes={pairs:'PAIRWIKI',texts:'ROPSTYPE',gallery:'ROPSTAGRAM',about:'INFO'};
 const arr=x=>Array.isArray(x)?x:[];
 let data={settings:{},pairs:[],posts:[],images:[]};
-let dataSignature='',renderedSignature='',refreshing=false,loadedOnce=false,lastRefresh=0,archiveFilter='',lastFeedFolder=null;
+let dataSignature='',renderedSignature='',refreshing=false,loadedOnce=false,lastRefresh=0,archiveFilter='',lastFeedFolder=null,feedChannelScrollLeft=0,feedChannelObserver=null;
 // In-memory only: a full page reload starts with the administrator's defaults.
 const folderSessionState=new Map();
 const worldNavState={list:true,detail:false};
 function rememberFolderStates(){
+  const channels=app.querySelector('.feed-channels');if(channels)feedChannelScrollLeft=channels.scrollLeft;
+  if(feedChannelObserver){feedChannelObserver.disconnect();feedChannelObserver=null;}
   const worlds=app.querySelector('details[data-world-nav]');if(worlds)worldNavState[worlds.dataset.worldNav]=worlds.open;
   app.querySelectorAll('.pair-folders[data-folder-type]').forEach(group=>{
     const type=group.dataset.folderType;
@@ -82,6 +84,7 @@ function feedCard(p,group){
   return '<article class="feed-card"><a class="feed-card-link" href="'+link('text',p.id)+'"><div class="feed-byline">'+feedAvatar(group,'feed-avatar-small')+'<div><strong>'+e(group.name)+'</strong><small>'+[p.date,p.category].filter(Boolean).map(e).join(' · ')+'</small></div></div><h2>'+title(p)+' '+lockBadge(p)+'</h2>'+(preview?'<p class="feed-preview'+(locked?' is-locked':'')+'">'+e(preview)+'</p>':'')+(arr(p.tags).length?'<div class="tag-list">'+tags(p.tags)+'</div>':'')+(cover?'<img class="feed-cover" src="'+e(cover)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</a></article>';
 }
 function feedList(id=''){
+  rememberFolderStates();
   const groups=feedGroups(),active=id.startsWith('folder:')&&groups.some(f=>f.id===id.slice(7))?id.slice(7):null;
   if(lastFeedFolder!==active){archiveFilter='';lastFeedFolder=active}
   const group=groups.find(f=>f.id===active);
@@ -90,12 +93,53 @@ function feedList(id=''){
   if(!values.some(([v])=>v===archiveFilter))archiveFilter='';
   let entries=group?[...group.entries].reverse().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))):[];
   if(archiveFilter)entries=entries.filter(p=>archiveFilter==='__uncategorized__'?!p.category:String(p.category||'').trim().normalize('NFKC').toLowerCase()===archiveFilter.slice(9).normalize('NFKC').toLowerCase());
-  const directory=groups.length?'<nav class="feed-channels" aria-label="페어별 글 폴더">'+groups.map(f=>'<a class="feed-channel'+(active===f.id?' is-active':active!==null?' is-muted':'')+'" href="'+e(feedLink(f.id===active?null:f.id))+'"'+(active===f.id?' aria-current="true"':'')+'>'+feedAvatar(f)+'<span class="feed-channel-name">'+e(f.name)+'</span></a>').join('')+'</nav>':'<p class="feed-empty">아직 등록된 폴더가 없어요.</p>';
+  const directory=groups.length?'<div class="feed-channel-strip"><nav class="feed-channels" aria-label="페어별 글 폴더" tabindex="0">'+groups.map(f=>'<a class="feed-channel'+(active===f.id?' is-active':active!==null?' is-muted':'')+'" href="'+e(feedLink(f.id===active?null:f.id))+'"'+(active===f.id?' aria-current="true"':'')+'>'+feedAvatar(f)+'<span class="feed-channel-name">'+e(f.name)+'</span></a>').join('')+'</nav></div>':'<p class="feed-empty">아직 등록된 폴더가 없어요.</p>';
   const filter=group&&group.entries.length&&values.length>1?'<div class="feed-filter"><label for="archiveCategory">카테고리</label><select id="archiveCategory">'+values.map(([v,label])=>'<option value="'+e(v)+'" '+(v===archiveFilter?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></div>':'';
   const body=group?filter+'<div class="feed-stream">'+(entries.length?entries.map(p=>feedCard(p,group)).join(''):'<p class="feed-empty">등록된 글이 없어요.</p>')+'</div>':'';
   app.innerHTML='<section class="page ropstype-page"><div class="feed-header"><h1 class="feed-wordmark" aria-label="ROPSTYPE">R<span>O</span>PSTYPE<span class="feed-dot">.</span></h1><div class="search-slot"></div></div>'+directory+body+'</section>';
   mountSearch(app.querySelector('.search-slot'));
+  bindFeedChannels();
   const selector=app.querySelector('#archiveCategory');if(selector)selector.onchange=()=>{archiveFilter=selector.value;feedList(id)};
+}
+function bindFeedChannels(){
+  const nav=app.querySelector('.feed-channels'),strip=nav?.parentElement;if(!nav||!strip)return;
+  nav.scrollLeft=feedChannelScrollLeft;
+  // Keep the freshly selected channel visible, without moving the page itself.
+  const current=nav.querySelector('.is-active');
+  if(current){
+    const outer=nav.getBoundingClientRect(),inner=current.getBoundingClientRect();
+    const max=Math.max(0,nav.scrollWidth-nav.clientWidth);
+    const edge=outer.right-(nav.scrollLeft<max-1?32:0);
+    if(inner.left<outer.left+4)nav.scrollLeft-=outer.left+4-inner.left;
+    else if(inner.right>edge)nav.scrollLeft+=inner.right-edge+4;
+  }
+  function update(){
+    if(!nav.isConnected)return;
+    feedChannelScrollLeft=nav.scrollLeft;
+    strip.classList.toggle('has-more-right',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2);
+  }
+  nav.addEventListener('scroll',update,{passive:true});
+  // Mouse wheels scroll sideways only while there is more rail in that direction.
+  // Trackpad horizontal gestures and touch swipes use the normal browser scrolling.
+  nav.addEventListener('wheel',event=>{
+    if(event.ctrlKey||event.shiftKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+    const max=nav.scrollWidth-nav.clientWidth,delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?nav.clientWidth:1);
+    if(max<=1||!delta||(delta<0&&nav.scrollLeft<=1)||(delta>0&&nav.scrollLeft>=max-1))return;
+    event.preventDefault();nav.scrollLeft+=delta;update();
+  },{passive:false});
+  nav.addEventListener('keydown',event=>{
+    if(event.target!==nav||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    if(event.key==='Home')nav.scrollLeft=0;
+    else if(event.key==='End')nav.scrollLeft=nav.scrollWidth;
+    else nav.scrollLeft+=(event.key==='ArrowRight'?1:-1)*100;
+    update();
+  });
+  if(typeof ResizeObserver==='function'){
+    feedChannelObserver=new ResizeObserver(update);feedChannelObserver.observe(nav);
+  }
+  document.fonts?.ready.then(update);
+  update();
 }
 function list(route,id=''){
   rememberFolderStates();
