@@ -735,13 +735,15 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
 
 /* ROPYLINK — a quiet lilac bookmark directory. */
 body.is-home .topbar .ropylink-nav{display:none}
-.topbar .ropylink-nav{color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,white)}
+.topbar .ropylink-nav{color:var(--accent);background:transparent}
 .topbar .ropylink-nav svg{width:17px;height:17px}
-.topbar .ropylink-nav.active{background:color-mix(in srgb,var(--accent) 18%,white)}
-.topbar .ropylink-nav.active svg{fill:color-mix(in srgb,var(--accent) 22%,white)}
+.topbar .ropylink-nav:hover,.topbar .ropylink-nav:active,.topbar .ropylink-nav.active{background:transparent}
+.topbar .ropylink-nav:hover svg,.topbar .ropylink-nav:active svg,.topbar .ropylink-nav.active svg{fill:currentColor}
 .home-search .home-bookmark{display:grid;place-items:center;flex:0 0 35px;width:35px;height:39px;border-radius:50%;color:var(--accent)}
 .home-search .home-bookmark svg{width:21px;height:21px}
-.home-search .home-bookmark:hover{background:color-mix(in srgb,var(--accent) 10%,white)}
+.home-search .home-bookmark,.home-search .home-bookmark:hover,.home-search .home-bookmark:active{background:transparent}
+.home-search .home-bookmark:hover svg,.home-search .home-bookmark:active svg{fill:currentColor}
+.home-search .home-bookmark svg,.topbar .ropylink-nav svg{transition:fill .15s ease}
 .home-search .search-form button{flex:0 0 39px}
 .ropylink-header{display:flex;align-items:center;margin:0 0 28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .ropylink-wordmark{display:flex;align-items:center;gap:10px;margin:0;color:var(--ink);font-family:"Gowun Dodum",system-ui,sans-serif;font-size:clamp(25px,4vw,33px);font-weight:700;letter-spacing:-1px;line-height:1.3}
