@@ -126,15 +126,15 @@ const RopyPair=(()=>{
   function render(raw,options={}){
     const p=normalize(raw),preview=Boolean(options.preview);
     const a=character(p.charKoA,p.charA,p.imageA,p.rowsA,p.togglesA,'캐릭터 A',preview,p.colorA,p.promptAppearanceA,p.promptCostumeA),b=character(p.charKoB,p.charB,p.imageB,p.rowsB,p.togglesB,'캐릭터 B',preview,p.colorB,p.promptAppearanceB,p.promptCostumeB);
-    const mainImage=picture(p.cover,p.name+' 대표 이미지',preview),mainFolds=foldMarkup(p.coverToggles,preview);
+    const mainFolds=foldMarkup(p.coverToggles,preview);
     const commonTable=table(p.commonRows);
-    const mainCard=mainImage||mainFolds||commonTable?'<aside class="pair-wiki-card pair-wiki-main-image">'+mainImage+mainFolds+commonTable+'</aside>':'';
+    const commonCard=mainFolds||commonTable?'<aside class="pair-wiki-card pair-wiki-common">'+commonTable+mainFolds+'</aside>':'';
     const dday=dayCount(p.anniversary);
     const anniversary=dday?'<div class="pair-anniversary"><span class="pair-meta-label">기념일</span><span class="tag">'+dday+'</span></div>':'';
     const tagMarkup=p.tags.length?'<div class="pair-meta-tags"><span class="pair-meta-label">태그</span><div class="tag-list">'+p.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div></div>':'';
     const summary=anniversary+tagMarkup;
     const memo=p.relation.trim()?'<section class="pair-memo"><h2>메모</h2><div class="pair-wiki-copy">'+esc(p.relation)+'</div></section>':'';
-    return '<div class="pair-wiki-document"><header class="pair-wiki-nameplate"><h1>'+esc(p.name.trim()||'페어 이름')+'</h1></header>'+((mainCard||summary)?'<div class="pair-wiki-overview'+(mainCard&&summary?' has-both':'')+'">'+mainCard+(summary?'<div class="pair-wiki-summary">'+summary+'</div>':'')+'</div>':'')+((a||b)?'<div class="pair-character-grid'+(a&&b?'':' single')+'">'+a+b+'</div>':'')+memo+'</div>';
+    return '<div class="pair-wiki-document"><header class="pair-wiki-nameplate"><h1>'+esc(p.name.trim()||'페어 이름')+'</h1>'+(summary?'<div class="pair-wiki-summary">'+summary+'</div>':'')+'</header>'+commonCard+((a||b)?'<div class="pair-character-grid'+(a&&b?'':' single')+'">'+a+b+'</div>':'')+memo+'</div>';
   }
   function searchText(raw){
     const p=normalize(raw);

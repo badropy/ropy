@@ -369,3 +369,75 @@ button.admin-pin.is-pinned{color:var(--accent);background:color-mix(in srgb,var(
 }
 
 .wiki-world-toggle{color:var(--accent);font-size:12px;white-space:nowrap}.wiki-world-toggle::before{content:'펼치기'}.wiki-world-nav[open] .wiki-world-toggle::before{content:'접기'}
+    
+/* PAIRWIKI: compact, square, table-based encyclopedia layout using ROPY's own theme. */
+.wiki-world-block{
+  --wiki-rule:color-mix(in srgb,var(--accent) 44%,#fff);
+  border:1px solid var(--wiki-rule);margin:0 0 20px;background:white;min-width:0;
+}
+.wiki-world-block .wiki-world-heading{
+  margin:0;padding:9px 12px;text-align:center;font-size:17px;font-weight:700;letter-spacing:.01em;line-height:1.55;
+  background:color-mix(in srgb,var(--accent) 18%,white);color:var(--ink);border-bottom:1px solid var(--wiki-rule)
+}
+.wiki-world-block .wiki-world-nav{margin:0;border:0;border-radius:0;overflow:visible}
+.wiki-world-block .wiki-world-nav>summary{display:flex;justify-content:center;align-items:center;position:relative;min-height:36px;padding:7px 12px;gap:8px;background:#fff}
+.wiki-world-block .wiki-world-nav>summary:hover{background:color-mix(in srgb,var(--accent) 7%,white)}
+.wiki-world-block .wiki-world-toggle{font-size:13px;font-weight:700;color:var(--accent)}
+.wiki-world-block .wiki-world-toggle::before{content:'펼치기'}
+.wiki-world-block .wiki-world-nav[open] .wiki-world-toggle::before{content:'접기'}
+.wiki-world-block .wiki-world-current{font-size:12px;color:var(--muted);text-align:left;max-width:65%;overflow-wrap:anywhere}
+.wiki-world-block .wiki-world-current::before{content:'·';margin-right:7px}
+.wiki-world-block .wiki-world-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0;border-top:1px solid var(--wiki-rule);margin:0}
+.wiki-world-block .wiki-world-link{border:0;border-radius:0;border-right:1px solid var(--wiki-rule);border-bottom:1px solid var(--wiki-rule);min-height:37px;padding:7px 10px;color:var(--ink);background:#fff;justify-content:center;gap:7px;text-align:center}
+.wiki-world-block .wiki-world-link:nth-child(3n){border-right:0}
+.wiki-world-block .wiki-world-link:hover,.wiki-world-block .wiki-world-link.is-active{background:color-mix(in srgb,var(--accent) 17%,white)}
+.wiki-world-block .wiki-world-link.is-active{box-shadow:inset 0 -2px var(--accent)}
+.wiki-world-block .wiki-world-link small{font-size:11px;color:var(--muted)}
+.wiki-pair-list{border:1px solid color-mix(in srgb,var(--accent) 42%,white);background:white}
+.wiki-pair-list>.pair-folder-name{margin:0;padding:8px 12px;text-align:center;font-size:16px;background:color-mix(in srgb,var(--accent) 15%,white);border-bottom:1px solid color-mix(in srgb,var(--accent) 38%,white)}
+.wiki-pair-list .pair-grid{gap:0;grid-auto-rows:max-content}
+.wiki-pair-list .wiki-pair-entry{border:0;border-radius:0;border-bottom:1px solid color-mix(in srgb,var(--accent) 30%,white);border-right:1px solid color-mix(in srgb,var(--accent) 30%,white);box-shadow:none;background:white}
+.wiki-pair-list .wiki-pair-entry:hover{background:color-mix(in srgb,var(--accent) 7%,white)}
+.wiki-pair-list .wiki-pair-entry .pair-card-copy{padding:10px 12px;min-height:90px}
+.wiki-pair-entry .pair-card-heading h3{font-size:15px;line-height:1.45;letter-spacing:0}
+.wiki-pair-entry .pair-card-heading .pair-card-dday{font-size:11px}
+.wiki-pair-entry .pair-pin{position:static;float:left;width:19px;height:19px;border:0;background:transparent;box-shadow:none;margin:9px 0 0 6px}
+.wiki-pair-entry .pair-pin svg{width:13px;height:13px}
+.wiki-pair-entry .pair-card-copy p:empty,.wiki-pair-entry .tag-list:empty{display:none}
+.pair-wiki-document{--wiki-rule:color-mix(in srgb,var(--accent) 46%,white);gap:18px}
+.pair-wiki-nameplate{padding:0;border:1px solid var(--wiki-rule);border-top:3px solid var(--accent);border-radius:0;background:white;text-align:center}
+.pair-wiki-nameplate h1{font-size:clamp(19px,3.5vw,25px);line-height:1.4;margin:0;padding:11px 12px;color:var(--ink);background:color-mix(in srgb,var(--accent) 17%,white)}
+.pair-wiki-nameplate .pair-wiki-summary{padding:0;border:0;border-top:1px solid var(--wiki-rule);border-radius:0;text-align:left}
+.pair-wiki-nameplate .pair-anniversary,.pair-wiki-nameplate .pair-meta-tags{display:grid;grid-template-columns:28% minmax(0,1fr);align-items:stretch;margin:0;gap:0;min-height:34px}
+.pair-wiki-nameplate .pair-anniversary+.pair-meta-tags{border-top:1px solid var(--wiki-rule)}
+.pair-wiki-nameplate .pair-meta-label{display:grid;place-items:center;padding:5px 8px;color:var(--ink);background:color-mix(in srgb,var(--accent) 9%,white);border-right:1px solid var(--wiki-rule);font-weight:650;font-size:13px}
+.pair-wiki-nameplate .pair-anniversary>.tag{justify-self:start;align-self:center;margin:0 9px;padding:0;background:none;color:var(--accent);font-weight:700;font-size:13px}
+.pair-wiki-nameplate .pair-meta-tags .tag-list{align-self:center;padding:3px 9px;margin:0}
+.pair-wiki-nameplate .tag-list .tag{margin:0 5px 0 0;padding:1px 7px}
+.pair-wiki-document .pair-wiki-card,.pair-wiki-document .pair-prompt-panel{border-radius:0;border:1px solid var(--wiki-rule)}
+.pair-wiki-document .pair-character-grid{gap:12px;align-items:start}
+.pair-character-grid .pair-wiki-card-title{min-height:66px;padding:8px 10px;gap:2px;border-bottom:1px solid var(--wiki-rule);font-weight:700}
+.pair-name-primary{font-size:18px}.pair-name-foreign{font-size:13px}
+.pair-character-grid .pair-wiki-card>.pair-wiki-image{width:100%;height:auto;max-height:none;object-fit:contain}
+.pair-wiki-document .pair-wiki-table th,.pair-wiki-document .pair-wiki-table td{border-top:1px solid var(--wiki-rule);padding:7px 9px;line-height:1.5}
+.pair-wiki-document .pair-wiki-table th{width:31%;border-right:1px solid var(--wiki-rule);font-size:13px;font-weight:700;background:color-mix(in srgb,var(--accent) 13%,white);color:var(--ink)}
+.pair-wiki-document .pair-wiki-table td{font-size:13px}
+.pair-wiki-document .pair-wiki-fold{border-top-color:var(--wiki-rule)}
+.pair-wiki-document .pair-wiki-fold summary{background:color-mix(in srgb,var(--accent) 8%,white);padding:6px 10px}
+.pair-wiki-document .pair-character-column{gap:5px}
+.pair-wiki-document .pair-memo .pair-wiki-copy{border-radius:0;border-color:var(--wiki-rule)}
+.pair-wiki-document .pair-memo h2{margin:0 0 8px;font-size:17px;border-bottom:1px solid var(--wiki-rule);padding-bottom:5px}
+@media(min-width:761px){.wiki-pair-list .wiki-pair-entry:nth-child(3n){border-right:0}}
+@media(max-width:760px){
+  .wiki-world-block .wiki-world-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wiki-world-block .wiki-world-link:nth-child(3n){border-right:1px solid var(--wiki-rule)}
+  .wiki-world-block .wiki-world-link:nth-child(2n){border-right:0}
+  .wiki-pair-list .wiki-pair-entry:nth-child(2n){border-right:0}
+}
+@media(max-width:420px){
+  .wiki-pair-list .wiki-pair-entry .pair-card-copy{padding:8px 9px}
+  .wiki-pair-entry .pair-card-heading{gap:3px;flex-wrap:wrap}
+  .wiki-pair-entry .pair-card-dday{margin-left:0}
+  .pair-wiki-document{gap:13px}
+  .wiki-world-block{margin-bottom:15px}
+}

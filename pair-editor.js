@@ -12,7 +12,7 @@ function pairEditor(item){
   content.innerHTML='<div class="admin-toolbar"><h2>페어 '+(editing?'수정':'등록')+'</h2><button id="pairBack" type="button">목록으로</button></div><form id="pairForm">'+
     field('페어 이름','name','text',p.name,true)+
     folderEditorFields(folders,RopyOrganize.selected(x,publicData.settings,folders,'pairs'),'pairs')+
-    '<section class="pair-builder-section"><h3>대표 이미지</h3><div id="pairCoverControl"></div><div id="pairCoverFolds"></div><div id="pairCommonRows"></div></section>'+
+    '<section class="pair-builder-section"><h3>공통 프로필</h3><div id="pairCommonRows"></div><div id="pairCoverFolds"></div></section>'+
     '<div class="pair-builder-characters"><section class="pair-builder-section"><h3>캐릭터 A</h3>'+field('한글 이름','charKoA','text',RopyPair.profileNames(p.charKoA,p.charA,p.rowsA).ko)+field('외국어 이름','charA','text',RopyPair.profileNames(p.charKoA,p.charA,p.rowsA).foreign)+colorControl('colorA',p.colorA)+'<div id="pairImageA"></div><div id="pairFoldsA"></div><div id="pairRowsA"></div>'+promptFields('A')+'</section>'+
     '<section class="pair-builder-section"><h3>캐릭터 B</h3>'+field('한글 이름','charKoB','text',RopyPair.profileNames(p.charKoB,p.charB,p.rowsB).ko)+field('외국어 이름','charB','text',RopyPair.profileNames(p.charKoB,p.charB,p.rowsB).foreign)+colorControl('colorB',p.colorB)+'<div id="pairImageB"></div><div id="pairFoldsB"></div><div id="pairRowsB"></div>'+promptFields('B')+'</section></div>'+
     field('기념일','anniversary','date',p.anniversary)+field('메모','relation','textarea',p.relation)+field('태그 (쉼표 구분)','tags','text',p.tags.join(', '))+
@@ -95,9 +95,9 @@ function pairEditor(item){
     root.append(title.wrap,body.wrap,image.root,openLabel);
     return {root,read:preview=>({title:title.input.value.trim()||'더 보기',body:body.input.value,image:image.value(preview),open:open.checked})};
   }
-  const cover=mediaControl('대표 이미지',p.cover),imageA=mediaControl('A 이미지',p.imageA),imageB=mediaControl('B 이미지',p.imageB);
-  $('#pairCoverControl').append(cover.root);$('#pairImageA').append(imageA.root);$('#pairImageB').append(imageB.root);
-  const coverFolds=collection($('#pairCoverFolds'),'대표 이미지 아래 접기 영역','＋ 접기 추가',p.coverToggles,foldBlock);
+  const imageA=mediaControl('A 이미지',p.imageA),imageB=mediaControl('B 이미지',p.imageB);
+  $('#pairImageA').append(imageA.root);$('#pairImageB').append(imageB.root);
+  const coverFolds=collection($('#pairCoverFolds'),'공통 접기 영역','＋ 접기 추가',p.coverToggles,foldBlock);
   const foldsA=collection($('#pairFoldsA'),'이미지 아래 접기 영역','＋ 접기 추가',p.togglesA,foldBlock);
   const foldsB=collection($('#pairFoldsB'),'이미지 아래 접기 영역','＋ 접기 추가',p.togglesB,foldBlock);
   const commonRows=collection($('#pairCommonRows'),'페어 공통 표','＋ 항목 추가',p.commonRows,profileBlock);
@@ -105,7 +105,7 @@ function pairEditor(item){
   const rowsB=collection($('#pairRowsB'),'프로필 표','＋ 항목 추가',p.rowsB,profileBlock);
   function draft(preview=false){
     const v=name=>form.elements[name].value;
-    return {id:pairId,name:v('name').trim(),charA:v('charA').trim(),charKoA:v('charKoA').trim(),charB:v('charB').trim(),charKoB:v('charKoB').trim(),cover:cover.value(preview),imageA:imageA.value(preview),imageB:imageB.value(preview),
+    return {id:pairId,name:v('name').trim(),charA:v('charA').trim(),charKoA:v('charKoA').trim(),charB:v('charB').trim(),charKoB:v('charKoB').trim(),cover:p.cover,imageA:imageA.value(preview),imageB:imageB.value(preview),
       commonRows:commonRows.read(preview).filter(r=>r.label||r.value.trim()),rowsA:rowsA.read(preview).filter(r=>r.label||r.value.trim()),rowsB:rowsB.read(preview).filter(r=>r.label||r.value.trim()),
       coverToggles:coverFolds.read(preview).filter(t=>t.body.trim()||t.image),togglesA:foldsA.read(preview).filter(t=>t.body.trim()||t.image),togglesB:foldsB.read(preview).filter(t=>t.body.trim()||t.image),
       promptAppearanceA:v('promptAppearanceA'),promptCostumeA:v('promptCostumeA'),promptAppearanceB:v('promptAppearanceB'),promptCostumeB:v('promptCostumeB'),
