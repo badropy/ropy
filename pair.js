@@ -130,7 +130,7 @@ const RopyPair=(()=>{
     const pin=pinned?'<span class="pair-pin" title="고정된 페어" role="img" aria-label="고정된 페어">'+RopyOrganize.pinIcon+'</span>':'';
     const name='<h3>'+esc(raw.name||'페어 이름')+'</h3>';
     const heading=compact?pin+name:name+(dday?'<span class="pair-card-dday">♡'+dday+'</span>':'');
-    return '<'+tag+' class="pair-card wiki-pair-entry'+(current?' is-current':'')+'"'+attrs+'>'+(compact?'':pin)+'<div class="pair-card-copy"><div class="pair-card-heading">'+heading+'</div>'+(compact?'':'<p>'+esc([raw.charA||raw.charKoA,raw.charB||raw.charKoB].filter(Boolean).join(' × '))+'</p>')+'</div></'+tag+'>';
+    return '<'+tag+' class="pair-card wiki-pair-entry'+(current?' is-current':'')+'"'+attrs+'>'+(compact?'':pin)+'<div class="pair-card-copy"><div class="pair-card-heading">'+heading+'</div>'+(compact?'':'<p>'+esc([str(raw.charKoA).trim(),str(raw.charKoB).trim()].filter(Boolean).join(' × '))+'</p>')+'</div></'+tag+'>';
   }
   function worldList(group,settings={},options={}){
     const entries=RopyOrganize.orderPairs(settings,arr(group.entries)),preview=Boolean(options.preview),compact=Boolean(options.currentId);
