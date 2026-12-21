@@ -513,6 +513,33 @@
       "tags": [
         "ARCH"
       ]
+    },
+    {
+      "id": "96900636-10e8-45e2-bda2-dee0814c6839",
+      "name": "덴치",
+      "charA": "HONG YEJUN | 홍예준",
+      "charKoA": "EDEN",
+      "charB": "YU JAEI | 유재이",
+      "charKoB": "GLITCH",
+      "cover": "",
+      "imageA": "",
+      "imageB": "",
+      "commonRows": [],
+      "rowsA": [],
+      "rowsB": [],
+      "coverToggles": [],
+      "togglesA": [],
+      "togglesB": [],
+      "promptAppearanceA": "",
+      "promptCostumeA": "",
+      "promptAppearanceB": "",
+      "promptCostumeB": "",
+      "folderId": "legacy-folder-arch",
+      "colorA": "",
+      "colorB": "",
+      "anniversary": "",
+      "relation": "",
+      "tags": []
     }
   ],
   "posts": [
