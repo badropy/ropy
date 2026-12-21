@@ -291,6 +291,85 @@
       ],
       "charKoA": "DANTE",
       "charKoB": "DOHA"
+    },
+    {
+      "id": "4d462ea6-f0bd-4721-b497-3510770c9296",
+      "name": "산타레이번",
+      "charA": "LEE TAEYANG | 이태양",
+      "charKoA": "SANTA",
+      "charB": "LEE BOREUM | 이보름",
+      "charKoB": "RAVEN",
+      "cover": "",
+      "imageA": "uploads/d746315c-067c-4c55-a9b7-9e927659ce57.png",
+      "imageB": "uploads/7162b84a-74d0-4da0-bc5e-6a261695be71.png",
+      "commonRows": [],
+      "rowsA": [
+        {
+          "label": "이름",
+          "value": "이태양"
+        },
+        {
+          "label": "나이",
+          "value": "35세 (신체나이 24.5세)"
+        },
+        {
+          "label": "신장",
+          "value": "189cm"
+        },
+        {
+          "label": "속성",
+          "value": "얼음 속성 SS급 센티넬"
+        },
+        {
+          "label": "소속",
+          "value": "아크프리마"
+        },
+        {
+          "label": "서로의 관계",
+          "value": "형"
+        }
+      ],
+      "rowsB": [
+        {
+          "label": "이름",
+          "value": "이보름"
+        },
+        {
+          "label": "나이",
+          "value": "25세"
+        },
+        {
+          "label": "신장",
+          "value": "175cm"
+        },
+        {
+          "label": "속성",
+          "value": "얼음 속성 가이드"
+        },
+        {
+          "label": "소속",
+          "value": "무소속 ▶ 산타 직속"
+        },
+        {
+          "label": "서로의 관계",
+          "value": "...동생"
+        }
+      ],
+      "coverToggles": [],
+      "togglesA": [],
+      "togglesB": [],
+      "promptAppearanceA": "boy, adult, aged up, pale skin, toned male, very handsome, 2::short black hair, wolf cut, curtained bangs with asymmetric white streaks, parted hair, middle part::, -2::asymmetrical bangs::, 2::tsurime, brown eyes::, tall,",
+      "promptCostumeA": "white dress shirt, black tie, open black military uniform with gold trim,black pants, black combat boots,",
+      "promptAppearanceB": "boy, pale skin, aged up, bishounen, brown left eye, black hair, tsurime, short hair, pixie cut, hair between eyes, 0.3::soft wave hair::, thin eyebrows, slender, 2::white medical eyepatch over right eyeslender::,",
+      "promptCostumeB": "over size white dress shirt, black pants,",
+      "folderId": "legacy-folder-arch",
+      "colorA": "#dae8fb",
+      "colorB": "#9ea9ff",
+      "anniversary": "2026-08-11",
+      "relation": "",
+      "tags": [
+        "ARCH"
+      ]
     }
   ],
   "posts": [
