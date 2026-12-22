@@ -856,3 +856,25 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
   #richPostEditor .post-toolbar-status{font-size:11px;padding:1px 2px;margin:0;max-height:64px;overflow:auto}
   #richPostEditor .post-rich-edit{scroll-margin-top:64px}
 }
+
+/* Keep the admin grid inside the viewport, including the touch editor's wide tool strip. */
+.admin-body .admin-layout,
+.admin-body .admin-layout > *,
+.admin-body #content,
+.admin-body #entryForm,
+.admin-body .field,
+.admin-body .form-grid > *,
+.admin-body #richPostEditor{min-width:0;max-width:100%}
+.admin-body .field :is(input,textarea,select){min-width:0;max-width:100%}
+.admin-body .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-body .admin-status{overflow-wrap:anywhere}
+@media(max-width:760px){
+  .admin-body .admin-layout,
+  .admin-body .form-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(pointer:coarse){
+  #richPostEditor .post-toolbar-slot,
+  #richPostEditor .post-toolbar{min-width:0;max-width:100%}
+  #richPostEditor .post-toolbar-tools{contain:inline-size;max-width:100%}
+  #richPostEditor .post-toolbar-controls{width:100%;min-width:0;max-width:100%}
+}
