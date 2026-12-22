@@ -792,8 +792,22 @@
         }
       ],
       "coverToggles": [],
-      "togglesA": [],
-      "togglesB": [],
+      "togglesA": [
+        {
+          "title": "SD",
+          "body": "",
+          "image": "uploads/2bc5ea9f-4224-4afd-8da3-8503fe155236.png",
+          "open": false
+        }
+      ],
+      "togglesB": [
+        {
+          "title": "SD",
+          "body": "",
+          "image": "uploads/4823b5ca-9e80-42db-9260-18d7b90dfeaa.png",
+          "open": false
+        }
+      ],
       "promptAppearanceA": "준비중",
       "promptCostumeA": "준비중",
       "promptAppearanceB": "준비중",
