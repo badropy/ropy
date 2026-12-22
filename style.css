@@ -890,3 +890,9 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
 .admin-body .tag-picker-choice:not(.search-form button):hover,.admin-body .tag-picker-choice:not(.search-form button):active{background:#eeeef8;border-color:#dedef0}
 .admin-body .tag-picker-empty{font-size:12px;color:var(--muted);padding:4px}
 @media(pointer:coarse){.admin-body .tag-picker-choice:not(.search-form button){min-height:34px}.admin-body .tag-picker-toggle:not(.search-form button){min-height:28px;top:5px}}
+
+/* Icon-only scroll-to-top action at the end of a readable post. */
+.ropstype-article-body button.post-top-button:not(.search-form button){display:flex;width:44px;height:44px;margin:22px auto 0;padding:0;align-items:center;justify-content:center;border:0;background:transparent;color:var(--accent);box-shadow:none}
+.ropstype-article-body button.post-top-button:not(.search-form button):hover,.ropstype-article-body button.post-top-button:not(.search-form button):active{background:transparent;color:color-mix(in srgb,var(--accent) 75%,var(--ink))}
+.post-top-button svg{width:21px;height:21px;stroke-width:1.8}
+@media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .post-top-button,.ropy-pointer .post-top-button *{cursor:var(--ropy-cursor-active),pointer!important}}

@@ -345,6 +345,13 @@ function bindPostShare(button,status,post){
     timer=setTimeout(()=>{button.classList.remove('is-copied');status.textContent=''},1600);
   });
 }
+function appendPostTopButton(body){
+  const button=document.createElement('button');
+  button.type='button';button.className='post-top-button';button.setAttribute('aria-label','맨 위로 이동');
+  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>';
+  button.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+  body.after(button);
+}
 function article(id){
   const p=data.posts.find(x=>x.id===id);if(!p)return notFound();
   const locked=protectedPost(p);
@@ -352,11 +359,11 @@ function article(id){
   app.innerHTML='<section class="page ropstype-page ropstype-article-page">'+ropstypeHeader(true)+'<div class="article ropstype-article-body"><a class="back" href="'+e(feedLink(group?group.id:null,feedPageForPost(p,group)))+'">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="post-detail-actions"><div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div><button type="button" class="post-share" aria-label="글 링크 복사" title="글 링크 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7M14 11a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/></svg></button><span class="screen-reader post-share-status" role="status"></span></div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</div></section>';
   mountSearch(app.querySelector('.search-slot'));
   bindPostShare(app.querySelector('.post-share'),app.querySelector('.post-share-status'),p);
-  if(!locked)RopyPost.render(app.querySelector('#postBody'),p.body,p.bodyFormat);
+  if(!locked){const body=app.querySelector('#postBody');RopyPost.render(body,p.body,p.bodyFormat);appendPostTopButton(body)}
   if(locked){
     const form=app.querySelector('#unlock-form'),status=app.querySelector('#unlock-status'),panel=app.querySelector('.protected-panel');
     form.addEventListener('submit',async evt=>{evt.preventDefault();const input=form.elements.password,button=form.querySelector('button');let password=input.value;input.value='';button.disabled=true;status.textContent='확인 중…';
-      try{const body=await RopyCrypto.decrypt(p.encrypted,password,p.id);if(!panel.isConnected)return;const article=document.createElement('article');RopyPost.render(article,body,p.bodyFormat,true);const relock=document.createElement('button');relock.className='relock-btn';relock.textContent='다시 잠그기';relock.onclick=()=>{article.textContent='';render()};panel.replaceWith(relock,article)}
+      try{const body=await RopyCrypto.decrypt(p.encrypted,password,p.id);if(!panel.isConnected)return;const article=document.createElement('article');RopyPost.render(article,body,p.bodyFormat,true);const relock=document.createElement('button');relock.className='relock-btn';relock.textContent='다시 잠그기';relock.onclick=()=>{article.textContent='';render()};panel.replaceWith(relock,article);appendPostTopButton(article)}
       catch{status.textContent='비밀번호가 맞지 않거나 보호글 데이터가 손상되었습니다.';if(panel.isConnected)input.focus()}finally{password='';button.disabled=false}
     });
   }
