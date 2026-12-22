@@ -64,12 +64,16 @@ function bindWorldDirectory(){
 }
 const pairWikiHeader=detail=>"<div class=\"feed-header pairwiki-header\"><h1 class=\"pairwiki-wordmark\" aria-label=\"PAIRWIKI\"><span class=\"pairwiki-mark\" aria-hidden=\"true\"><svg viewBox=\"0 0 44 44\" aria-hidden=\"true\"><path d=\"M10 32 36 21M17 29 11 13M23 26 20 17M23 26 26 34\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" fill=\"none\"/><g fill=\"var(--paper)\" stroke=\"currentColor\" stroke-width=\"3.2\"><circle cx=\"10\" cy=\"32\" r=\"4.1\"/><circle cx=\"11\" cy=\"13\" r=\"4.1\"/><circle cx=\"20\" cy=\"17\" r=\"4.1\"/><circle cx=\"36\" cy=\"21\" r=\"4.1\"/></g></svg></span><span class=\"pairwiki-signature\">pairwiki<span class=\"pairwiki-dot\">.</span></span></h1><div class=\"search-slot\"></div></div>".replace(detail?/<h1\b|<\/h1>/g:/$^/g,m=>m==='<h1'?'<div':'</div>');
 const ropstypeHeader=detail=>"<div class=\"feed-header\"><h1 class=\"feed-wordmark\" aria-label=\"ROPSTYPE\">R<span>O</span>PSTYPE<span class=\"feed-dot\">.</span></h1><div class=\"search-slot\"></div></div>".replace(detail?/<h1\b|<\/h1>/g:/$^/g,m=>m==='<h1'?'<div':'</div>');
+// Always reserve the same strip below the PAIRWIKI header, including the unselected index.
+function pairWikiMeta(group,detail=false){
+  return '<div class="pairwiki-meta">'+(detail?'<a class="back" href="'+e(worldLink(group.id))+'">‹ '+routes.pairs+'</a>':group?'<p class="sub pairwiki-count">'+group.entries.length+'개의 기록</p>':'')+'</div>';
+}
 function pairList(id){
   const groups=worldGroups();
   const active=id.startsWith('world:')&&groups.some(f=>f.id===id.slice(6))?id.slice(6):null;
   const group=groups.find(f=>f.id===active);
   const body=group?'<div class="wiki-world-rosters">'+RopyPair.worldList(group,data.settings)+'</div>':!groups.length?empty('아직 등록된 세계관이 없어요.','heart'):'';
-  app.innerHTML='<section class="page pair-directory">'+pairWikiHeader(false)+(group?'<p class="sub pairwiki-count">'+group.entries.length+'개의 기록</p>':'')+worldDirectory(groups,active)+body+'</section>';
+  app.innerHTML='<section class="page pair-directory">'+pairWikiHeader(false)+pairWikiMeta(group)+worldDirectory(groups,active)+body+'</section>';
   mountSearch(app.querySelector('.search-slot'));bindWorldDirectory();setupFolderScrollbars('pairs');
 }
 // ROPSTYPE: a folder is a channel, and a channel must be selected before showing posts.
@@ -321,7 +325,7 @@ function pair(id){
   const groups=worldGroups(),group=groups.find(f=>f.entries.some(x=>x.id===id))||{id:'',name:'미분류',entries:[p]};
   // Each newly entered detail starts closed; refreshes of that document retain the toggle.
   if(app.querySelector('.pair-document')?.dataset.pairId!==id)worldNavState.detail=false;
-  app.innerHTML='<section class="page pair-document" data-pair-id="'+e(id)+'">'+pairWikiHeader(true)+'<a class="back" href="'+e(worldLink(group.id))+'">‹ '+routes.pairs+'</a>'+worldDirectory(groups,group.id,'detail')+RopyPair.worldList(group,data.settings,{currentId:id})+RopyPair.render(p)+'</section>';
+  app.innerHTML='<section class="page pair-document" data-pair-id="'+e(id)+'">'+pairWikiHeader(true)+pairWikiMeta(group,true)+worldDirectory(groups,group.id,'detail')+RopyPair.worldList(group,data.settings,{currentId:id})+RopyPair.render(p)+'</section>';
   mountSearch(app.querySelector('.search-slot'));bindWorldDirectory();setupFolderScrollbars('pairs');RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app);
 }
 function bindPostShare(button,status,id){
