@@ -33,9 +33,10 @@ const RopyOrganize=(()=>{
     const valid=new Set(arr(pairs).map(p=>p.id));
     return [...new Set(arr(settings.pinnedPairIds).filter(id=>typeof id==='string'&&valid.has(id)))];
   }
+  // Non-pinned records keep creation order: newly saved pairs are appended.
   function orderPairs(settings={},pairs=[]){
     const ids=pinnedPairIds(settings,pairs),byId=new Map(arr(pairs).map(p=>[p.id,p])),pinned=new Set(ids);
-    return [...ids.map(id=>byId.get(id)),...arr(pairs).slice().reverse().filter(p=>!pinned.has(p.id))];
+    return [...ids.map(id=>byId.get(id)),...arr(pairs).filter(p=>!pinned.has(p.id))];
   }
   function togglePairPin(settings={},pairs=[],id){
     const ids=pinnedPairIds(settings,pairs);
