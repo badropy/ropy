@@ -132,23 +132,25 @@ function feedList(id='',requestedPage=1){
   const selector=app.querySelector('#archiveCategory');if(selector)selector.onchange=()=>{archiveFilter=selector.value;const first=feedLink(active);if(location.hash!==first)location.hash=first;else feedList(id,1)};
 }
 function bindFeedChannels(gallery=false){
-  const nav=app.querySelector('.feed-channels'),strip=nav?.parentElement;if(!nav||!strip)return;
+  const nav=app.querySelector(gallery?'.ropsta-switch-channels':'.feed-channels:not(.ropsta-switch-channels)'),strip=nav?.parentElement;if(!nav||!strip)return;
   nav.scrollLeft=gallery?galleryChannelScrollLeft:feedChannelScrollLeft;
   // Keep the freshly selected channel visible, without moving the page itself.
   const current=nav.querySelector('.is-active');
   if(current){
     const outer=nav.getBoundingClientRect(),inner=current.getBoundingClientRect();
     const max=Math.max(0,nav.scrollWidth-nav.clientWidth);
-    const edge=outer.right-(nav.scrollLeft<max-1?32:0);
-    const leftEdge=outer.left+(nav.scrollLeft>1?32:0);
+    const fade=parseFloat(getComputedStyle(strip).getPropertyValue('--channel-edge-fade'))||32;
+    const edge=outer.right-(nav.scrollLeft<max-1?fade:0);
+    const leftEdge=outer.left+(nav.scrollLeft>1?fade:0);
     if(inner.left<leftEdge+4)nav.scrollLeft-=leftEdge+4-inner.left;
     else if(inner.right>edge)nav.scrollLeft+=inner.right-edge+4;
   }
   function update(){
     if(!nav.isConnected)return;
-    if(gallery)galleryChannelScrollLeft=nav.scrollLeft;else feedChannelScrollLeft=nav.scrollLeft;
-    strip.classList.toggle('has-more-left',nav.scrollLeft>2);
-    strip.classList.toggle('has-more-right',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2);
+    const max=Math.max(0,nav.scrollWidth-nav.clientWidth),left=Math.min(max,Math.max(0,nav.scrollLeft));
+    if(gallery)galleryChannelScrollLeft=left;else feedChannelScrollLeft=left;
+    strip.classList.toggle('has-more-left',max>2&&left>2);
+    strip.classList.toggle('has-more-right',max-left>2);
   }
   nav.addEventListener('scroll',update,{passive:true});
   // Mouse wheels scroll sideways only while there is more rail in that direction.
