@@ -139,7 +139,14 @@
     ],
     "ropyLink": {
       "ownImage": "uploads/108e2e4b-e1e4-4c3f-a041-028c6ed6fb28.jpg",
-      "friends": []
+      "friends": [
+        {
+          "id": "2f725740-0d90-4e56-b459-03817d6ea11d",
+          "title": "별사탕",
+          "url": "https://xn--bm3bm5ev4s.love/",
+          "image": "https://iwbwgnwcolhzpnmbmvxv.supabase.co/storage/v1/object/public/media/885173a1-3e2a-42e9-85db-a5ac05712142/b97cbd57-92eb-4002-8bee-351b595711d8.webp"
+        }
+      ]
     }
   },
   "pairs": [
