@@ -21,6 +21,7 @@ function pairEditor(item){
   const form=$('#pairForm'),panel=$('#pairPreviewPanel'),previewContent=$('#pairPreviewContent');
   const mediaMap=new Map();let previewTimer=0;
   bindFolderEditor(form,folders);
+  bindTagPicker(form,'pairs');
   for(const key of ['colorA','colorB']){
     const picker=form.elements[key],fallback=form.elements[key+'Default'];
     picker.addEventListener('input',()=>{fallback.checked=false;changePreview()});

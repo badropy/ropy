@@ -43,6 +43,75 @@ async function refresh(){const a=await readFile(pub,'data.json',defaults);public
 $('#loginForm').addEventListener('submit',async ev=>{ev.preventDefault();if(busy)return;const fd=new FormData(ev.target);token=String(fd.get('token')).trim();ev.target.elements.token.value='';setBusy(true);msg('GitHub 저장소 확인 중…','','#loginStatus');try{pub=await repo(await siteRepository());await refresh();$('#login').hidden=true;$('#dashboard').hidden=false;$('#logout').hidden=false;show('posts');msg('연결 완료. 변경 사항을 저장하면 GitHub에 반영됩니다.','good')}catch(error){token='';pub=null;msg('연결 실패: '+error.message+'\n토큰의 유효기간과 저장소 권한을 확인해 주세요.','error','#loginStatus')}finally{setBusy(false)}});
 $('#logout').onclick=()=>{if(busy){alert('저장 중입니다. 잠시만 기다려 주세요.');return}++deploymentGeneration;deploymentMessage('');token='';sharedSecret='';pub=null;publicData=structuredClone(defaults);publicSHA='';rememberAdminFolderState();content.replaceChildren();$('#dashboard').hidden=true;$('#login').hidden=false;$('#logout').hidden=true;msg('로그아웃했습니다.','','#loginStatus')};
 $('#side').addEventListener('click',ev=>{const b=ev.target.closest('button[data-tab]');if(b&&!busy)show(b.dataset.tab)});
+
+// Reuse tags from saved records without changing the comma-separated storage format.
+function tagChoiceKey(value){return String(value??'').trim().normalize('NFKC').toLocaleLowerCase()}
+function previousTags(data,section){
+  const groups=[section,...['posts','pairs','images'].filter(name=>name!==section)];
+  const unique=new Map();
+  for(const name of groups)for(const row of [...(Array.isArray(data[name])?data[name]:[])].reverse()){
+    for(const value of Array.isArray(row.tags)?row.tags:[]){
+      if(typeof value!=='string')continue;
+      const tag=value.trim(),key=tagChoiceKey(tag);
+      if(key&&!tag.includes(',')&&!unique.has(key))unique.set(key,tag);
+    }
+  }
+  return [...unique.values()];
+}
+function tagChoices(known,value,search){
+  const pieces=String(value??'').split(',');const query=search?tagChoiceKey(pieces.pop()):'';
+  const selected=new Set(pieces.map(tagChoiceKey).filter(Boolean));
+  return known.filter(tag=>!selected.has(tagChoiceKey(tag))&&(!query||tagChoiceKey(tag).includes(query)));
+}
+function addPreviousTag(value,tag,search){
+  const parts=String(value??'').split(',').map(s=>s.trim());
+  if(search)parts.pop();
+  const selected=parts.filter(Boolean);
+  if(!selected.some(s=>tagChoiceKey(s)===tagChoiceKey(tag)))selected.push(tag);
+  return selected.join(', ');
+}
+function bindTagPicker(form,section){
+  const input=form.elements.tags,label=input?.closest('label.field'),known=previousTags(publicData,section);
+  if(!label||!known.length)return;
+  input.autocomplete='off';
+  const wrapper=document.createElement('div');wrapper.className='tag-picker-field';
+  label.replaceWith(wrapper);wrapper.append(label);
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='tag-picker-toggle';toggle.textContent='기존 태그';toggle.setAttribute('aria-expanded','false');
+  const panel=document.createElement('div');panel.className='tag-picker-panel';panel.id=form.id+'-previous-tags';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','이전에 사용한 태그');
+  toggle.setAttribute('aria-controls',panel.id);wrapper.append(toggle,panel);
+  let open=false,search=false,applying=false;
+  function close(){open=false;panel.hidden=true;toggle.setAttribute('aria-expanded','false')}
+  function draw(){
+    if(!open)return;
+    const choices=tagChoices(known,input.value,search);
+    panel.replaceChildren();
+    if(!choices.length){
+      const empty=document.createElement('span');empty.className='tag-picker-empty';empty.textContent='추가할 기존 태그가 없어요.';panel.append(empty);
+    }else for(const tag of choices){
+      const chip=document.createElement('button');chip.type='button';chip.className='tag-picker-choice';chip.textContent=tag;chip.disabled=busy;
+      chip.addEventListener('click',()=>{
+        if(busy||input.disabled)return;
+        input.value=addPreviousTag(input.value,tag,search);
+        search=false;applying=true;input.dispatchEvent(new Event('input',{bubbles:true}));applying=false;
+        draw();
+      });
+      panel.append(chip);
+    }
+    panel.hidden=false;toggle.setAttribute('aria-expanded','true');
+  }
+  toggle.addEventListener('click',()=>{if(busy)return;if(open)return close();search=false;open=true;draw()});
+  function typed(){
+    if(applying||busy)return;
+    const last=input.value.split(',').pop().trim();
+    if(last&&tagChoices(known,input.value,true).length){search=true;open=true;draw()}
+    else if(open&&!search){draw()}
+    else close();
+  }
+  input.addEventListener('input',event=>{if(!event.isComposing)typed()});
+  input.addEventListener('compositionend',typed);
+  wrapper.addEventListener('keydown',event=>{if(event.key==='Escape'&&open){event.preventDefault();close();toggle.focus()}});
+}
+
 function field(label,name,type='text',value='',required=false,extra=''){return '<label class="field"><span>'+e(label)+'</span>'+(type==='textarea'?'<textarea name="'+name+'" '+(required?'required':'')+'>'+e(value)+'</textarea>':'<input name="'+name+'" type="'+type+'" value="'+e(value)+'" '+(required?'required':'')+(type==='password'?' autocomplete="off"':'')+'>')+extra+'</label>'}
 function options(label,name,values,value=''){return '<label class="field"><span>'+e(label)+'</span><select name="'+name+'">'+values.map(([key,label])=>'<option value="'+e(key)+'" '+(String(key)===String(value)?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></label>'}
 const pairOptions=()=>[['','연결 안 함'],...publicData.pairs.map(p=>[p.id,p.name])];
@@ -148,7 +217,7 @@ function editor(tab,item,unlocked=null){rememberAdminFolderState();if(tab==='pai
     const privacy=options('공개 범위','visibility',[['public','공개'],['shared','보호글 — 공통 비밀번호'],['individual','보호글 — 개별 비밀번호']],mode)+(editing?'<p id="visibilityNotice" class="callout" hidden></p>':'');
     fields=privacy+'<div id="individualFields" '+(mode==='individual'?'':'hidden')+'>'+field(mode==='individual'?'새 개별 비밀번호 (선택)':'개별 비밀번호','newPassword','password','',false,'<small>4자 이상. 분실 시 복구할 수 없습니다.'+(mode==='individual'?' 비워 두면 기존 비밀번호를 유지합니다.':'')+'</small>')+field('비밀번호 확인','confirmPassword','password','')+'</div><div id="sharedFields" '+(mode==='shared'?'':'hidden')+'>'+(publicData.settings.sharedPassword?(sharedSecret?'<p class="callout">이 세션에서 공통 비밀번호를 확인했습니다.</p>':field('공통 비밀번호','sharedInput','password','',false)):'<p class="callout">먼저 홈 설정에서 공통 비밀번호를 등록해 주세요.</p>')+'</div>'+field('제목','title','text',x.title,true)+'<div class="form-grid">'+field('작성일','date','date',x.date||date())+options('카테고리','category',[['','미분류'],...categories.map(c=>[c,c])],categoryValue)+field('태그 (쉼표 구분)','tags','text',(x.tags||[]).join(', '))+'</div>'+folderFields+feedCoverFields(x)+'<div class="post-body-field"><div class="post-body-label">본문</div><div class="info-editor-rich" id="richPostEditor"></div></div><button type="button" id="preview">미리보기</button><section class="pair-preview-panel" id="previewBox" hidden><div class="post-preview-heading"></div><article id="postPreviewBody"></article></section>';
   }else fields=field('이미지 제목','title','text',x.title,true)+imageField('url','이미지 URL',x.url)+field('태그 (쉼표 구분)','tags','text',(x.tags||[]).join(', '))+folderFields;
-  content.innerHTML='<div class="admin-toolbar"><h2>'+typeName[tab]+' '+(editing?'수정':'등록')+'</h2><button id="backList">목록으로</button></div><form id="entryForm">'+fields+'<div class="editor-actions"><button type="button" id="cancel">취소</button><button class="primary" type="submit">저장</button></div></form>';const form=$('#entryForm');bindFolderEditor(form,folders);const originalMode=editing&&isProtected(x)?x.passwordMode||'individual':'public';const mode=()=>form.elements.visibility?.value||'public';const rich=tab==='posts'?postRichEditor($('#richPostEditor'),unlocked?.body??(isProtected(x)?'':x.body),x.bodyFormat,mode):null;
+  content.innerHTML='<div class="admin-toolbar"><h2>'+typeName[tab]+' '+(editing?'수정':'등록')+'</h2><button id="backList">목록으로</button></div><form id="entryForm">'+fields+'<div class="editor-actions"><button type="button" id="cancel">취소</button><button class="primary" type="submit">저장</button></div></form>';const form=$('#entryForm');bindFolderEditor(form,folders);bindTagPicker(form,tab);const originalMode=editing&&isProtected(x)?x.passwordMode||'individual':'public';const mode=()=>form.elements.visibility?.value||'public';const rich=tab==='posts'?postRichEditor($('#richPostEditor'),unlocked?.body??(isProtected(x)?'':x.body),x.bodyFormat,mode):null;
   if(tab==='posts')form.querySelector('[data-clear-feed-cover]').onclick=()=>{form.elements.feedCover.value='';form.elements.feedCoverFile.value='';msg('대표 이미지를 제거했습니다. 글을 저장하면 반영됩니다.')};
   const close=()=>{if(confirm('현재 편집을 종료할까요? 저장하지 않은 변경 사항은 사라집니다.'))show(tab)};$('#backList').onclick=close;$('#cancel').onclick=close;
   if(tab==='posts'){const change=()=>{const selected=mode();$('#individualFields').hidden=selected!=='individual';$('#sharedFields').hidden=selected!=='shared';form.elements.newPassword.required=selected==='individual'&&originalMode!=='individual';form.elements.confirmPassword.required=selected==='individual'&&originalMode!=='individual';if(form.elements.sharedInput)form.elements.sharedInput.required=selected==='shared';const notice=$('#visibilityNotice');if(notice){notice.hidden=selected===originalMode;notice.textContent=selected==='public'?'공개로 전환하면 본문과 본문 이미지가 공개됩니다.':'보호글로 전환하면 현재 본문은 암호화되지만 이전 공개 Git 기록, 이미 공개된 이미지 및 외부 이미지 주소는 숨겨지지 않습니다.'}rich.updateMode()};form.elements.visibility.onchange=change;change()}

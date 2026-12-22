@@ -878,3 +878,15 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
   #richPostEditor .post-toolbar-tools{contain:inline-size;max-width:100%}
   #richPostEditor .post-toolbar-controls{width:100%;min-width:0;max-width:100%}
 }
+
+/* Saved tag picker: compact toggle and a bounded, wrapping suggestion list. */
+.admin-body .tag-picker-field{position:relative;min-width:0;max-width:100%;align-self:start}
+.admin-body .tag-picker-field>.field{min-width:0}
+.admin-body .tag-picker-toggle:not(.search-form button){position:absolute;top:8px;right:0;padding:2px 8px;font-size:11px;line-height:1.5;min-height:24px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.admin-body .tag-picker-toggle[aria-expanded=true]:not(.search-form button){background:#eeeef8;border-color:#dedef0}
+.admin-body .tag-picker-panel{display:flex;align-content:flex-start;align-items:flex-start;flex-wrap:wrap;gap:6px;padding:8px;margin:-4px 0 10px;max-height:136px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:9px;background:var(--soft)}
+.admin-body .tag-picker-panel[hidden]{display:none}
+.admin-body .tag-picker-choice:not(.search-form button){font-size:12px;line-height:1.4;padding:6px 10px;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:20px;color:var(--accent);background:white}
+.admin-body .tag-picker-choice:not(.search-form button):hover,.admin-body .tag-picker-choice:not(.search-form button):active{background:#eeeef8;border-color:#dedef0}
+.admin-body .tag-picker-empty{font-size:12px;color:var(--muted);padding:4px}
+@media(pointer:coarse){.admin-body .tag-picker-choice:not(.search-form button){min-height:34px}.admin-body .tag-picker-toggle:not(.search-form button){min-height:28px;top:5px}}
