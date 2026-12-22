@@ -328,8 +328,8 @@ function pair(id){
   app.innerHTML='<section class="page pair-document" data-pair-id="'+e(id)+'">'+pairWikiHeader(true)+pairWikiMeta(group,true)+worldDirectory(groups,group.id,'detail')+RopyPair.worldList(group,data.settings,{currentId:id})+RopyPair.render(p)+'</section>';
   mountSearch(app.querySelector('.search-slot'));bindWorldDirectory();setupFolderScrollbars('pairs');RopyPair.applyColors(app,data.settings.theme);RopyPair.bindCopies(app);
 }
-function bindPostShare(button,status,id){
-  const url=new URL(location.href);url.search='';url.hash=link('text',id);
+function bindPostShare(button,status,post){
+  const url=new URL(RopyPostRoutes.shareURL(location,post));
   let timer;
   button.addEventListener('click',async()=>{
     let copied=false;
@@ -351,7 +351,7 @@ function article(id){
   const group=feedGroups().find(g=>g.entries.some(x=>x.id===p.id));
   app.innerHTML='<section class="page ropstype-page ropstype-article-page">'+ropstypeHeader(true)+'<div class="article ropstype-article-body"><a class="back" href="'+e(feedLink(group?group.id:null,feedPageForPost(p,group)))+'">‹ '+routes.texts+'</a>'+header(p.category||'Text',p.title,[pairName(p.pairId),p.date].filter(Boolean).join(' · '))+'<div class="post-detail-actions"><div class="tag-list">'+tags(p.tags)+lockBadge(p)+'</div><button type="button" class="post-share" aria-label="글 링크 복사" title="글 링크 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7M14 11a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/></svg></button><span class="screen-reader post-share-status" role="status"></span></div>'+(locked?'<div class="protected-panel"><div class="protected-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><h2>비밀번호가 필요한 글입니다.</h2><p>비밀번호를 입력하면 본문을 열람할 수 있어요.</p><form id="unlock-form"><label class="screen-reader" for="post-password">글 비밀번호</label><input id="post-password" name="password" type="password" placeholder="비밀번호" required autocomplete="off"><button class="primary" type="submit">열람하기</button></form><p id="unlock-status" role="status"></p></div>':'<article id="postBody"></article>')+'</div></section>';
   mountSearch(app.querySelector('.search-slot'));
-  bindPostShare(app.querySelector('.post-share'),app.querySelector('.post-share-status'),p.id);
+  bindPostShare(app.querySelector('.post-share'),app.querySelector('.post-share-status'),p);
   if(!locked)RopyPost.render(app.querySelector('#postBody'),p.body,p.bodyFormat);
   if(locked){
     const form=app.querySelector('#unlock-form'),status=app.querySelector('#unlock-status'),panel=app.querySelector('.protected-panel');
@@ -382,8 +382,28 @@ function renderSiteLock(key){
   }catch{if(form.isConnected){status.textContent='비밀번호를 다시 확인해 주세요.';input.focus()}}finally{password='';button.disabled=false}});
   window.scrollTo(0,0);
 }
-function render(){rememberFolderStates();clearRecordScrollObservers();RopyGallery.close();renderedSignature=dataSignature;RopyEffects.setColor(data.settings.cursorColor,data.settings.theme);document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.settings.theme||'')?data.settings.theme:'#787fb6');const lockKey=siteLockKey();renderedSiteLockKey=lockKey;if(!lockKey)siteUnlockedKey='';if(lockKey&&siteUnlockedKey!==lockKey){siteUnlockedKey='';renderSiteLock(lockKey);return}gateKey='';document.body.classList.remove('is-site-locked');const [route='home',raw='',tab='all']=(location.hash.slice(1)||'home').split('/');let id='';try{id=decodeURIComponent(raw)}catch{}document.body.classList.toggle('is-home',route==='home');document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||({pair:routes.pairs,text:routes.texts,search:'SEARCH'}[route])||'ROPY')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route,id,tab);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else if(route==='links')RopyBanner.render(app,data.settings);else notFound();window.scrollTo(0,0)}
-const currentRoute=()=>location.hash.slice(1).split('/')[0]||'home';
+let lastNavigationURL='';
+function requestedRoute(){
+  const hash=location.hash.slice(1);
+  if(hash)return hash.split('/');
+  const slug=RopyPostRoutes.requestedSlug(location);
+  if(slug){const post=data.posts.find(p=>p.slug===slug);return ['text',post?encodeURIComponent(post.id):'']}
+  return ['home'];
+}
+function normalizePublicURL(route,id){
+  const url=new URL(location.href),base=RopyPostRoutes.basePath(url.pathname),slug=RopyPostRoutes.requestedSlug(location);
+  const post=route==='text'?data.posts.find(p=>p.id===id):null;
+  if(post&&RopyPostRoutes.valid(post.slug)){
+    url.pathname=base+post.slug;url.hash='';url.searchParams.delete('post');
+  }else if(slug){
+    url.searchParams.delete('post');
+    url.pathname=route==='text'&&!location.hash&&!id?base+slug:base;
+  }
+  if(url.href!==location.href)try{history.replaceState(history.state,'',url.href)}catch{}
+  lastNavigationURL=location.href;
+}
+function render(){rememberFolderStates();clearRecordScrollObservers();RopyGallery.close();renderedSignature=dataSignature;RopyEffects.setColor(data.settings.cursorColor,data.settings.theme);document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(data.settings.theme||'')?data.settings.theme:'#787fb6');const [route='home',raw='',tab='all']=requestedRoute();let id='';try{id=decodeURIComponent(raw)}catch{}normalizePublicURL(route,id);const lockKey=siteLockKey();renderedSiteLockKey=lockKey;if(!lockKey)siteUnlockedKey='';if(lockKey&&siteUnlockedKey!==lockKey){siteUnlockedKey='';renderSiteLock(lockKey);return}gateKey='';document.body.classList.remove('is-site-locked');document.body.classList.toggle('is-home',route==='home');document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));document.title=(route==='home'?'':(routes[route]||({pair:routes.pairs,text:routes.texts,search:'SEARCH'}[route])||'ROPY')+' · ')+(data.settings.name||'ROPY');if(route==='home')home();else if(['pairs','texts','gallery'].includes(route))list(route,id,tab);else if(route==='pair')pair(id);else if(route==='text')article(id);else if(route==='search')search(id,['all','pairs','texts','gallery'].includes(tab)?tab:'all');else if(route==='about')about();else if(route==='links')RopyBanner.render(app,data.settings);else notFound();window.scrollTo(0,0)}
+const currentRoute=()=>requestedRoute()[0]||'home';
 function applyPublishedData(){
   if(renderedSignature===dataSignature&&loadedOnce)return;
   if(loadedOnce&&renderedSiteLockKey===siteLockKey()&&(RopyGallery.isOpen()||app.querySelector('.relock-btn')||RopyFresh.editing()))return;
@@ -411,7 +431,9 @@ async function refreshPublished(force=false){
   finally{refreshing=false}
 }
 document.getElementById('year').textContent=new Date().getFullYear();
-window.addEventListener('hashchange',()=>{if(loadedOnce){render();refreshPublished(true)}else refreshPublished(true)});
+function onPublicNavigation(){if(loadedOnce){if(location.href===lastNavigationURL)return;render();refreshPublished(true)}else refreshPublished(true)}
+window.addEventListener('hashchange',onPublicNavigation);
+window.addEventListener('popstate',onPublicNavigation);
 window.addEventListener('focus',()=>refreshPublished());
 window.addEventListener('pageshow',()=>refreshPublished());
 document.addEventListener('visibilitychange',()=>refreshPublished());
