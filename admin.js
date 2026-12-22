@@ -238,7 +238,7 @@ function validateStorage(next){
 async function ensurePostRoute(slug){
   const path=slug+'/index.html',stub=RopyPostRoutes.stub(slug);
   const existing=await api(filePath(pub,path)+'?ref='+encodeURIComponent(pub.branch),{allow404:true});
-  if(existing){if(existing.type!=='file'||b64ToUtf8(existing.content||'')!==stub)throw Error('글 주소 파일이 이미 사용 중입니다.');return}
+  if(existing){if(existing.type!=='file')throw Error('글 주소 파일이 이미 사용 중입니다.');const previous=b64ToUtf8(existing.content||'');if(previous===stub)return;if(previous!==RopyPostRoutes.stub(slug,true))throw Error('글 주소 파일이 이미 사용 중입니다.');await putFile(pub,path,utf8ToB64(stub),existing.sha,'글 공유 주소 화면 정리',true);return}
   await putFile(pub,path,utf8ToB64(stub),'','글 공유 주소 생성',true);
 }
 async function commitPublic(next,message,done){if(busy)return;setBusy(true);msg('GitHub에 저장 중…');try{validateStorage(next);const existingSlugs=new Set(publicData.posts.map(p=>p.slug));for(const p of next.posts)if(RopyPostRoutes.valid(p.slug)&&!existingSlugs.has(p.slug)){await ensurePostRoute(p.slug)}const r=await putFile(pub,'data.json',next,publicSHA,message);publicSHA=r.content.sha;publicData=next;done();trackPublished(next);}catch(err){msg('저장 실패: '+err.message+'\n다른 곳에서 수정했다면 목록을 다시 불러온 후 재시도하세요.','error')}finally{setBusy(false)}}

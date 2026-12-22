@@ -25,10 +25,10 @@ const RopyPostRoutes=(()=>{
   function basePath(path){const p=String(path||'/');if(pathSlug(p))return p.replace(/ropstype\d{6}-[1-9]\d*\/?$/,'');if(p.endsWith('/index.html'))return p.slice(0,-10);return p.endsWith('/')?p:p.slice(0,p.lastIndexOf('/')+1)}
   function requestedSlug(loc){const query=new URLSearchParams(loc.search).get('post');return pathSlug(loc.pathname)||(valid(query)?query:'')}
   function shareURL(loc,post){const base=new URL(basePath(loc.pathname),loc.origin);if(valid(post?.slug))return new URL(post.slug,base).href;base.hash='text/'+encodeURIComponent(post.id);return base.href}
-  function stub(slug){
+  function stub(slug,legacy=false){
     if(!valid(slug))throw Error('글 주소 형식이 올바르지 않습니다.');
     const target='../?post='+slug;
-    return '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>ROPY · ROPSTYPE</title><meta http-equiv="refresh" content="0; url='+target+'"></head><body><a href="'+target+'">글 열기</a></body></html>\n';
+    return '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>ROPY · ROPSTYPE</title><meta http-equiv="refresh" content="0; url='+target+'"></head><body>'+(legacy?'<a href="'+target+'">글 열기</a>':'')+'</body></html>\n';
   }
   return Object.freeze({valid,allocate,counters,pathSlug,basePath,requestedSlug,shareURL,stub});
 })();
