@@ -6,6 +6,13 @@ function mountPostToolbar(root,slot,toolbar,edit,remember){
   const controller=new AbortController(),signal=controller.signal;
   const mobile=window.matchMedia('(pointer:coarse)');
   const viewport=window.visualViewport;
+  const tools=toolbar.querySelector('.post-toolbar-tools'),controls=toolbar.querySelector('.post-toolbar-controls');
+  function updateFades(){
+    if(!tools||!controls)return;
+    const left=controls.scrollLeft,max=controls.scrollWidth-controls.clientWidth;
+    tools.classList.toggle('can-scroll-left',mobile.matches&&left>2);
+    tools.classList.toggle('can-scroll-right',mobile.matches&&max-left>2);
+  }
   let frame=0,fixed=false,closed=false,resizeObserver,removalObserver;
   function clearFixed(){
     if(!fixed)return;
@@ -20,12 +27,12 @@ function mountPostToolbar(root,slot,toolbar,edit,remember){
   }
   function layout(){
     frame=0;if(!root.isConnected){close();return}
-    if(!mobile.matches){clearFixed();return}
+    if(!mobile.matches){clearFixed();updateFades();return}
     const rect=slot.getBoundingClientRect(),bounds=root.getBoundingClientRect();
     const top=Math.max(0,viewport?.offsetTop||0);
-    if(rect.top>=top||bounds.bottom<=top||rect.width<=0){clearFixed();return}
+    if(rect.top>=top||bounds.bottom<=top||rect.width<=0){clearFixed();updateFades();return}
     // Clamp against the visible viewport, including a mobile onscreen keyboard.
-    const maxHeight=Math.max(88,Math.min(300,Math.floor((viewport?.height||window.innerHeight)*.5)));
+    const maxHeight=Math.max(56,Math.min(150,Math.floor((viewport?.height||window.innerHeight)*.5)));
     if(!fixed){
       slot.style.height=toolbar.getBoundingClientRect().height+'px';
       toolbar.classList.add('is-touch-fixed');fixed=true;
@@ -33,9 +40,10 @@ function mountPostToolbar(root,slot,toolbar,edit,remember){
     toolbar.style.left=rect.left+'px';toolbar.style.width=rect.width+'px';
     toolbar.style.maxHeight=maxHeight+'px';
     const height=toolbar.getBoundingClientRect().height;
-    toolbar.style.top=Math.min(top,bounds.bottom-height)+'px';
+    toolbar.style.top=Math.min(top,bounds.bottom-height)+'px';updateFades();
   }
   function schedule(){if(!closed&&!frame)frame=requestAnimationFrame(layout)}
+  controls?.addEventListener('scroll',updateFades,{passive:true,signal});
   window.addEventListener('scroll',schedule,{passive:true,signal});
   window.addEventListener('resize',schedule,{passive:true,signal});
   viewport?.addEventListener('scroll',schedule,{passive:true,signal});
@@ -44,7 +52,7 @@ function mountPostToolbar(root,slot,toolbar,edit,remember){
     // Selections formed with iOS handles may not dispatch mouseup or keyup.
     if(document.activeElement===edit||edit.contains(document.activeElement))remember();
   },{signal});
-  if(typeof ResizeObserver==='function'){resizeObserver=new ResizeObserver(schedule);resizeObserver.observe(toolbar);resizeObserver.observe(slot);resizeObserver.observe(root)}
+  if(typeof ResizeObserver==='function'){resizeObserver=new ResizeObserver(schedule);resizeObserver.observe(toolbar);resizeObserver.observe(slot);resizeObserver.observe(root);if(controls)resizeObserver.observe(controls)}
   if(typeof MutationObserver==='function'){
     removalObserver=new MutationObserver(()=>{if(!root.isConnected)close()});
     removalObserver.observe(document.body,{childList:true,subtree:true});
@@ -164,7 +172,11 @@ function postRichEditor(root,body,format,mode){
   toolbar.append(button('↶',()=>cmd('undo'),'실행 취소'),button('↷',()=>cmd('redo'),'다시 실행'),button('서식 지우기',()=>cmd('removeFormat')));
   const save=button('저장',()=>{if(!busy)root.closest('form').requestSubmit()},'글 저장');save.className='primary post-toolbar-save';
   const toolbarStatus=el('div','post-toolbar-status admin-status');toolbarStatus.id='postToolbarStatus';toolbarStatus.hidden=true;toolbarStatus.setAttribute('role','status');
-  toolbar.append(save,toolbarStatus);
+  // A single swipeable strip on touch screens; display:contents preserves the
+  // existing wrapping desktop toolbar.
+  const toolStrip=el('div','post-toolbar-tools'),controls=el('div','post-toolbar-controls');
+  while(toolbar.firstChild)controls.append(toolbar.firstChild);
+  toolStrip.append(controls);toolbar.append(toolStrip,save,toolbarStatus);
   file.addEventListener('change',async()=>{
     const chosen=file.files[0];file.value='';if(!chosen||reading||busy)return;
     if(!['image/png','image/jpeg','image/webp','image/gif','image/avif'].includes(chosen.type))return msg('지원되는 이미지 파일을 선택해 주세요.','error');

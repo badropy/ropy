@@ -170,16 +170,7 @@ footer #clickSoundToggle:hover,footer #clickSoundToggle:focus-visible{color:var(
 #richPostEditor .post-toolbar{position:relative;z-index:1;border-radius:9px 9px 0 0;box-shadow:0 3px 8px #28293612;background:#f8f8fb}
 #richPostEditor .post-rich-edit{position:relative;z-index:0}
 #richPostEditor .post-toolbar.is-touch-fixed{position:fixed;z-index:1000;overflow-y:auto;overscroll-behavior-y:contain;transform:translateZ(0);pointer-events:auto;align-content:flex-start}
-@media(pointer:coarse){
-  #richPostEditor .post-toolbar-slot{position:relative;top:auto}
-  #richPostEditor .post-toolbar button{min-height:38px;min-width:36px;touch-action:manipulation}
-  #richPostEditor .post-toolbar select,#richPostEditor .post-toolbar input[type=number]{min-height:38px;font-size:16px}
-  #richPostEditor .post-toolbar input[type=color]{height:36px;width:34px}
-  #richPostEditor .post-font-control{max-width:100%;flex-shrink:0}
-  #richPostEditor .post-font-control select{max-width:100px}
-  #richPostEditor .post-font-control input[type=number]{width:63px}
-  #richPostEditor .post-toolbar .info-color-label{min-height:38px}
-}
+.post-toolbar-tools,.post-toolbar-controls{display:contents}
 #richPostEditor .post-toolbar-save{margin-left:auto;min-width:62px;font-weight:700}
 .post-toolbar-status{flex:1 0 100%;margin:1px 0 0;padding:4px 2px;word-break:break-word;font-size:12px}
 .post-toolbar-status[hidden]{display:none}
@@ -834,3 +825,33 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
 .site-lock-status{margin:0;min-height:20px;font-size:12px;color:#a23850}
 .site-lock-admin{display:grid;place-items:center;color:var(--muted);padding:7px;border-radius:50%}.site-lock-admin svg{width:15px;height:15px}.site-lock-admin:hover{color:var(--accent)}
 @media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .site-lock-admin,.ropy-pointer .site-lock-admin *{cursor:var(--ropy-cursor-active),pointer!important}}
+
+/* Reserve the desktop document gutter even on short pages; prevent width jumps. */
+@media(any-pointer:fine){
+  html{scrollbar-gutter:stable}
+  @supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
+}
+/* Touch toolbar: one compact swipeable row + an always visible save button. */
+@media(pointer:coarse){
+  #richPostEditor .post-toolbar-slot{position:relative;top:auto}
+  #richPostEditor .post-toolbar{padding:5px 6px;gap:5px;align-items:center}
+  #richPostEditor .post-toolbar-tools{position:relative;display:block;flex:1 1 0;min-width:0;overflow:hidden}
+  #richPostEditor .post-toolbar-controls{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 0;-webkit-overflow-scrolling:touch}
+  #richPostEditor .post-toolbar-controls::-webkit-scrollbar{display:none}
+  #richPostEditor .post-toolbar-controls>*{flex:none}
+  #richPostEditor .post-toolbar-controls>.format-bold,#richPostEditor .post-toolbar-controls>.format-italic,#richPostEditor .post-toolbar-controls>.format-underline,#richPostEditor .post-toolbar-controls>.format-strikeThrough{order:-1}
+  #richPostEditor .post-toolbar-tools::before,#richPostEditor .post-toolbar-tools::after{content:"";position:absolute;inset-block:0;width:14px;opacity:0;pointer-events:none;z-index:2;transition:opacity .15s}
+  #richPostEditor .post-toolbar-tools::before{left:0;background:linear-gradient(to right,#f8f8fb,transparent)}
+  #richPostEditor .post-toolbar-tools::after{right:0;background:linear-gradient(to left,#f8f8fb,transparent)}
+  #richPostEditor .post-toolbar-tools.can-scroll-left::before,#richPostEditor .post-toolbar-tools.can-scroll-right::after{opacity:1}
+  #richPostEditor .post-toolbar button{min-height:36px;min-width:32px;padding:4px 7px!important;border-radius:6px;font-size:12px;white-space:nowrap;touch-action:manipulation}
+  #richPostEditor .post-toolbar select,#richPostEditor .post-toolbar input[type=number]{min-height:36px;font-size:16px;padding:3px 5px}
+  #richPostEditor .post-toolbar input[type=color]{height:32px;width:29px}
+  #richPostEditor .post-font-control{max-width:none;flex:none}
+  #richPostEditor .post-font-control select{max-width:100px}
+  #richPostEditor .post-font-control input[type=number]{width:59px}
+  #richPostEditor .post-toolbar .info-color-label{min-height:36px;white-space:nowrap}
+  #richPostEditor .post-toolbar-save{flex:none;margin-left:0;min-width:45px}
+  #richPostEditor .post-toolbar-status{font-size:11px;padding:1px 2px;margin:0;max-height:64px;overflow:auto}
+  #richPostEditor .post-rich-edit{scroll-margin-top:64px}
+}
