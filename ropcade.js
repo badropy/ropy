@@ -1,7 +1,7 @@
 'use strict';
-// ROPCADE: an original falling-shape puzzle, built around a 9 × 15 board.
+// ROPCADE: an original falling-shape puzzle, built around a 10 × 20 board.
 const Ropcade=(()=>{
-  const COLS=9,ROWS=15,STORAGE='ropy.ropcade.scores.v1',NAME='ropy.ropcade.name.v1',MAX_SCORE=10000000,LOCK_DELAY=1000;
+  const COLS=10,ROWS=20,STORAGE='ropy.ropcade.scores.v1',NAME='ropy.ropcade.name.v1',MAX_SCORE=10000000,LOCK_DELAY=1000;
   // The seven mathematical four-square shapes, with ROPCADE's own palette and rules.
   const SHAPES=[
     [[1,1,1,1]],
@@ -157,12 +157,16 @@ const Ropcade=(()=>{
       $('[data-reset]').disabled=phase==='ready'||submitting;
       root.querySelectorAll('[data-move]').forEach(b=>b.disabled=!running());
     }
+    function focusGame(){
+      if(window.matchMedia('(max-width:650px)').matches)$('[aria-label="별조각 블록 퍼즐"]').scrollIntoView({block:'start',behavior:'auto'});
+      board.focus({preventScroll:true});
+    }
     function start(){
       if(submitting)return;
       if(phase==='over'&&g.snapshot().score>0&&!registered&&!confirm('점수를 등록하지 않고 새 게임을 시작할까요?'))return;
-      elapsedPlayed=0;runningSince=performance.now();g.reset(0);resetGravity(0);seenLines=0;$('[data-clear-effect]').replaceChildren();phase='running';registered=false;register.hidden=true;register.querySelector('button').disabled=false;$('[data-save-status]').textContent='';overlay.hidden=true;paint();schedule();board.focus({preventScroll:true});
+      elapsedPlayed=0;runningSince=performance.now();g.reset(0);resetGravity(0);seenLines=0;$('[data-clear-effect]').replaceChildren();phase='running';registered=false;register.hidden=true;register.querySelector('button').disabled=false;$('[data-save-status]').textContent='';overlay.hidden=true;paint();schedule();focusGame();
     }
-    function pause(){if(running()){freezeClock();phase='paused';clearTimeout(timer);showOverlay('잠시 쉬는 중','계속하기');paint()}else if(phase==='paused'){runningSince=performance.now();phase='running';overlay.hidden=true;paint();schedule();board.focus({preventScroll:true})}}
+    function pause(){if(running()){freezeClock();phase='paused';clearTimeout(timer);showOverlay('잠시 쉬는 중','계속하기');paint()}else if(phase==='paused'){runningSince=performance.now();phase='running';overlay.hidden=true;paint();schedule();focusGame()}}
     function action(key){
       if(!running())return;
       const now=played();
