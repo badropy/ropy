@@ -914,11 +914,18 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
 .ropcade-game-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 13px}
 .ropcade-page .ropcade-game-title h2,.ropcade-page .ropcade-rank-heading h2{margin:0;font-size:19px}
 .ropcade-game-title>span{font-size:10px;letter-spacing:.08em;color:var(--muted)}
-.ropcade-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 12px}
-.ropcade-hud>div{background:white;border:1px solid var(--line);border-radius:9px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:55px;padding:6px 3px}
-.ropcade-hud>div>span{font-size:10px;color:var(--muted)}
-.ropcade-hud strong{font-size:clamp(12px,3vw,17px);font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:anywhere}
-.ropcade-next{display:grid;grid-template-columns:repeat(4,6px);grid-template-rows:repeat(4,6px);gap:1px;margin-top:3px}
+.ropcade-hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 12px}
+.ropcade-hud>div,.ropcade-hud>button.ropcade-keep{background:white;border:1px solid var(--line);border-radius:9px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;height:60px;padding:4px 3px;gap:0;container-type:inline-size}
+.ropcade-hud>div>span,.ropcade-hud>button.ropcade-keep>span:first-child{font-size:10px;color:var(--muted);line-height:1.2}
+.ropcade-hud strong{font-size:clamp(12px,3vw,17px);font-size:min(clamp(12px,3vw,17px),calc(82px / var(--digits,1)));font-size:min(clamp(12px,3vw,17px),calc(150cqi / var(--digits,1)));font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;letter-spacing:-.025em;max-width:100%;text-align:center}
+.ropcade-next{position:relative;display:grid;grid-template-columns:repeat(4,6px);grid-template-rows:repeat(4,6px);gap:1px;margin-top:3px;flex:none}
+.ropcade-keep .ropcade-next.is-empty::after{content:'—';position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.ropcade-hud>button.ropcade-keep{background:#eeedf7;border-color:#aeb1d1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ropcade-hud>button.ropcade-keep>span:first-child{color:var(--accent)}
+.ropcade-hud>button.ropcade-keep:not(:disabled):hover{background:#e7e8f4}
+.ropcade-hud>button.ropcade-keep:disabled{opacity:1;cursor:default;border-color:var(--line);background:white}
+.ropcade-hud>button.ropcade-keep:disabled>span:first-child{color:var(--muted)}
+.ropcade-hud>button.ropcade-keep:disabled .ropcade-next{opacity:.5}
 .ropcade-preview-cell{border-radius:2px}
 .ropcade-board-frame{position:relative;width:min(100%,310px);aspect-ratio:10/20;margin:0 auto;border-radius:12px;padding:5px;background:#e5e6f2;border:1px solid color-mix(in srgb,var(--accent) 30%,white);overflow:hidden}
 .ropcade-board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(20,minmax(0,1fr));width:100%;height:100%;gap:2px;outline:none}
@@ -955,7 +962,7 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
 .ropcade-rank-nick{overflow-wrap:anywhere}
 .ropcade-rank-list strong{font-variant-numeric:tabular-nums;color:var(--ink)}
 .ropcade-rank-empty{padding:28px 4px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:650px){.ropcade-layout{grid-template-columns:minmax(0,1fr);gap:15px}.ropcade-machine,.ropcade-ranking{padding:13px}.ropcade-heading{margin-bottom:17px}.ropcade-page{padding-inline:12px}.ropcade-machine{padding:10px;scroll-margin-top:3px}.ropcade-board-frame{width:min(100%,360px,max(175px,calc(50vh - 112px)));width:min(100%,360px,max(175px,calc(50svh - 112px)))}.ropcade-heading h1{font-size:32px}.ropcade-hud>div{min-height:48px}.ropcade-game-title,.ropcade-hud{margin-bottom:8px}.ropcade-controls{margin:8px 0 7px}.ropcade-board{gap:1px}.ropcade-cell{border-radius:2px}}
+@media(max-width:650px){.ropcade-layout{grid-template-columns:minmax(0,1fr);gap:15px}.ropcade-machine,.ropcade-ranking{padding:13px}.ropcade-heading{margin-bottom:17px}.ropcade-page{padding-inline:12px}.ropcade-machine{padding:10px;scroll-margin-top:3px}.ropcade-board-frame{width:min(100%,360px,max(175px,calc(50vh - 112px)));width:min(100%,360px,max(175px,calc(50svh - 112px)))}.ropcade-heading h1{font-size:32px}.ropcade-hud>div,.ropcade-hud>button.ropcade-keep{height:54px}.ropcade-game-title,.ropcade-hud{margin-bottom:8px}.ropcade-controls{margin:8px 0 7px}.ropcade-board{gap:1px}.ropcade-cell{border-radius:2px}}
 @media(pointer:coarse){.ropcade-keyboard{display:none}.ropcade-controls button:not(.search-form button){height:48px}}
 @media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .ropcade-entry,.ropy-pointer .ropcade-entry *,.ropy-pointer .ropcade-controls button *{cursor:var(--ropy-cursor-active),pointer!important}}
 
@@ -964,7 +971,7 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
 
 /* Desktop keyboard guide: remains at the bottom of the ranking column. */
 .ropcade-side{min-width:0;align-self:stretch;display:flex;flex-direction:column;gap:20px}.ropcade-key-guide{display:none}
-@media(min-width:651px) and (any-hover:hover) and (any-pointer:fine){.ropcade-page .ropcade-keyboard{display:none}.ropcade-key-guide{display:block;margin-top:auto;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 4%,var(--paper));color:var(--muted)}.ropcade-page .ropcade-key-guide h2{margin:0 0 11px;font-size:14px;color:var(--ink);font-weight:600}.ropcade-key-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.ropcade-key-grid>div{display:flex;align-items:center;gap:7px;min-width:0;font-size:11px;line-height:1.35}.ropcade-key-grid>div:last-child{grid-column:1/-1}.ropcade-keycaps{display:inline-flex;align-items:center;gap:3px;flex:none}.ropcade-keycaps kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 5px;border:1px solid color-mix(in srgb,var(--accent) 23%,white);border-bottom-width:2px;border-radius:5px;background:var(--paper);color:var(--accent);font:600 12px system-ui,sans-serif;white-space:nowrap}}
+@media(min-width:651px) and (any-hover:hover) and (any-pointer:fine){.ropcade-page .ropcade-keyboard{display:none}.ropcade-key-guide{display:block;margin-top:auto;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 4%,var(--paper));color:var(--muted)}.ropcade-page .ropcade-key-guide h2{margin:0 0 11px;font-size:14px;color:var(--ink);font-weight:600}.ropcade-key-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.ropcade-key-grid>div{display:flex;align-items:center;gap:7px;min-width:0;font-size:11px;line-height:1.35}.ropcade-keycaps{display:inline-flex;align-items:center;gap:3px;flex:none}.ropcade-keycaps kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 5px;border:1px solid color-mix(in srgb,var(--accent) 23%,white);border-bottom-width:2px;border-radius:5px;background:var(--paper);color:var(--accent);font:600 12px system-ui,sans-serif;white-space:nowrap}}
 
 @media(max-width:650px),(pointer:coarse){.ropcade-rank-list{max-height:405px}}
 
