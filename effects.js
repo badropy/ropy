@@ -50,7 +50,7 @@ const RopyEffects=(()=>{
     if(soundOn)try{prepareAudio()}catch{}
     const button=document.querySelector('#clickSoundToggle');
     if(button){updateToggle(button);button.addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('ropy-click-sound',soundOn?'on':'off')}catch{}updateToggle(button)})}
-    document.addEventListener('click',event=>{if(!event.isTrusted||event.target.closest?.('#clickSoundToggle'))return;play();sparkle(event)},{capture:true,passive:true});
+    document.addEventListener('click',event=>{if(!event.isTrusted||event.target.closest?.('#clickSoundToggle'))return;if(!event.target.closest?.('.ropcade-machine'))play();sparkle(event)},{capture:true,passive:true});
   }
   return Object.freeze({color,image,setColor,init});
 })();
