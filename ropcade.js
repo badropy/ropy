@@ -10,20 +10,21 @@ const Ropcade=(()=>{
   const rotate=m=>m[0].map((_,x)=>m.map(row=>row[x]).reverse());
   const emptyBoard=()=>Array.from({length:ROWS},()=>Array(COLS).fill(0));
   function engine(random=Math.random){
-    let board,active,next,score,lines,chain,over,bag;
+    let board,active,next,score,lines,chain,over,bag,lastClear;
     function pick(){
       if(!bag.length){bag=SHAPES.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
       const i=bag.pop();return {matrix:SHAPES[i].map(row=>row.slice()),color:i+1};
     }
     function fits(p){return p.matrix.every((row,y)=>row.every((v,x)=>!v||(p.x+x>=0&&p.x+x<COLS&&p.y+y<ROWS&&(p.y+y<0||!board[p.y+y][p.x+x]))))}
     function spawn(){active={...next,x:Math.floor((COLS-next.matrix[0].length)/2),y:0};next=pick();if(!fits(active))over=true}
-    function reset(){board=emptyBoard();bag=[];score=lines=chain=0;over=false;next=pick();spawn()}
+    function reset(){board=emptyBoard();bag=[];score=lines=chain=0;lastClear=[];over=false;next=pick();spawn()}
     function level(){return 1+Math.floor(lines/5)}
     function add(n){score=Math.min(MAX_SCORE,score+n)}
     function settle(){
       active.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v){if(active.y+y<0){over=true;return}board[active.y+y][active.x+x]=active.color}}));
       if(over)return;
-      const kept=board.filter(row=>row.some(v=>v===0)),cleared=ROWS-kept.length;
+      lastClear=board.flatMap((row,i)=>row.every(v=>v!==0)?[i]:[]);
+      const kept=board.filter(row=>row.some(v=>v===0)),cleared=lastClear.length;
       if(cleared){chain++;add(80*cleared*cleared*level()+30*Math.max(0,chain-1));lines+=cleared;board=[...Array.from({length:cleared},()=>Array(COLS).fill(0)),...kept]}else chain=0;
       spawn();
     }
@@ -32,7 +33,7 @@ const Ropcade=(()=>{
     function step(soft=false){if(over)return;if(!move(0,1,soft))settle()}
     function drop(){if(over)return;let n=0;while(move(0,1))n++;add(n*2);settle()}
     function ghost(){let p={...active};while(fits({...p,y:p.y+1}))p.y++;return p}
-    function snapshot(){return {board,active,next,score,lines,chain,level:level(),over,ghost:over?null:ghost()}}
+    function snapshot(){return {board,active,next,score,lines,chain,lastClear,level:level(),over,ghost:over?null:ghost()}}
     reset();return {reset,move,turn,step,drop,snapshot};
   }
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
@@ -59,8 +60,8 @@ const Ropcade=(()=>{
   function render(root){
     close();
     const g=engine(),controller=new AbortController(),signal=controller.signal;
-    let phase='ready',timer=0,submitting=false,registered=false,rankRequest=0;
-    root.innerHTML='<section class="page ropcade-page"><a href="#home" class="back">‹ ROPY</a><div class="ropcade-heading"><span class="ropcade-mark">'+svg('game')+'</span><h1>ROPCADE<span>.</span></h1></div><div class="ropcade-layout"><section class="ropcade-machine" aria-label="별조각 블록 퍼즐" aria-live="off"><div class="ropcade-game-title"><h2>별조각</h2><span>BLOCK PUZZLE</span></div><div class="ropcade-hud"><div><span>점수</span><strong data-score>0</strong></div><div><span>레벨</span><strong data-level>1</strong></div><div><span>줄</span><strong data-lines>0</strong></div><div><span>다음</span><div class="ropcade-next" data-next aria-hidden="true"></div></div></div><div class="ropcade-board-frame"><div class="ropcade-board" data-board tabindex="0" aria-label="게임판"></div><div class="ropcade-overlay" data-overlay><strong data-overlay-title>별조각을 모아봐!</strong><button class="primary" type="button" data-start>시작</button></div></div><div class="ropcade-controls" aria-label="게임 조작">'+[['left','왼쪽'],['right','오른쪽'],['rotate','회전'],['down','한 칸 내리기'],['drop','바로 내리기']].map(([k,label])=>'<button type="button" data-move="'+k+'" aria-label="'+label+'">'+svg(k)+'</button>').join('')+'</div><div class="ropcade-tools"><button type="button" data-pause disabled>일시정지</button><button type="button" data-reset disabled>다시 시작</button></div><p class="ropcade-keyboard">← → 이동 · ↑ 회전 · ↓ 내리기 · Space 바로 내리기 · P 일시정지</p><form class="ropcade-score-form" data-register hidden><label for="ropcade-name">닉네임</label><div><input id="ropcade-name" name="nickname" maxlength="20" placeholder="닉네임" autocomplete="nickname" required><button type="submit" class="primary">점수 등록</button></div><p data-save-status role="status"></p></form></section><aside class="ropcade-ranking"><div class="ropcade-rank-heading"><h2>랭킹</h2><button type="button" data-refresh aria-label="랭킹 새로고침">↻</button></div><p class="ropcade-rank-note" data-rank-note></p><div data-ranking></div></aside></div></section>';
+    let phase='ready',timer=0,submitting=false,registered=false,rankRequest=0,seenLines=0;
+    root.innerHTML='<section class="page ropcade-page"><a href="#home" class="back">‹ ROPY</a><div class="ropcade-heading"><span class="ropcade-mark">'+svg('game')+'</span><h1>ROPCADE<span>.</span></h1></div><div class="ropcade-layout"><section class="ropcade-machine" aria-label="별조각 블록 퍼즐" aria-live="off"><div class="ropcade-game-title"><h2>별조각</h2><span>BLOCK PUZZLE</span></div><div class="ropcade-hud"><div><span>점수</span><strong data-score>0</strong></div><div><span>레벨</span><strong data-level>1</strong></div><div><span>줄</span><strong data-lines>0</strong></div><div><span>다음</span><div class="ropcade-next" data-next aria-hidden="true"></div></div></div><div class="ropcade-board-frame"><div class="ropcade-board" data-board tabindex="0" aria-label="게임판"></div><div class="ropcade-clear-effect" data-clear-effect aria-hidden="true"></div><div class="ropcade-overlay" data-overlay><strong data-overlay-title>별조각을 모아봐!</strong><button class="primary" type="button" data-start>시작</button></div></div><div class="ropcade-controls" aria-label="게임 조작">'+[['left','왼쪽'],['right','오른쪽'],['rotate','회전'],['down','한 칸 내리기'],['drop','바로 내리기']].map(([k,label])=>'<button type="button" data-move="'+k+'" aria-label="'+label+'">'+svg(k)+'</button>').join('')+'</div><div class="ropcade-tools"><button type="button" data-pause disabled>일시정지</button><button type="button" data-reset disabled>다시 시작</button></div><p class="ropcade-keyboard">← → 이동 · ↑ 회전 · ↓ 내리기 · Space 바로 내리기 · P 일시정지</p><form class="ropcade-score-form" data-register hidden><label for="ropcade-name">닉네임</label><div><input id="ropcade-name" name="nickname" maxlength="20" placeholder="닉네임" autocomplete="nickname" required><button type="submit" class="primary">점수 등록</button></div><p data-save-status role="status"></p></form></section><aside class="ropcade-ranking"><div class="ropcade-rank-heading"><h2>랭킹</h2><button type="button" data-refresh aria-label="랭킹 새로고침">↻</button></div><p class="ropcade-rank-note" data-rank-note></p><div data-ranking></div></aside></div></section>';
     const $=sel=>root.querySelector(sel),board=$('[data-board]'),next=$('[data-next]'),overlay=$('[data-overlay]'),register=$('[data-register]'),name=register.elements.nickname;
     const cells=Array.from({length:ROWS*COLS},()=>{const cell=document.createElement('span');cell.setAttribute('aria-hidden','true');board.append(cell);return cell});
     const preview=Array.from({length:9},()=>{const cell=document.createElement('span');next.append(cell);return cell});
@@ -76,6 +77,11 @@ const Ropcade=(()=>{
         s.active.matrix.forEach((row,y)=>row.forEach((v,x)=>{const yy=s.active.y+y,xx=s.active.x+x;if(v&&yy>=0&&yy<ROWS&&xx>=0&&xx<COLS)grid[yy][xx]='piece-'+s.active.color}));
       }
       grid.flat().forEach((v,i)=>{cells[i].className='ropcade-cell'+(v?' '+v:'')});
+      if(s.lines!==seenLines){
+        const effect=$('[data-clear-effect]');effect.replaceChildren();
+        if(s.lines>seenLines)s.lastClear.forEach(y=>{const flash=document.createElement('span');flash.style.gridRow=String(y+1);effect.append(flash)});
+        seenLines=s.lines;
+      }
       const matrix=s.next.matrix;preview.forEach((el,i)=>{const x=i%3,y=Math.floor(i/3);el.className='ropcade-preview-cell'+(matrix[y]?.[x]?' piece-'+s.next.color:'')});
       $('[data-score]').textContent=fmt(s.score);$('[data-level]').textContent=fmt(s.level);$('[data-lines]').textContent=fmt(s.lines);
       if(s.over&&phase!=='over'){phase='over';clearTimeout(timer);showOverlay('GAME OVER','다시 시작');register.hidden=s.score<=0;registered=false}
@@ -86,7 +92,7 @@ const Ropcade=(()=>{
     function start(){
       if(submitting)return;
       if(phase==='over'&&g.snapshot().score>0&&!registered&&!confirm('점수를 등록하지 않고 새 게임을 시작할까요?'))return;
-      g.reset();phase='running';registered=false;register.hidden=true;register.querySelector('button').disabled=false;$('[data-save-status]').textContent='';overlay.hidden=true;paint();schedule();board.focus({preventScroll:true});
+      g.reset();seenLines=0;$('[data-clear-effect]').replaceChildren();phase='running';registered=false;register.hidden=true;register.querySelector('button').disabled=false;$('[data-save-status]').textContent='';overlay.hidden=true;paint();schedule();board.focus({preventScroll:true});
     }
     function pause(){if(running()){phase='paused';clearTimeout(timer);showOverlay('잠시 쉬는 중','계속하기');paint()}else if(phase==='paused'){phase='running';overlay.hidden=true;paint();schedule();board.focus({preventScroll:true})}}
     function action(key){if(!running())return;switch(key){case 'left':g.move(-1,0);break;case 'right':g.move(1,0);break;case 'rotate':g.turn();break;case 'down':g.step(true);break;case 'drop':g.drop();break;}paint();if(key==='drop'||key==='down')schedule()}
