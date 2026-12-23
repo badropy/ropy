@@ -265,7 +265,7 @@ function arcadeAdmin(){
       const response=await fetch(cfg.url+'/rest/v1/rpc/ropcade_reset_scores',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({p_reset_key:resetKey}),credentials:'omit',cache:'no-store',signal:controller.signal});
       if(response.status===404){msg('Supabase에서 초기화용 SQL을 먼저 실행해 주세요.','error');return}
       if(response.status===401||response.status===403){msg('초기화 전용 키가 올바르지 않거나 권한이 없어요.','error');return}
-      if(!response.ok){msg('초기화 결과를 확인하지 못했어요. 랭킹을 새로고침해 확인해 주세요.','error');return}
+      if(!response.ok){const error=await response.json().catch(()=>null);const code=typeof error?.code==='string'&&/^[A-Z0-9]{5,10}$/.test(error.code)?' / '+error.code:'';msg('초기화 요청이 실패했어요. (HTTP '+response.status+code+') 랭킹을 새로고침해 확인해 주세요.','error');return}
       const count=await response.json();
       if(!Number.isInteger(count)||count<0)throw Error('Unexpected result');
       try{localStorage.removeItem('ropy.ropcade.scores.v1')}catch{}

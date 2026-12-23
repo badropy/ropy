@@ -22,7 +22,7 @@ begin
      ) then
     raise exception 'Unauthorized reset' using errcode = '42501';
   end if;
-  delete from public.ropcade_scores;
+  delete from public.ropcade_scores where name_key is not null;
   get diagnostics deleted_count = row_count;
   return deleted_count;
 end;
