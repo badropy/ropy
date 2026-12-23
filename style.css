@@ -966,3 +966,7 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
 @media(min-width:651px) and (any-hover:hover) and (any-pointer:fine){.ropcade-page .ropcade-keyboard{display:none}.ropcade-key-guide{display:block;margin-top:auto;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 4%,var(--paper));color:var(--muted)}.ropcade-page .ropcade-key-guide h2{margin:0 0 11px;font-size:14px;color:var(--ink);font-weight:600}.ropcade-key-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}.ropcade-key-grid>div{display:flex;align-items:center;gap:7px;min-width:0;font-size:11px;line-height:1.35}.ropcade-key-grid>div:last-child{grid-column:1/-1}.ropcade-keycaps{display:inline-flex;align-items:center;gap:3px;flex:none}.ropcade-keycaps kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 5px;border:1px solid color-mix(in srgb,var(--accent) 23%,white);border-bottom-width:2px;border-radius:5px;background:var(--paper);color:var(--accent);font:600 12px system-ui,sans-serif;white-space:nowrap}}
 
 @media(max-width:650px),(pointer:coarse){.ropcade-rank-list{max-height:405px}}
+
+/* Incoming piece indicator within the existing ceiling border (no extra playable row). */
+.ropcade-ceiling-marker{position:absolute;inset:1px 5px auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));height:3px;gap:2px;pointer-events:none;z-index:1}
+.ropcade-ceiling-marker>span{border-radius:2px;min-width:0}
