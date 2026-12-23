@@ -1,7 +1,7 @@
 'use strict';
 // ROPCADE: an original falling-shape puzzle, built around a 9 × 15 board.
 const Ropcade=(()=>{
-  const COLS=9,ROWS=15,STORAGE='ropy.ropcade.scores.v1',NAME='ropy.ropcade.name.v1',MAX_SCORE=10000000;
+  const COLS=9,ROWS=15,STORAGE='ropy.ropcade.scores.v1',NAME='ropy.ropcade.name.v1',MAX_SCORE=10000000,LOCK_DELAY=600;
   // The seven mathematical four-square shapes, with ROPCADE's own palette and rules.
   const SHAPES=[
     [[1,1,1,1]],
@@ -19,32 +19,63 @@ const Ropcade=(()=>{
     const level=Math.min(18,1+Math.floor(lines/5+Math.max(0,elapsedMs)/45000));
     return {level,delay:Math.max(135,Math.round(780*Math.pow(.9,level-1)))};
   }
-  function engine(random=Math.random){
-    let board,active,next,score,lines,chain,over,bag,lastClear;
+  function engine(random=Math.random,clock=()=>performance.now()){
+    let board,active,next,score,lines,chain,over,bag,lastClear,lockAt;
     function pick(){
       if(!bag.length){bag=SHAPES.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
       const i=bag.pop();return {matrix:SHAPES[i].map(row=>row.slice()),color:i+1};
     }
     function fits(p){return p.matrix.every((row,y)=>row.every((v,x)=>!v||(p.x+x>=0&&p.x+x<COLS&&p.y+y<ROWS&&(p.y+y<0||!board[p.y+y][p.x+x]))))}
-    function spawn(){active={...next,x:Math.floor((COLS-next.matrix[0].length)/2),y:0};next=pick();if(!fits(active))over=true}
-    function reset(){board=emptyBoard();bag=[];score=lines=chain=0;lastClear=[];over=false;next=pick();spawn()}
+    // A grounded piece remains adjustable for a short, independent lock window.
+    function grounded(){return !over&&!fits({...active,y:active.y+1})}
+    function syncLock(now,restart=false){
+      if(!grounded())lockAt=null;
+      else if(restart||lockAt===null)lockAt=now+LOCK_DELAY;
+    }
+    function spawn(now){active={...next,x:Math.floor((COLS-next.matrix[0].length)/2),y:0};next=pick();lockAt=null;if(!fits(active))over=true;syncLock(now)}
+    function reset(now=clock()){board=emptyBoard();bag=[];score=lines=chain=0;lastClear=[];over=false;next=pick();spawn(now)}
     function level(){return 1+Math.floor(lines/5)}
     function add(n){score=Math.min(MAX_SCORE,score+n)}
-    function settle(){
+    function settle(now){
+      lockAt=null;
       active.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v){if(active.y+y<0){over=true;return}board[active.y+y][active.x+x]=active.color}}));
       if(over)return;
       lastClear=board.flatMap((row,i)=>row.every(v=>v!==0)?[i]:[]);
       const kept=board.filter(row=>row.some(v=>v===0)),cleared=lastClear.length;
       if(cleared){chain++;add(80*cleared*cleared*level()+30*Math.max(0,chain-1));lines+=cleared;board=[...Array.from({length:cleared},()=>Array(COLS).fill(0)),...kept]}else chain=0;
-      spawn();
+      spawn(now);
     }
-    function move(dx,dy,points=false){if(over)return false;const p={...active,x:active.x+dx,y:active.y+dy};if(!fits(p))return false;active=p;if(points&&dy>0)add(dy);return true}
-    function turn(){if(over)return false;const matrix=rotate(active.matrix);for(const dx of [0,-1,1,-2,2]){const p={...active,matrix,x:active.x+dx};if(fits(p)){active=p;return true}}return false}
-    function step(soft=false){if(over)return;if(!move(0,1,soft))settle()}
-    function drop(){if(over)return;let n=0;while(move(0,1))n++;add(n*2);settle()}
+    function move(dx,dy,points=false,now=clock()){
+      if(over||(!dx&&!dy))return false;
+      const p={...active,x:active.x+dx,y:active.y+dy};
+      if(!fits(p))return false;
+      active=p;if(points&&dy>0)add(dy);syncLock(now,true);return true;
+    }
+    function turn(now=clock()){
+      if(over)return false;
+      const matrix=rotate(active.matrix);
+      if(matrix.length===active.matrix.length&&matrix.every((row,y)=>row.length===active.matrix[y].length&&row.every((v,x)=>v===active.matrix[y][x])))return false;
+      // Allow small lift adjustments when a grounded piece needs room to rotate.
+      for(const dy of grounded()?[0,-1,-2]:[0])for(const dx of [0,-1,1,-2,2]){
+        const p={...active,matrix,x:active.x+dx,y:active.y+dy};
+        if(fits(p)){active=p;syncLock(now,true);return true}
+      }
+      return false;
+    }
+    function lockIfDue(now=clock()){
+      if(over||lockAt===null||now<lockAt||!grounded())return false;
+      settle(now);return true;
+    }
+    function step(soft=false,now=clock()){
+      if(over)return false;
+      if(lockIfDue(now))return true;
+      if(!move(0,1,soft,now)){syncLock(now);return false}
+      return true;
+    }
+    function drop(now=clock()){if(over)return;let n=0;while(move(0,1,false,now))n++;add(n*2);settle(now)}
     function ghost(){let p={...active};while(fits({...p,y:p.y+1}))p.y++;return p}
-    function snapshot(){return {board,active,next,score,lines,chain,lastClear,level:level(),over,ghost:over?null:ghost()}}
-    reset();return {reset,move,turn,step,drop,snapshot};
+    function snapshot(){return {board,active,next,score,lines,chain,lastClear,level:level(),over,lockAt,ghost:over?null:ghost()}}
+    reset();return {reset,move,turn,step,drop,lockIfDue,snapshot};
   }
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
   const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
@@ -69,8 +100,10 @@ const Ropcade=(()=>{
   function close(){if(dispose){dispose();dispose=null}}
   function render(root){
     close();
-    const g=engine(),controller=new AbortController(),signal=controller.signal;
-    let phase='ready',timer=0,submitting=false,registered=false,rankRequest=0,seenLines=0,elapsedPlayed=0,runningSince=null;
+    const controller=new AbortController(),signal=controller.signal;
+    let phase='ready',timer=0,submitting=false,registered=false,rankRequest=0,seenLines=0,elapsedPlayed=0,runningSince=null,gravityAt=0;
+    const played=()=>elapsedPlayed+(runningSince===null?0:Math.max(0,performance.now()-runningSince));
+    const g=engine(Math.random,played);
     root.innerHTML='<section class="page ropcade-page"><a href="#home" class="back">‹ ROPY</a><div class="ropcade-heading"><span class="ropcade-mark">'+svg('game')+'</span><h1>ROPCADE<span>.</span></h1></div><div class="ropcade-layout"><section class="ropcade-machine" aria-label="별조각 블록 퍼즐" aria-live="off"><div class="ropcade-game-title"><h2>별조각</h2><span>BLOCK PUZZLE</span></div><div class="ropcade-hud"><div><span>점수</span><strong data-score>0</strong></div><div><span>레벨</span><strong data-level>1</strong></div><div><span>줄</span><strong data-lines>0</strong></div><div><span>다음</span><div class="ropcade-next" data-next aria-hidden="true"></div></div></div><div class="ropcade-board-frame"><div class="ropcade-board" data-board tabindex="0" aria-label="게임판"></div><div class="ropcade-clear-effect" data-clear-effect aria-hidden="true"></div><div class="ropcade-overlay" data-overlay><strong data-overlay-title>별조각을 모아봐!</strong><button class="primary" type="button" data-start>시작</button></div></div><div class="ropcade-controls" aria-label="게임 조작">'+[['left','왼쪽'],['right','오른쪽'],['rotate','회전'],['down','한 칸 내리기'],['drop','바로 내리기']].map(([k,label])=>'<button type="button" data-move="'+k+'" aria-label="'+label+'">'+svg(k)+'</button>').join('')+'</div><div class="ropcade-tools"><button type="button" data-pause disabled>일시정지</button><button type="button" data-reset disabled>다시 시작</button></div><p class="ropcade-keyboard">← → 이동 · ↑ 회전 · ↓ 내리기 · Space 바로 내리기 · P 일시정지</p><form class="ropcade-score-form" data-register hidden><label for="ropcade-name">닉네임</label><div><input id="ropcade-name" name="nickname" maxlength="20" placeholder="닉네임" autocomplete="nickname" required><button type="submit" class="primary">점수 등록</button></div><p data-save-status role="status"></p></form></section><div class="ropcade-side"><aside class="ropcade-ranking"><div class="ropcade-rank-heading"><h2>랭킹</h2><button type="button" data-refresh aria-label="랭킹 새로고침">↻</button></div><p class="ropcade-rank-note" data-rank-note></p><div data-ranking></div></aside><aside class="ropcade-key-guide" aria-label="키보드 조작 안내"><h2>키보드 조작</h2><div class="ropcade-key-grid"><div><span class="ropcade-keycaps"><kbd>←</kbd><kbd>→</kbd></span><span>좌우 이동</span></div><div><span class="ropcade-keycaps"><kbd>↑</kbd></span><span>회전</span></div><div><span class="ropcade-keycaps"><kbd>↓</kbd></span><span>한 칸 내리기</span></div><div><span class="ropcade-keycaps"><kbd>Space</kbd></span><span>바로 내리기</span></div><div><span class="ropcade-keycaps"><kbd>P</kbd></span><span>일시정지 / 계속</span></div></div></aside></div></div></section>';
     const $=sel=>root.querySelector(sel),board=$('[data-board]'),next=$('[data-next]'),overlay=$('[data-overlay]'),register=$('[data-register]'),name=register.elements.nickname;
     const cells=Array.from({length:ROWS*COLS},()=>{const cell=document.createElement('span');cell.setAttribute('aria-hidden','true');board.append(cell);return cell});
@@ -78,9 +111,20 @@ const Ropcade=(()=>{
     const fmt=n=>n.toLocaleString('ko-KR');
     name.value=typeof read(NAME,'')==='string'?read(NAME,''):'';
     const running=()=>phase==='running';
-    const played=()=>elapsedPlayed+(runningSince===null?0:Math.max(0,performance.now()-runningSince));
     const freezeClock=()=>{elapsedPlayed=played();runningSince=null};
-    function schedule(){clearTimeout(timer);if(running())timer=setTimeout(()=>{g.step();paint();schedule()},difficulty(g.snapshot().lines,played()).delay)}
+    function resetGravity(now){gravityAt=now+difficulty(g.snapshot().lines,now).delay}
+    function schedule(){
+      clearTimeout(timer);if(!running())return;
+      const now=played(),lockAt=g.snapshot().lockAt;
+      timer=setTimeout(tick,Math.max(0,Math.ceil(Math.min(gravityAt,lockAt??Infinity)-now)));
+    }
+    function tick(){
+      if(!running())return;
+      const now=played();
+      if(g.lockIfDue(now)){resetGravity(now);paint()}
+      else if(now>=gravityAt){g.step(false,now);resetGravity(now);paint()}
+      schedule();
+    }
     function showOverlay(title,label){overlay.hidden=false;$('[data-overlay-title]').textContent=title;$('[data-start]').textContent=label}
     function paint(){
       const s=g.snapshot(),grid=s.board.map(row=>row.map(v=>v?'piece-'+v:''));
@@ -104,10 +148,22 @@ const Ropcade=(()=>{
     function start(){
       if(submitting)return;
       if(phase==='over'&&g.snapshot().score>0&&!registered&&!confirm('점수를 등록하지 않고 새 게임을 시작할까요?'))return;
-      g.reset();seenLines=0;elapsedPlayed=0;runningSince=performance.now();$('[data-clear-effect]').replaceChildren();phase='running';registered=false;register.hidden=true;register.querySelector('button').disabled=false;$('[data-save-status]').textContent='';overlay.hidden=true;paint();schedule();board.focus({preventScroll:true});
+      elapsedPlayed=0;runningSince=performance.now();g.reset(0);resetGravity(0);seenLines=0;$('[data-clear-effect]').replaceChildren();phase='running';registered=false;register.hidden=true;register.querySelector('button').disabled=false;$('[data-save-status]').textContent='';overlay.hidden=true;paint();schedule();board.focus({preventScroll:true});
     }
     function pause(){if(running()){freezeClock();phase='paused';clearTimeout(timer);showOverlay('잠시 쉬는 중','계속하기');paint()}else if(phase==='paused'){runningSince=performance.now();phase='running';overlay.hidden=true;paint();schedule();board.focus({preventScroll:true})}}
-    function action(key){if(!running())return;switch(key){case 'left':g.move(-1,0);break;case 'right':g.move(1,0);break;case 'rotate':g.turn();break;case 'down':g.step(true);break;case 'drop':g.drop();break;}paint();if(key==='drop'||key==='down')schedule()}
+    function action(key){
+      if(!running())return;
+      const now=played();
+      if(g.lockIfDue(now)){resetGravity(now);paint();schedule();return}
+      switch(key){
+        case 'left':g.move(-1,0,false,now);break;
+        case 'right':g.move(1,0,false,now);break;
+        case 'rotate':g.turn(now);break;
+        case 'down':g.step(true,now);resetGravity(now);break;
+        case 'drop':g.drop(now);resetGravity(now);break;
+      }
+      paint();schedule();
+    }
     $('[data-start]').addEventListener('click',()=>phase==='paused'?pause():start(),{signal});
     $('[data-pause]').addEventListener('click',pause,{signal});
     $('[data-reset]').addEventListener('click',()=>{if(phase==='over'||confirm('지금 게임을 종료하고 다시 시작할까요?'))start()},{signal});
