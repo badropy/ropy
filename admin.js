@@ -149,7 +149,7 @@ function adminGroupedEntries(tab,entries){
 function show(tab){
   rememberAdminFolderState();current=tab;document.documentElement.style.setProperty('--accent',RopyPair.color(publicData.settings.theme)||'#787fb6');
   document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab));msg();
-  if(tab==='settings')return settings();if(tab==='info')return infoEditor();if(tab==='banners')return RopyBanner.manage();
+  if(tab==='settings')return settings();if(tab==='info')return infoEditor();if(tab==='banners')return RopyBanner.manage();if(tab==='arcade')return arcadeAdmin();
   const entries=getArray(tab),pins=tab==='pairs'?RopyOrganize.pinnedPairIds(publicData.settings,entries):[],grouped=tab==='posts'||tab==='images';
   const rows=grouped?adminGroupedEntries(tab,entries):(entries.length?RopyOrganize.orderPairs(publicData.settings,entries).map(x=>adminEntryRow(tab,x,entries,pins)).join(''):'<p class="sub">아직 등록된 항목이 없어요.</p>');
   content.innerHTML='<div class="admin-toolbar"><h2>'+sectionName[tab]+' 관리</h2><button class="primary" id="newItem">＋ 새 '+typeName[tab]+'</button><button id="reload">새로 불러오기</button></div>'+(tab==='posts'?'<p class="callout">공개 글과 보호글을 같은 보관함에 등록할 수 있습니다. 보호글은 제목·태그 등 목록 정보만 공개되고 본문은 비밀번호로 암호화됩니다.</p>':'')+'<div class="admin-list'+(grouped?' admin-list-grouped':'')+'">'+rows+'</div>';
@@ -247,3 +247,30 @@ async function upload(form,fieldName){if(busy)return;const file=$('#uploadFile')
 window.addEventListener('beforeunload',ev=>{if(busy){ev.preventDefault();ev.returnValue=''}});
 
 RopyFresh.startVersionWatch('admin.html',()=>!$('#login').hidden&&!$('#loginForm').elements.token.value&&!busy&&!RopyFresh.editing());
+
+// Ranking reset is a separate server-authorized action; the GitHub token is never sent to Supabase.
+function arcadeAdmin(){
+  content.innerHTML='<div class="admin-toolbar"><h2>ROPCADE 관리</h2></div><h2>게임 랭킹</h2><p class="sub">등록된 모든 방문자 점수를 삭제합니다. 삭제된 기록은 복구할 수 없습니다.</p><form id="arcadeResetForm"><label class="field"><span>랭킹 초기화 전용 키</span><input name="resetKey" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="rop_reset_…"><small>Supabase에서 발급한 초기화 전용 키를 입력하세요.</small></label><div class="editor-actions"><button type="submit" class="danger">전체 랭킹 초기화</button></div></form><p class="sub">처음 한 번만 <a class="back" href="ropcade-reset.sql" target="_blank" rel="noopener noreferrer">초기화용 SQL</a>을 Supabase SQL Editor에서 실행해 전용 키를 발급받으세요.</p>';
+  const form=$('#arcadeResetForm');
+  form.addEventListener('submit',async ev=>{
+    ev.preventDefault();if(busy||!pub||!token)return;
+    const cfg=typeof RopcadeConfig==='object'?RopcadeConfig:null;
+    if(!cfg||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.url)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.key)){msg('랭킹 서버가 아직 연결되지 않았어요.','error');return}
+    let resetKey=form.elements.resetKey.value.trim();
+    if(!/^rop_reset_(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}){2}$/.test(resetKey)){msg('발급받은 초기화 전용 키 전체를 입력해 주세요.','error');return}
+    if(!confirm('모든 방문자의 ROPCADE 랭킹을 초기화할까요? 삭제된 점수는 복구할 수 없습니다.'))return;
+    form.elements.resetKey.value='';setBusy(true);msg('랭킹 초기화 중…');
+    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch(cfg.url+'/rest/v1/rpc/ropcade_reset_scores',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({p_reset_key:resetKey}),credentials:'omit',cache:'no-store',signal:controller.signal});
+      if(response.status===404){msg('Supabase에서 초기화용 SQL을 먼저 실행해 주세요.','error');return}
+      if(response.status===401||response.status===403){msg('초기화 전용 키가 올바르지 않거나 권한이 없어요.','error');return}
+      if(!response.ok){msg('초기화 결과를 확인하지 못했어요. 랭킹을 새로고침해 확인해 주세요.','error');return}
+      const count=await response.json();
+      if(!Number.isInteger(count)||count<0)throw Error('Unexpected result');
+      try{localStorage.removeItem('ropy.ropcade.scores.v1')}catch{}
+      msg('랭킹 초기화 완료! '+count.toLocaleString('ko-KR')+'개의 기록을 삭제했습니다.','good');
+    }catch{msg('초기화 결과를 확인하지 못했어요. 연결 상태와 랭킹을 확인해 주세요.','error')}
+    finally{resetKey='';clearTimeout(timeout);setBusy(false)}
+  });
+}
