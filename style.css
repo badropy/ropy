@@ -944,6 +944,7 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
 .ropcade-score-form input{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:white;flex:1;min-width:0;font-size:16px}
 .ropcade-score-form button{flex:none;white-space:nowrap}
 .ropcade-score-form p{font-size:12px;color:var(--accent);margin:7px 0 0;overflow-wrap:anywhere}
+.ropcade-score-form .ropcade-name-note{color:var(--muted);line-height:1.5}
 .ropcade-rank-heading{display:flex;align-items:center;justify-content:space-between}
 .ropcade-rank-heading button:not(.search-form button){width:33px;height:33px;padding:0;border:0;background:transparent;color:var(--accent);font-size:23px}
 .ropcade-rank-note{font-size:12px;color:var(--muted);margin:6px 0 14px}
