@@ -1,7 +1,7 @@
 'use strict';
 // ROPCADE: an original falling-shape puzzle, built around a 9 × 15 board.
 const Ropcade=(()=>{
-  const COLS=9,ROWS=15,STORAGE='ropy.ropcade.scores.v1',NAME='ropy.ropcade.name.v1',MAX_SCORE=10000000,LOCK_DELAY=600;
+  const COLS=9,ROWS=15,STORAGE='ropy.ropcade.scores.v1',NAME='ropy.ropcade.name.v1',MAX_SCORE=10000000,LOCK_DELAY=1000;
   // The seven mathematical four-square shapes, with ROPCADE's own palette and rules.
   const SHAPES=[
     [[1,1,1,1]],
@@ -170,12 +170,24 @@ const Ropcade=(()=>{
     const moves={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'rotate',ArrowDown:'down',' ':'drop'};
     document.addEventListener('keydown',event=>{if(event.ctrlKey||event.metaKey||event.altKey||event.target?.closest?.('input,textarea,select,button,a,[contenteditable=true]'))return;if(event.key.toLowerCase()==='p'&&['running','paused'].includes(phase)){event.preventDefault();if(!event.repeat)pause();return}if(running()&&moves[event.key]){event.preventDefault();if(event.key===' '&&event.repeat)return;action(moves[event.key])}},{signal});
     root.querySelectorAll('[data-move]').forEach(btn=>{
-      let repeat=0,delay=0,repeated=false;
+      let repeat=0,delay=0,pressed=false;
       const clear=()=>{clearInterval(repeat);clearTimeout(delay);repeat=delay=0};
-      btn.addEventListener('click',()=>{if(!repeated)action(btn.dataset.move);repeated=false},{signal});
-      if(['left','right','down'].includes(btn.dataset.move)){
-        btn.addEventListener('pointerdown',event=>{repeated=false;if(!running())return;btn.setPointerCapture?.(event.pointerId);delay=setTimeout(()=>{repeated=true;action(btn.dataset.move);repeat=setInterval(()=>action(btn.dataset.move),85)},260)},{signal});
-        for(const n of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(n,clear,{signal});
+      const move=btn.dataset.move,repeatable=['left','right','down'].includes(move);
+      btn.addEventListener('click',event=>{
+        // Keyboard/assistive clicks still work; a pointer press already moved the piece.
+        if(!pressed||(event.detail===0&&!event.pointerType))action(move);
+        pressed=false;
+      },{signal});
+      if(move!=='drop'){
+        btn.addEventListener('pointerdown',event=>{
+          if(!running()||event.button!==0||event.isPrimary===false)return;
+          clear();pressed=true;
+          btn.setPointerCapture?.(event.pointerId);
+          action(move);
+          if(repeatable&&running())delay=setTimeout(()=>{action(move);repeat=setInterval(()=>action(move),85)},260);
+        },{signal});
+        for(const n of ['pointerup','lostpointercapture'])btn.addEventListener(n,clear,{signal});
+        btn.addEventListener('pointercancel',()=>{clear();pressed=false},{signal});
         signal.addEventListener('abort',clear,{once:true});
       }
     });
