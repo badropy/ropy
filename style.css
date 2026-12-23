@@ -896,3 +896,64 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
 .ropstype-article-body button.post-top-button:not(.search-form button):hover,.ropstype-article-body button.post-top-button:not(.search-form button):active{background:transparent;color:color-mix(in srgb,var(--accent) 75%,var(--ink))}
 .post-top-button svg{width:21px;height:21px;stroke-width:1.8}
 @media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .post-top-button,.ropy-pointer .post-top-button *{cursor:var(--ropy-cursor-active),pointer!important}}
+
+/* ROPCADE — original lilac arcade cabinet and a falling-shape puzzle. */
+.home .ropcade-entry{display:inline-flex;align-items:center;gap:7px;margin:25px auto 0;color:var(--accent);font-size:12px;letter-spacing:.05em}
+.home .ropcade-entry svg{width:21px;height:21px;stroke-width:1.6}
+.home .ropcade-entry:hover{color:var(--ink)}
+.ropcade-page{width:100%;max-width:920px;min-width:0}
+.ropcade-page .back{margin-bottom:12px}
+.ropcade-heading{display:flex;align-items:center;gap:10px;margin:0 0 24px}
+.ropcade-heading h1{margin:0;font-family:system-ui,sans-serif;letter-spacing:-.06em;font-size:clamp(30px,5vw,40px);font-weight:750;color:#35364e;line-height:1}
+.ropcade-heading h1 span{color:var(--accent)}
+.ropcade-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--accent) 13%,white);color:var(--accent)}
+.ropcade-mark svg{width:25px;height:25px}
+.ropcade-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.ropcade-machine,.ropcade-ranking{min-width:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--paper)}
+.ropcade-machine{background:color-mix(in srgb,var(--accent) 5%,white)}
+.ropcade-game-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 13px}
+.ropcade-page .ropcade-game-title h2,.ropcade-page .ropcade-rank-heading h2{margin:0;font-size:19px}
+.ropcade-game-title>span{font-size:10px;letter-spacing:.08em;color:var(--muted)}
+.ropcade-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 12px}
+.ropcade-hud>div{background:white;border:1px solid var(--line);border-radius:9px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:55px;padding:6px 3px}
+.ropcade-hud>div>span{font-size:10px;color:var(--muted)}
+.ropcade-hud strong{font-size:clamp(12px,3vw,17px);font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:anywhere}
+.ropcade-next{display:grid;grid-template-columns:repeat(3,7px);grid-template-rows:repeat(3,7px);gap:1px;margin-top:3px}
+.ropcade-preview-cell{border-radius:2px}
+.ropcade-board-frame{position:relative;width:min(100%,270px);aspect-ratio:9/15;margin:0 auto;border-radius:12px;padding:5px;background:#e5e6f2;border:1px solid color-mix(in srgb,var(--accent) 30%,white);overflow:hidden}
+.ropcade-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(15,minmax(0,1fr));width:100%;height:100%;gap:2px;outline:none}
+.ropcade-board:focus-visible{outline:1px solid var(--accent)}
+.ropcade-cell{border-radius:3px;min-width:0;min-height:0;background:#f8f8fc}
+.ropcade-machine .piece-1{background:#b6bbef}.ropcade-machine .piece-2{background:#f4b9ce}.ropcade-machine .piece-3{background:#a4c9eb}.ropcade-machine .piece-4{background:#b4dfd5}.ropcade-machine .piece-5{background:#ebd6a1}.ropcade-machine .piece-6{background:#cab5ec}.ropcade-machine .piece-7{background:#f2b8a6}.ropcade-machine .piece-8{background:#9da8d9}
+.ropcade-cell[class*="piece-"]{box-shadow:inset 0 0 0 1px #ffffff55,inset 0 -3px 0 #20203510}
+.ropcade-cell.ghost{background:transparent;box-shadow:inset 0 0 0 1px #a2a8d1;opacity:.7}
+.ropcade-overlay{position:absolute;inset:5px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;border-radius:8px;background:#f8f8fce8;backdrop-filter:blur(3px);z-index:2;color:var(--ink);text-align:center}
+.ropcade-overlay[hidden],.ropcade-score-form[hidden]{display:none}
+.ropcade-overlay strong{font-size:18px;letter-spacing:-.02em;color:#42445e}
+.ropcade-overlay button{min-width:100px}
+.ropcade-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:13px 0 9px}
+.ropcade-controls button:not(.search-form button){padding:0;min-width:0;height:46px;color:var(--accent);background:white;border-radius:9px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ropcade-controls button:not(:disabled):active{background:#e7e8f4}
+.ropcade-controls svg{width:22px;height:22px}
+.ropcade-tools{display:flex;gap:6px}
+.ropcade-tools button:not(.search-form button){flex:1;padding:7px 4px;font-size:12px}
+.ropcade-keyboard{color:var(--muted);font-size:10px;text-align:center;margin:12px 0 0}
+.ropcade-score-form{border-top:1px solid var(--line);margin-top:15px;padding-top:13px}
+.ropcade-score-form label{font-size:12px;color:var(--muted)}
+.ropcade-score-form>div{display:flex;gap:8px;margin-top:5px}
+.ropcade-score-form input{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:white;flex:1;min-width:0;font-size:16px}
+.ropcade-score-form button{flex:none;white-space:nowrap}
+.ropcade-score-form p{font-size:12px;color:var(--accent);margin:7px 0 0;overflow-wrap:anywhere}
+.ropcade-rank-heading{display:flex;align-items:center;justify-content:space-between}
+.ropcade-rank-heading button:not(.search-form button){width:33px;height:33px;padding:0;border:0;background:transparent;color:var(--accent);font-size:23px}
+.ropcade-rank-note{font-size:12px;color:var(--muted);margin:6px 0 14px}
+.ropcade-rank-list{padding:0;margin:0;list-style:none;max-height:510px;overflow-y:auto;scrollbar-width:thin}
+.ropcade-rank-list li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.ropcade-rank-number{color:var(--muted);font-variant-numeric:tabular-nums}
+.ropcade-rank-list li:nth-child(-n+3) .ropcade-rank-number{color:var(--accent);font-weight:700}
+.ropcade-rank-nick{overflow-wrap:anywhere}
+.ropcade-rank-list strong{font-variant-numeric:tabular-nums;color:var(--ink)}
+.ropcade-rank-empty{padding:28px 4px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:650px){.ropcade-layout{grid-template-columns:minmax(0,1fr);gap:15px}.ropcade-machine,.ropcade-ranking{padding:13px}.ropcade-heading{margin-bottom:17px}.ropcade-board-frame{width:min(100%,255px,37dvh)}.ropcade-heading h1{font-size:32px}.ropcade-hud>div{min-height:48px}}
+@media(pointer:coarse){.ropcade-keyboard{display:none}.ropcade-controls button:not(.search-form button){height:48px}}
+@media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .ropcade-entry,.ropy-pointer .ropcade-entry *,.ropy-pointer .ropcade-controls button *{cursor:var(--ropy-cursor-active),pointer!important}}
