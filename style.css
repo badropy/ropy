@@ -954,7 +954,7 @@ body.is-site-locked>.topbar,body.is-site-locked>footer{display:none}
 .ropcade-rank-nick{overflow-wrap:anywhere}
 .ropcade-rank-list strong{font-variant-numeric:tabular-nums;color:var(--ink)}
 .ropcade-rank-empty{padding:28px 4px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:650px){.ropcade-layout{grid-template-columns:minmax(0,1fr);gap:15px}.ropcade-machine,.ropcade-ranking{padding:13px}.ropcade-heading{margin-bottom:17px}.ropcade-board-frame{width:min(100%,300px,43dvh)}.ropcade-heading h1{font-size:32px}.ropcade-hud>div{min-height:48px}}
+@media(max-width:650px){.ropcade-layout{grid-template-columns:minmax(0,1fr);gap:15px}.ropcade-machine,.ropcade-ranking{padding:13px}.ropcade-heading{margin-bottom:17px}.ropcade-page{padding-inline:12px}.ropcade-machine{padding:10px}.ropcade-board-frame{width:min(100%,360px,55svh)}.ropcade-heading h1{font-size:32px}.ropcade-hud>div{min-height:48px}}
 @media(pointer:coarse){.ropcade-keyboard{display:none}.ropcade-controls button:not(.search-form button){height:48px}}
 @media(any-hover:hover) and (any-pointer:fine){.ropy-pointer .ropcade-entry,.ropy-pointer .ropcade-entry *,.ropy-pointer .ropcade-controls button *{cursor:var(--ropy-cursor-active),pointer!important}}
 
