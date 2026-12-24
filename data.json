@@ -3,6 +3,7 @@
     "name": "ROPY",
     "subtitle": "I'm always here...",
     "theme": "#787fb6",
+    "font": "gowun",
     "cursorColor": "#787fb6",
     "about": "",
     "twitterUrl": "https://x.com/badropy",
@@ -256,7 +257,9 @@
       "anniversary": "2026-05-24",
       "relation": "",
       "tags": [
-        "ARCH"
+        "ARCH",
+        "산타",
+        "썸머"
       ],
       "folderId": "legacy-folder-arch",
       "colorA": "#dae8fb",
